@@ -8,5 +8,5 @@ body:
     validations: {required: true}
   - type: textarea
     id: expected
-    attributes: {label: Expected, description: "What should have happened, and the source (rule file, use-case card, nurse label)."}
+    attributes: {label: Expected, description: "What should have happened, and the source (rule file, use-case card, reference answer)."}
     validations: {required: true}
