@@ -20,13 +20,13 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 - Never name a real employer or client. The README opens with the same italic disclaimer as the sibling repos.
 - AI drafts documentation findings. It never makes a clinical, coding, coverage, billing or payment decision.
 - Every claim quotes the notes. Missing evidence is a gap, never an assumption.
-- The nurse's label is the truth. Never fill in or change a `nurse:` field in `evals/gold/`; that is a human's.
+- Never change an answer in `evals/gold/` to make a score go up. Call out any change in the PR.
 
 ## Where things live
 - `plugin/` = the product, shipped exactly as is
 - `.claude/` = platform skills for working on this repo. Never shipped
 - `.github/` = when things run
-- `evals/` = cases, labels, baseline. Never shipped
+- `evals/` = cases, reference answers, baseline. Never shipped
 
 ## Commands
 `pip install pytest pyyaml ruff`

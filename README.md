@@ -24,7 +24,7 @@ flowchart LR
 
 ## How it is measured
 
-The records never change, so a nurse labels each case once and every version is scored against the same answers.
+The records never change, so the answers are written once and every version is scored against them.
 
 | Layer | What it checks | When |
 |---|---|---|
@@ -33,7 +33,9 @@ The records never change, so a nurse labels each case once and every version is 
 
 The key number is the **silent miss**: both models agree and both are wrong, so nobody would notice.
 
-**Status:** the rule layer passes 9/9. The judgment layer is built, but **has no score yet**: the nurse labels are pending.
+**Status:** the rule layer passes 9/9. The judgment layer is built but **has not been run yet**.
+
+**Limit:** Claude wrote the judgment answers and no clinician has reviewed them. The scores show whether the method works, not clinical accuracy. In real use a nurse would write them.
 
 ## Try it
 
@@ -48,7 +50,7 @@ claude --plugin-dir ./plugin                                          # then: "A
 | Path | What |
 |---|---|
 | [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and use-case cards as YAML |
-| [`evals/`](evals/) | Cases, nurse labels, hypotheses, baseline |
+| [`evals/`](evals/) | Cases, reference answers, hypotheses, baseline |
 | [`.github/`](.github/) | When things run: CI, evals, AI review, release |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |
 | [`docs/switches.md`](docs/switches.md) | Every manual trigger and its cost |

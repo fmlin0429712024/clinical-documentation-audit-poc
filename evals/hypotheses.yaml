@@ -2,10 +2,10 @@
 hypotheses:
   - id: H1-trust
     statement: With rules in code, a worker, and an independent reviewer, almost nothing wrong gets past unnoticed.
-    metric: silent miss rate on the nurse-labelled gold set (3 runs)
+    metric: silent miss rate on the reference set (3 runs)
     pass: "<= 0.05"
     kill: ">= 0.15"
-    status: untested (nurse labels pending)
+    status: untested
   - id: H2-value
     statement: The nurse only needs to look at a small share of the judged cases.
     metric: escalation rate on the same runs

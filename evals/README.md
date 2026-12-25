@@ -3,14 +3,13 @@
 | Layer | File | Graded by | Runs |
 |---|---|---|---|
 | 1. Rules | `rules.yaml` | code | every PR; a drop below `baseline.json` blocks the merge |
-| 2. Judgment | `gold/judgment.yaml` | code, against the nurse's labels | label `run-judgment-eval` on a PR (costs money) |
+| 2. Judgment | `gold/judgment.yaml` | code, against reference answers | label `run-judgment-eval` on a PR (costs money) |
 
-The records never change, so the nurse labels each case **once** and every later version is scored
-against the same answers. No repeat checking.
+The records never change, so the answers are written **once** and every later version is scored against them.
 
-**Labelling a case.** Read the notes. If the draft answers are right, set `nurse: agree`. If not, list only
-the points you would change: `nurse: {physician: evidence_gap}`. Until then the case says `nurse: pending`
-and its score is reported as **draft**, never as accuracy.
+**Who wrote the answers.** Claude did, at the project owner's request. This repo demonstrates the method, not
+clinical knowledge. Two consequences: a score here is not clinical accuracy, and it may flatter a Claude model.
+In real use a nurse writes the answers; set `answers_by: nurse` in the file and the report drops the warning.
 
 **The numbers that matter in layer 2**
 

@@ -1,5 +1,5 @@
-# Layer 2 evals: worker and reviewer against the nurse's labels. Runs ONLY on the label "run-judgment-eval".
-# Advisory for now: it becomes a gate once the nurse labels are in. Remove + re-add the label to run again.
+# Layer 2 evals: worker and reviewer against the reference answers. Runs ONLY on the label "run-judgment-eval".
+# Advisory for now: it becomes a gate once there is a baseline score. Remove + re-add the label to run again.
 name: Judgment eval
 on:
   pull_request:

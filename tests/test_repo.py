@@ -16,7 +16,7 @@ CARDS = cdi_audit.load_cards()
 
 
 def sheet(case, **changes):
-    points = {**run_evals.truth(case), **changes}
+    points = {**case["answers"], **changes}
     return {"use_case": case["use_case"], "points": {p: {"status": s} for p, s in points.items()}}
 
 
@@ -31,9 +31,8 @@ def test_gate_blocks_a_regression_and_a_deleted_case():
 @pytest.mark.parametrize("case", GOLD, ids=lambda c: c["id"])
 def test_gold_case_matches_its_card(case):
     points = set(CARDS[case["use_case"]]["points"])
-    assert set(case["draft"]) == points
-    assert case["nurse"] in ("pending", "agree") or set(case["nurse"]) <= points
-    assert set(run_evals.truth(case).values()) <= cdi_audit.STATUSES
+    assert set(case["answers"]) == points
+    assert set(case["answers"].values()) <= cdi_audit.STATUSES
 
 
 def test_nursing_note_is_paired_with_the_next_treatment():
@@ -60,7 +59,7 @@ def judge_with(worker_changes, reviewer_changes):
 
     def fake(system, content, model):
         return sheet(case, **(reviewer_changes if "worker_sheet" in content else worker_changes))
-    return run_evals.run_judge([case], 1, "fake", ask=fake)
+    return run_evals.run_judge([case], 1, "fake", "claude", ask=fake)
 
 
 def test_judge_scoring():
@@ -72,10 +71,12 @@ def test_judge_scoring():
     assert caught["silent_misses"] == [] and caught["overall"]["escalation_rate"] == 1
 
 
-def test_unlabelled_scores_are_marked_draft():
-    case = {**GOLD[0], "nurse": "pending"}
-    out = run_evals.run_judge([case], 1, "fake", ask=lambda *a: sheet(case))
-    assert out["status"] == "draft" and "Draft only" in run_evals.to_markdown(out)
+def test_report_says_when_no_clinician_reviewed_the_answers():
+    def report(by):
+        case = GOLD[0]
+        return run_evals.to_markdown(run_evals.run_judge([case], 1, "fake", by, ask=lambda *a: sheet(case)))
+    assert "not reviewed by a clinician" in report("claude")
+    assert "not reviewed" not in report("nurse")
 
 
 def test_only_the_plugin_ships(tmp_path):

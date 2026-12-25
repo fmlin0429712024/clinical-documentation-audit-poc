@@ -49,11 +49,6 @@ def gate(results: dict) -> list[str]:
 
 
 # --- layer 2 -----------------------------------------------------------------
-def truth(case: dict) -> dict:
-    nurse = case["nurse"]
-    return {**case["draft"], **(nurse if isinstance(nurse, dict) else {})}
-
-
 def body(path: Path) -> str:
     return path.read_text().split("---", 2)[2].strip()
 
@@ -75,7 +70,7 @@ def ask(system: str, content: dict, model: str) -> dict:
         return {}
 
 
-def run_judge(cases: list[dict], runs: int, model: str, ask=ask) -> dict:
+def run_judge(cases: list[dict], runs: int, model: str, answers_by: str, ask=ask) -> dict:
     worker_prompt = body(ROOT / "plugin/skills/judge-documentation/SKILL.md")
     reviewer_prompt = body(ROOT / "plugin/agents/audit-reviewer.md")
     cards, rows = cdi_audit.load_cards(), []
@@ -90,16 +85,16 @@ def run_judge(cases: list[dict], runs: int, model: str, ask=ask) -> dict:
         def right(sheet, point, answer):
             value = (sheet.get("points") or {}).get(point)
             return isinstance(value, dict) and value.get("status") == answer
-        for point, answer in truth(case).items():
+        for point, answer in case["answers"].items():
             w, r = right(worker, point, answer), right(reviewer, point, answer)
             rows.append({"case": case["id"], "use_case": case["use_case"], "point": point,
                          "worker": w, "reviewer": r, "case_escalated": routed["route"] != "agreed",
                          # The nurse sees the whole case once any point is disputed.
                          "silent_miss": not w and routed["route"] == "agreed"})
-    return summarize(rows, cases, runs, model)
+    return summarize(rows, runs, model, answers_by)
 
 
-def summarize(rows, cases, runs, model) -> dict:
+def summarize(rows, runs, model, answers_by) -> dict:
     def score(rs):
         n = len(rs)
         per_case = {}
@@ -110,19 +105,16 @@ def summarize(rows, cases, runs, model) -> dict:
                 "reviewer_accuracy": round(sum(r["reviewer"] for r in rs) / n, 3),
                 "silent_miss_rate": round(sum(r["silent_miss"] for r in rs) / n, 3),
                 "escalation_rate": round(sum(flags) / len(flags), 3)}
-    pending = [c["id"] for c in cases if c["nurse"] == "pending"]
-    return {"status": "draft" if pending else "nurse-labelled", "pending_labels": len(pending),
-            "model": model, "runs": runs, "overall": score(rows),
+    return {"answers_by": answers_by, "model": model, "runs": runs, "overall": score(rows),
             "by_use_case": {u: score([r for r in rows if r["use_case"] == u])
                             for u in sorted({r["use_case"] for r in rows})},
             "silent_misses": sorted({f"{r['case']}.{r['point']}" for r in rows if r["silent_miss"]})}
 
 
 def to_markdown(s: dict) -> str:
-    lines = [f"## Judgment eval ({s['model']}, {s['runs']} run(s)) - {s['status']}", ""]
-    if s["pending_labels"]:
-        lines += [f"**Draft only:** {s['pending_labels']} case(s) have no nurse label yet. "
-                  + "This is agreement with Claude's draft answers, not accuracy.", ""]
+    lines = [f"## Judgment eval ({s['model']}, {s['runs']} run(s))", ""]
+    if s["answers_by"] != "nurse":
+        lines += [f"Reference answers written by {s['answers_by']}, not reviewed by a clinician.", ""]
     lines += ["| Segment | Points | Worker | Reviewer | Silent miss | Escalated |", "|---|--:|--:|--:|--:|--:|"]
     for name, v in {"all": s["overall"], **s["by_use_case"]}.items():
         lines.append(f"| {name} | {v['points']} | {v['worker_accuracy']:.0%} | {v['reviewer_accuracy']:.0%} "
@@ -140,8 +132,8 @@ def main() -> None:
     p.add_argument("--model", default="claude-haiku-5-5")
     a = p.parse_args()
     if a.layer == "judge":
-        cases = yaml.safe_load((ROOT / "evals/gold/judgment.yaml").read_text())["cases"]
-        summary = run_judge(cases, a.runs, a.model)
+        gold = yaml.safe_load((ROOT / "evals/gold/judgment.yaml").read_text())
+        summary = run_judge(gold["cases"], a.runs, a.model, gold["answers_by"])
         (ROOT / "evals/results/judgment-latest.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(to_markdown(summary))
         return
