@@ -1,0 +1,30 @@
+# Layer 2 evals: worker and reviewer against the nurse's labels. Runs ONLY on the label "run-judgment-eval".
+# Advisory for now: it becomes a gate once the nurse labels are in. Remove + re-add the label to run again.
+name: Judgment eval
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  pull-requests: write   # to post the scores
+
+jobs:
+  judge:
+    # Never for PRs from forks: strangers can't spend the key.
+    if: github.event.label.name == 'run-judgment-eval' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pyyaml
+      - name: Run worker and reviewer on the gold set
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # repository SECRET, never a variable
+        run: python scripts/run_evals.py judge --runs 3 --model claude-haiku-5-5 > scores.md
+      - name: Post the scores as a PR comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --body-file scores.md

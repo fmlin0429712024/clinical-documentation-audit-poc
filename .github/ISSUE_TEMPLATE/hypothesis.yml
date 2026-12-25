@@ -1,0 +1,24 @@
+name: Hypothesis
+description: Something we believe about the product, and how we would know. Every round of the PDLC loop starts here.
+labels: [hypothesis]
+body:
+  - type: textarea
+    id: belief
+    attributes: {label: We believe, description: "One sentence. Who, does what, gets what value."}
+    validations: {required: true}
+  - type: textarea
+    id: metric
+    attributes: {label: Metric, description: "What we measure, and where it comes from (scoreboard, ops log, users)."}
+    validations: {required: true}
+  - type: input
+    id: pass
+    attributes: {label: Pass line, description: "At or above this, continue."}
+    validations: {required: true}
+  - type: input
+    id: kill
+    attributes: {label: Kill line, description: "At or below this, stop. Between the two lines, pivot."}
+    validations: {required: true}
+  - type: textarea
+    id: test
+    attributes: {label: Cheapest test, description: "The smallest experiment that moves the metric."}
+    validations: {required: true}

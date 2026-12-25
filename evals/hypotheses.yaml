@@ -1,0 +1,14 @@
+# Each one also gets a GitHub issue (label `hypothesis`). Lines below are PROPOSED until Forest confirms them.
+hypotheses:
+  - id: H1-trust
+    statement: With rules in code, a worker, and an independent reviewer, almost nothing wrong gets past unnoticed.
+    metric: silent miss rate on the nurse-labelled gold set (3 runs)
+    pass: "<= 0.05"
+    kill: ">= 0.15"
+    status: untested (nurse labels pending)
+  - id: H2-value
+    statement: The nurse only needs to look at a small share of the judged cases.
+    metric: escalation rate on the same runs
+    pass: "<= 0.30"
+    kill: ">= 0.60"
+    status: untested

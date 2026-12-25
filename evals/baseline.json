@@ -1,0 +1,11 @@
+{
+  "passed": [
+    "demo-record",
+    "clean",
+    "short-by-14-is-clean",
+    "short-by-15-is-a-finding",
+    "missed",
+    "two-notes-is-a-finding",
+    "missing-field-is-not-guessed"
+  ]
+}

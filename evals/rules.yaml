@@ -1,0 +1,34 @@
+# Layer 1. Given a record, the script must return exactly these findings.
+# A treatment is written as its changes to a normal, complete treatment. held_out cases run only at release.
+normal: {treatment_date: "2026-01-05", scheduled_minutes: 240, completed_minutes: 240, status: completed}
+cases:
+  - id: demo-record
+    given: {record: data/synthetic-record.json}
+    findings: ["SYN-ICHD-01 2026-01-14", "SYN-ICHD-01 2026-02-11", "SYN-ICHD-01 2026-02-18", "SYN-ICHD-06 patient"]
+  - id: clean
+    given: {nursing_notes: 3, treatments: [{}]}
+    findings: []
+  - id: short-by-14-is-clean
+    given: {nursing_notes: 3, treatments: [{completed_minutes: 226}]}
+    findings: []
+  - id: short-by-15-is-a-finding
+    given: {nursing_notes: 3, treatments: [{completed_minutes: 225}]}
+    findings: ["SYN-ICHD-01 2026-01-05"]
+  - id: missed
+    given: {nursing_notes: 3, treatments: [{status: missed, completed_minutes: 0}]}
+    findings: ["SYN-ICHD-01 2026-01-05", "SYN-ICHD-09 2026-01-05"]
+  - id: two-notes-is-a-finding
+    given: {nursing_notes: 2, treatments: [{}]}
+    findings: ["SYN-ICHD-06 patient"]
+  - id: missing-field-is-not-guessed
+    given: {nursing_notes: 3, treatments: [{completed_minutes: null}]}
+    findings: []
+    insufficient: ["SYN-ICHD-01 2026-01-05"]
+  - id: h-ran-over
+    held_out: true
+    given: {nursing_notes: 4, treatments: [{completed_minutes: 250}]}
+    findings: []
+  - id: h-no-notes-one-bad-of-two
+    held_out: true
+    given: {nursing_notes: 0, treatments: [{}, {treatment_date: "2026-01-07", completed_minutes: 100}]}
+    findings: ["SYN-ICHD-01 2026-01-07", "SYN-ICHD-06 patient"]

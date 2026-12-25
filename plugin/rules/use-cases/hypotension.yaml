@@ -1,0 +1,14 @@
+# A use-case card: a situation with no formula. The worker and the reviewer both read it.
+id: SYN-ICHD-04
+name: hypotension
+evidence: treatment        # one treatment's notes
+applies_when: The treatment note documents a symptomatic blood-pressure drop during dialysis.
+situation: >
+  A patient's blood pressure drops during dialysis, with symptoms such as dizziness or nausea.
+  The right response depends on the patient and the moment. The question is only whether the notes
+  let a nurse see what happened.
+points:
+  recognized: The pressure drop and the symptoms were recorded.
+  action: Some corrective action was taken.
+  reassessed: The patient was reassessed after that action.
+  physician: The physician was notified, or the notes show the event resolved so notification was not needed.

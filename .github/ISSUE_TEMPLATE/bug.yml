@@ -1,0 +1,12 @@
+name: Bug
+description: A wrong finding, a failed eval case, or broken behaviour.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "Case id or command, and the output."}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected, description: "What should have happened, and the source (rule file, use-case card, nurse label)."}
+    validations: {required: true}
