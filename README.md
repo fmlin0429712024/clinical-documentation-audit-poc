@@ -1,8 +1,8 @@
 # In-center Hemodialysis Clinical Documentation Audit
 
-> **Synthetic demonstration only.** Every patient, treatment, note, rule and finding here is fictional. No client data, proprietary logic or production code.
+*A portfolio reference implementation, informed by a real clinical documentation audit project I led. Rebuilt independently with fully synthetic data: every patient, note, rule and finding is fictional. It contains no employer or client data, code, or confidential information.*
 
-A governed AI audit of dialysis notes, reconstructing, on fully synthetic data, the architecture behind real DaVita documentation-audit work I led. It ships as a Claude Code plugin and is measured on every change.
+A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is measured on every change.
 
 ## The idea
 

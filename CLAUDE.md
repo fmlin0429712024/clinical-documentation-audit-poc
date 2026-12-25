@@ -17,6 +17,7 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 
 ## Guardrails
 - Synthetic data only. Never add real patient, provider or client data.
+- Never name a real employer or client. The README opens with the same italic disclaimer as the sibling repos.
 - AI drafts documentation findings. It never makes a clinical, coding, coverage, billing or payment decision.
 - Every claim quotes the notes. Missing evidence is a gap, never an assumption.
 - The nurse's label is the truth. Never fill in or change a `nurse:` field in `evals/gold/`; that is a human's.
