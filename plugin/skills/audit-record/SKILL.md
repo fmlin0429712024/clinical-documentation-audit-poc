@@ -24,7 +24,8 @@ Run each `cdi-audit` command below exactly as written, one per call: no path, no
    - `nurse`: they disagree on something that matters. The audit nurse decides.
 6. **Report.** The treating nurse is the one being audited; the audit nurse is the one who decides disputes.
    - **Findings:** from the rules, then from the scorecards, critical items first, each with a short quote. Nobody needs to check them again.
-   - **Scorecards:** one table per treatment: item, weight, worker, reviewer. Then the score and the result.
+   - **Scorecards:** one table per treatment: item, weight, worker, reviewer. Then the agreement score and the result.
+     The score says how far the two auditors agree. Never present it as a grade for the treating nurse.
      A single disputed ordinary item is not settled: list it as "noted, not decided".
    - **Audit nurse queue:** every treatment whose result is `nurse`. Give her the whole log in order, then say where to look
      first: each disputed item, and what each side said.

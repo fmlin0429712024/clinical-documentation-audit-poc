@@ -5,7 +5,7 @@
 | 1. Rules | `rules.yaml` | code | every PR; a drop below `baseline.json` blocks the merge |
 | 2. Judgment | `gold/judgment.yaml` | code, against reference answers | `run_evals.py judge` on your machine, or label `run-judgment-eval` on a PR (costs money) |
 
-How the scoring works, and what the words mean: [`docs/scorecard.md`](../docs/scorecard.md).
+Results over time: [`scoreboard.md`](scoreboard.md). How the scoring works, and what the words mean: [`docs/scorecard.md`](../docs/scorecard.md).
 
 **The exam:** eight fictional treatments, three that should pass and five with a finding. Each tests one idea, named in `tests`.
 Every answer carries its reason.

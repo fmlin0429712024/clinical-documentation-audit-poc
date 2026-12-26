@@ -2,9 +2,10 @@
 """Run the evals. Plumbing only: prompts live in plugin/, cases in evals/.
 
   run_evals.py rules [--gate] [--held-out] [--record]   layer 1, free
-  run_evals.py judge [--via claude|api] [--runs N]      layer 2, calls a model
+  run_evals.py judge [--via claude|api] [--runs N] [--record]   layer 2, calls a model
 """
 import argparse
+import datetime
 import json
 import os
 import subprocess
@@ -21,6 +22,7 @@ sys.path.insert(0, str(ROOT / "plugin/scripts"))
 import cdi_audit
 
 BASELINE = ROOT / "evals/baseline.json"
+HISTORY = ROOT / "evals/scoreboard.md"
 
 
 # --- layer 1 -----------------------------------------------------------------
@@ -164,12 +166,20 @@ def to_markdown(s: dict) -> str:
     return "\n".join(lines)
 
 
+def add_to_history(s: dict) -> None:
+    """One row per recorded run, newest last, so the trend is easy to see."""
+    version = json.loads((ROOT / "plugin/.claude-plugin/plugin.json").read_text())["version"]
+    with HISTORY.open("a") as f:
+        f.write(f"| {datetime.datetime.now().astimezone().date()} | {version} | {s['model']} | {s['missed']['of']} "
+                f"| {s['missed']['rate']:.0%} | {s['escalated']['rate']:.0%} | {s['answers_by']} |\n")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("layer", choices=["rules", "judge"])
     p.add_argument("--gate", action="store_true")
     p.add_argument("--held-out", action="store_true")
-    p.add_argument("--record", action="store_true", help="write evals/baseline.json")
+    p.add_argument("--record", action="store_true", help="rules: write baseline.json; judge: add a row to scoreboard.md")
     p.add_argument("--via", choices=["claude", "api"], default="claude", help="claude = your login, api = paid key")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--model", default="claude-haiku-5-5")
@@ -179,6 +189,8 @@ def main() -> None:
         summary = run_judge(gold, a.runs, a.model, ask={"claude": ask_claude, "api": ask_api}[a.via])
         (ROOT / "evals/results/judgment-latest.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(to_markdown(summary))
+        if a.record:
+            add_to_history(summary)
         return
     results = run_rules(a.held_out)
     for case, ok in results.items():

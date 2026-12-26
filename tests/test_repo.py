@@ -59,13 +59,14 @@ def test_scorecard_rules():
 
     def result(worker=None, reviewer=None):
         return cdi_audit.score("hypotension", {**good, **(worker or {})}, {**good, **(reviewer or {})})
-    assert result() == {"result": "pass", "score": "8/8", "problems": [], "disputed": []}
+    assert result() == {"result": "pass", "agreement": 1.0, "disputed": [], "problems": []}
     bad = {"response": "not_done", "physician": "not_done", "cause": "not_done"}
     assert result(bad, bad)["result"] == "finding", "a serious case they agree on is settled"
+    assert result(bad, bad)["agreement"] == 1.0, "the score grades the audit, not the nurse"
     assert result({}, {"physician": "not_done"})["result"] == "nurse", "worker missed it, reviewer caught it"
     assert result({"physician": "not_done"}, {})["result"] == "nurse"
     assert result({"physician": "excused"})["result"] == "pass", "done or excused, it is fine either way"
-    assert result({"cause": "not_done"}) == {"result": "pass", "score": "7/8", "problems": [], "disputed": ["cause"]}
+    assert result({"cause": "not_done"}) == {"result": "pass", "agreement": 0.875, "disputed": ["cause"], "problems": []}
     assert result({"cause": "not_done"}, {"handoff": "not_done"})["result"] == "nurse", "two ordinary disputes"
     assert result({"response": "90% sure"})["result"] == "nurse", "an unusable status counts as a dispute"
     assert cdi_audit.score("hypotension", good, {})["result"] == "nurse"
@@ -108,6 +109,14 @@ def test_scoreboard_on_the_whole_exam():
     assert silent["missed"]["n"] == 0 and silent["escalated"]["rate"] == 1
     assert "not reviewed by a clinician" in run_evals.to_markdown(out)
     assert "not reviewed" not in run_evals.to_markdown({**out, "answers_by": "nurse"})
+
+
+def test_recorded_runs_become_rows(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_evals, "HISTORY", tmp_path / "board.md")
+    run_evals.add_to_history(judge_with("message-left"))
+    run_evals.add_to_history(judge_with("message-left", {"physician": "done"}))
+    rows = (tmp_path / "board.md").read_text().splitlines()
+    assert "| 0% | 0% |" in rows[0] and "| 0% | 100% |" in rows[1]
 
 
 def test_teaching_and_exam_do_not_share_a_log():

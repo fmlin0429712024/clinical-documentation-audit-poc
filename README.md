@@ -20,13 +20,14 @@ flowchart LR
   V --> S{"Do they agree?<br/>checked by code"}
   S -->|"yes, all fine"| P["Pass"]
   S -->|"yes, a problem"| G["Finding"]
-  S -->|"no: 1 critical item,<br/>or 2 ordinary"| N["Audit nurse reads<br/>the whole log"]
+  S -->|"no: a critical item,<br/>or under 85%"| N["Audit nurse reads<br/>the whole log"]
 ```
 
 ## The scorecard
 
-An open question can't be scored, so it is split into eight small ones. Each gets one of three marks: `done`, `not_done`, or
-`excused` (not done, for a good reason). Three items are critical, five are ordinary.
+An open question can't be scored, so it is split into eight small ones. Two AIs mark each one separately: `done`, `not_done`, or
+`excused` (not done, for a good reason). **The score is how far the two agree. It grades the audit, not the nurse.**
+A dispute on a critical item, or agreement under 85%, goes to a person.
 
 | Example from the demo record | Rules in code | Scorecard |
 |---|---|---|
@@ -45,7 +46,7 @@ The middle row is why both halves are needed: every box was ticked, and nobody h
 | Rules | 13 cases with exact answers, including the edges (15 vs 16 minutes) | Every PR; a drop blocks the merge |
 | Judgment | 8 exam treatments the AI was never taught from, with written answers and reasons | On demand: free of API cost on a laptop, or by label in CI |
 
-Two numbers decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
+[Two numbers](evals/scoreboard.md) decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
 
 **Status:** the rule layer passes 13/13. The scorecard version **has no score yet**; an earlier version is in [`docs/decisions.md`](docs/decisions.md).
 

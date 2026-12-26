@@ -26,9 +26,10 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 |---|---|---|
 | One situation, polished | One example that explains itself beats three that don't. The others are parked in `docs/parked/` | - |
 | Three marks, no points | Nobody can say why a 7 is not an 8. `excused` holds the judgment | Rubric grading |
-| Critical and ordinary items | One critical dispute decides. One ordinary dispute does not deserve a nurse | Explicit escalation criteria (CCAR-F 5.2) |
+| Critical and ordinary items | One critical dispute decides, whatever the score | Explicit escalation criteria (CCAR-F 5.2) |
 | Escalate on disputes, not on bad cases | A problem both agree on is a finding, however serious. The nurse is for what the AI cannot settle | Human in the loop |
-| Two ordinary disputes, not 10% | With five ordinary items, 10% would send her every single one | - |
+| The score measures agreement between the two AIs | Whether the nurse did well is the result of the audit. The score says whether to believe it | Evaluator checks the worker |
+| Pass mark 85%, not 90% | With eight items one dispute is already 88%. At 90%, every single slip would go to her | - |
 | The nurse gets the whole log | No item can be judged out of context | Structured handoff |
 | Confidence is counted, not asked for | Agreement with the reference, item by item | Calibration on labelled cases (CCAR-F 5.5) |
 | Taught examples and exam cases are separate | Otherwise the score only shows memory | Held-out evaluation |

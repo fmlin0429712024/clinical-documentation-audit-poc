@@ -14,7 +14,6 @@ import yaml
 
 RULES = Path(__file__).resolve().parents[1] / "rules"
 STATUSES = {"done", "not_done", "excused"}
-ORDINARY_LIMIT = 2  # this many disputed ordinary items send the treatment to the audit nurse
 
 
 def load_rules() -> dict:
@@ -88,22 +87,21 @@ def verdict(status) -> str | None:
 def score(card_name: str, worker: dict, reviewer: dict) -> dict:
     """The scorecard. worker and reviewer map each item to a status.
 
-    Two separate questions. Did they agree? If not, the audit nurse decides: one disputed critical item, or
-    ORDINARY_LIMIT disputed ordinary ones. If they did, the case is settled: a finding, or a pass.
-    How serious the case is does not matter here. Two auditors who agree on a bad case need no help.
+    The score is how far the two auditors agree. It does not grade the nurse who wrote the log, and it does not
+    care how serious the case is. Two auditors who agree on a bad case have settled it: that is a finding.
+    A disputed critical item, or a score under the card's pass mark, goes to the audit nurse.
     """
     card = load_cards().get(card_name)
     if card is None:
-        return {"result": "nurse", "score": None, "disputed": ["unknown card"], "problems": []}
+        return {"result": "nurse", "agreement": 0.0, "disputed": ["unknown card"], "problems": []}
     items = card["items"]
     pairs = {i: (verdict(worker.get(i)), verdict(reviewer.get(i))) for i in items}
     disputed = [i for i, (w, r) in pairs.items() if w is None or w != r]
     problems = [i for i, pair in pairs.items() if pair == ("problem", "problem")]
-    critical = [i for i in disputed if items[i].get("critical")]
-    escalate = critical or len(disputed) >= ORDINARY_LIMIT
+    agreement = 1 - len(disputed) / len(items)
+    escalate = agreement < card["pass_mark"] or any(items[i].get("critical") for i in disputed)
     return {"result": "nurse" if escalate else "finding" if problems else "pass",
-            "score": f"{len(items) - len(problems) - len(disputed)}/{len(items)}",
-            "problems": problems, "disputed": disputed}
+            "agreement": round(agreement, 3), "disputed": disputed, "problems": problems}
 
 
 def score_args(card: str, pairs: list[str]) -> dict:
