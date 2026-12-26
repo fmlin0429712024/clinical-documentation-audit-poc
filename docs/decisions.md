@@ -5,6 +5,7 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 | Date | Hypothesis / eval | Measured | Decision | Why |
 |---|---|---|---|---|
 | 2026-12-25 | First live audits, by hand, demo record (6 events, 24 points) | Opus: worker 24/24, reviewer 24/24. Haiku: worker 24/24, reviewer 23/24, 1 case escalated | continue | One run each, and the 6 easier cases. The miss was caught and escalated; its rule ("monitored" is not a finding) went onto the reviewer's list |
+| 2026-12-25 | First scored run, 12 cases x 1 run, Haiku | Worker 46/48, reviewer 45/48, silent miss 1/48 (2%), escalated 1/12 (8%) | continue | Inside both proposed lines, but one run only. Misses: `refusal-offered-only`, `cont-vague-change` |
 
 ## Design decisions in the rebuild (2026-12-25)
 
@@ -18,3 +19,4 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 | Escalate on disagreement, decided by code | Self-reported confidence is not reliable | Explicit escalation trigger |
 | Nurse sees only disagreements | Her time is the scarce part. Agreed-but-wrong cases are caught by the eval, not by spot checks | Human in the loop |
 | Claude writes the reference answers | The showcase is about the method. Stated openly wherever a score appears | Known limit: same model family on both sides |
+| The script is a plugin command, `cdi-audit` | The model wrote its path three different ways, and headless permission rules matched only some of them | Least privilege: one tool, one rule |

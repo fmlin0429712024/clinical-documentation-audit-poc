@@ -10,6 +10,7 @@ Everything in this folder ships. Nothing else in the repo does.
 | `agents/audit-reviewer` | The reviewer: challenges the worker in a fresh context |
 | `rules/deterministic.yaml` | The rules, as data |
 | `rules/use-cases/*.yaml` | The cards: one situation, four points each |
+| `bin/cdi-audit` | The one command the skills call |
 | `scripts/cdi_audit.py` | Rule checks, note pairing, routing. No LLM |
 
 **Try it** from the repo root: `pip install pyyaml`, then `claude --plugin-dir ./plugin`, then ask
