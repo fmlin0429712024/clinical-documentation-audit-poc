@@ -48,7 +48,7 @@ The middle row is why both halves are needed: every box was ticked, and nobody h
 
 [Two numbers](evals/scoreboard.md) decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
 
-**Status:** the rule layer passes 13/13. On the 40-treatment exam, misses on the locked pile fell from 19% to 6% in two laps (3 of 16, then 1 of 16). The line to pass is 5%, and this is one run on a small pile; [the scoreboard](evals/scoreboard.md) shows each round.
+**Status:** the rule layer passes 13/13. On the 40-treatment exam, the current version misses 12% of the locked pile (4 of 32, over two runs) and none of the practice pile. The line to pass is 5%, so it is not there yet; [the scoreboard](evals/scoreboard.md) shows each round.
 
 **Limits:** one situation, simplified on purpose. Claude wrote the reference answers and no clinician has reviewed them. The
 scores show whether the method works, not clinical accuracy.
