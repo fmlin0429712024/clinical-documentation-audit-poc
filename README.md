@@ -7,18 +7,20 @@
 It audits dialysis notes and ships as a Claude plugin. But the audit is only the example. What this repo shows is the whole life of an AI
 product, small enough to read in ten minutes, and built with nothing but GitHub and Claude.
 
-## The whole loop
+## The flywheel
 
 ![The product loop, PRD, evals, release, feedback, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/loop.svg)
 
 **Blue is the product loop (PDLC). Dashed is the engineering loop (SDLC),** inside it. For an AI product the second is not enough: code that
 passes every test can still judge badly. So quality is a number, earned before release and watched after it.
 
-| Beat | Here | Read |
+| Step | Here | Read |
 |---|---|---|
-| **Bet** | Two bets, each with a pass line and a kill line set before the result | [PRD](docs/1-inception/prd.md), [vision](docs/1-inception/vision.md) |
-| **Build** | Every change through issue, PR, CI and a person. Then evals, then a release | [how we build](docs/2-build/how-we-build.md), [evals](docs/3-evaluate/scorecard.md), [release](docs/4-deliver/release.md) |
-| **Learn** | Nurses disagree in their own words. AI turns that into an issue; people decide | [feedback](docs/5-operate/feedback.md), [what the first turn found](docs/5-operate/first-turn.md) |
+| **PRD** | Two hypotheses, each with a pass line and a kill line set before the result | [PRD](docs/1-inception/prd.md), [vision](docs/1-inception/vision.md) |
+| **Engineering loop** | Every change goes through an issue, a PR, CI and a person | [how we build](docs/2-build/how-we-build.md) |
+| **Evals** | Two AIs are scored on a gold set: 40 treatments whose answers were written in advance | [how scoring works](docs/3-evaluate/scorecard.md) |
+| **Release** | A person publishes a version; CI builds the plugin and attaches it. That is our CD: delivery, with no server to deploy to | [how we release](docs/4-deliver/release.md) |
+| **Feedback** | Nurses disagree in their own words, AI turns that into an issue, people decide | [how it works](docs/5-operate/feedback.md), [what the first turn found](docs/5-operate/first-turn.md) |
 
 ## Three things worth stealing
 
@@ -27,7 +29,7 @@ passes every test can still judge badly. So quality is a number, earned before r
    correction, no patient record.
 2. **Five nurses who never get tired.** Lisa agrees with everything, Sherry never explains herself, Maria mixes up the days. In CI each holds a
    whole [scripted conversation](evals/nurses.yaml) with the real product. They found what trying it by hand had missed.
-3. **Evals we can't cheat.** 16 of the 40 exam treatments are locked: we see the score, never the mistakes. That is how we know our own
+3. **Evals we can't cheat.** 16 of the 40 treatments in the gold set are locked: we see the score, never the mistakes. That is how we know our own
    first improvement was partly memorising.
 
 ## The idea
@@ -101,7 +103,7 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 | [`evals/`](evals/) | Exam cases, reference answers, scoreboard, the nurses' scripts |
 | [`feedback/`](feedback/) | What comes back from use: a daily table, and an issue per correction |
 | [`.github/`](.github/) | When things run: CI, exam, scripted nurses, feedback, AI review, release |
-| [`docs/`](docs/) | The product, step by step: bet, build, learn |
+| [`docs/`](docs/) | The product, step by step, one folder per step |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |
 
 The earlier version, with separate Skills, Claude API and Agent SDK builds, is frozen in release [`v0.9-legacy`](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v0.9-legacy).

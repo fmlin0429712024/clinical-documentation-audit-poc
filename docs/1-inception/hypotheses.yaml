@@ -1,4 +1,4 @@
-# The bets this product rests on, written before the result. Lines confirmed by Forest on 2026-12-25.
+# The hypotheses this product rests on, written before the result. Lines confirmed by Forest on 2026-12-25.
 # pass: continue. kill: stop. In between: pivot. Judge a version on at least 3 runs.
 hypotheses:
   - id: H1-trust

@@ -1,10 +1,10 @@
 # The product, step by step
 
-**Bet, build, learn.** That is the product development life cycle (PDLC) in three beats.
+**Hypothesis, build, learn.** That is the product development life cycle (PDLC) in three beats.
 
 | Beat | What happens | Folders |
 |---|---|---|
-| **Bet** | Write down what winning and losing look like, before the result | 1 Inception |
+| **Hypothesis** | Write down what winning and losing look like, before the result | 1 Inception |
 | **Build** | Make it, and ship it only when it passes the exam | 2 Build, 3 Evaluate, 4 Deliver |
 | **Learn** | Expert corrections become the next exam. Continue, change course, or stop | 5 Operate |
 
@@ -36,7 +36,7 @@ corrections become the next exam.
 
 First pass: every step exists in its simplest form. Depth comes in later rounds.
 
-## The two bets
+## The two hypotheses
 
 | | Pass | Kill | Now (plugin 1.4.0, two runs) |
 |---|---|---|---|

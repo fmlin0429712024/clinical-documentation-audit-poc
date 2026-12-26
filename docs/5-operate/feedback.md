@@ -73,7 +73,7 @@ flowchart LR
   L -->|"3. wrap up the day,<br/>one click"| S["Daily summary<br/>arrives in GitHub"]
   S --> T["4. One row in the table<br/>every day, quiet ones too"]
   S -->|"only if she<br/>changed something"| I["5. One issue<br/>per correction"]
-  I --> E["New exam case, by PR"] --> V["Better version"] --> A
+  I --> E["Joins the gold set, by PR"] --> V["Better version"] --> A
 ```
 
 **GitHub is the only tool.** A CSV file is the database, issues are the to-do list, Actions does the moving. A real client would swap the CSV
