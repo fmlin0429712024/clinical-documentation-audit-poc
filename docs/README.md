@@ -1,7 +1,14 @@
 # The product, step by step
 
-Each folder is one step of the product development life cycle (PDLC). SDLC asks *is it built right?* and lives in step 2.
-PDLC asks *is it worth building, and is it working?* and is the whole loop.
+**Bet, build, learn.** That is the product development life cycle (PDLC) in three beats.
+
+| Beat | What happens | Folders |
+|---|---|---|
+| **Bet** | Write down what winning and losing look like, before the result | 1 Inception |
+| **Build** | Make it, and ship it only when it passes the exam | 2 Build, 3 Evaluate, 4 Deliver |
+| **Learn** | Expert corrections become the next exam. Continue, change course, or stop | 5 Operate |
+
+The usual software life cycle (SDLC) asks *is it built right?* and lives inside the second beat. PDLC also asks *is it worth building?*
 
 ```mermaid
 flowchart LR

@@ -33,7 +33,7 @@ The result is an issue someone can act on, not a comment someone has to interpre
 - **It can go back.** If the sample starts to disagree, the item returns to the nurse.
 - **People stay responsible.** A person signs off, and makes every clinical, coding, billing and payment decision.
 
-**Where we are: still at the exam.** It misses about 12%. The [PRD](prd.md) says what has to be true before each step, in numbers.
+**Where we are: still at the exam.** The [PRD](prd.md) says what has to be true before each step, in numbers.
 
 ## The way back comes before the platform
 A nurse needs a screen to work on. But a screen only shows the AI's answers; her corrections are what improve them. So we build
