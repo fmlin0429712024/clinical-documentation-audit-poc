@@ -2,7 +2,8 @@
 # Fictional and simplified on purpose. Not clinical guidance.
 name: hypotension
 situation: >
-  Blood pressure drops below 90 during a dialysis treatment. It may recover in minutes or stay low for hours.
+  Blood pressure is below 90 before, during or after a dialysis treatment. It may recover in minutes or stay low for hours.
+  A negative minute in the log is before the start; a minute past the end is after the treatment.
   Read the whole log first, then judge whether the treating nurse's response, as written, was good enough.
 
 principles:
@@ -27,7 +28,7 @@ items:
     excused: The pressure recovered, so there was no need to call.
   decision:
     critical: true
-    done: The log gives a reason for continuing the treatment, or for stopping it.
+    done: The log gives a reason for what was decided - to start, continue or stop, or to let the patient go home.
     excused: The pressure recovered, so there was nothing to decide.
   # ordinary: a dispute lowers the score
   symptoms:
@@ -42,7 +43,7 @@ items:
     done: The nurse looked for a likely cause, for example fluid removed too fast, a missed meal or a medication.
     excused: The pressure recovered.
   handoff:
-    done: The patient or the next team was told what to watch for.
+    done: The patient, whoever takes them home, or the next team was told what to watch for.
     excused: The pressure recovered.
 
 # Taught examples: how an experienced nurse reasons. Never used as exam cases.

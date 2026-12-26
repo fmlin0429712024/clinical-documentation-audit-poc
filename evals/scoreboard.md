@@ -1,12 +1,15 @@
 # Scoreboard
 
-The only page a stakeholder needs. One row per recorded run, newest last. Lower is better in both columns, and they only
+The only page a stakeholder needs. One row per recorded run, newest last. Lower is better everywhere, and the numbers only
 mean something together: if the two AIs simply grow more alike, **escalated** falls, but **missed** gives it away.
 
 - **Missed**: both AIs were wrong together, so nobody was told. Can we trust it?
-- **Escalated**: they disagreed, so the audit nurse had to read the log. How tired is she?
+- **Escalated**: the audit nurse had to read the log. How tired is she?
+- **Practice / locked**: we study our mistakes on the practice pile. The locked pile is only ever scored, so it shows whether
+  the AI learned the idea or memorised the cases.
 
-Add a row with `python3 scripts/run_evals.py judge --runs 3 --record`. How the scoring works: [`docs/scorecard.md`](../docs/scorecard.md).
+Add a row with `python3 scripts/run_evals.py judge --record`. How the scoring works: [`docs/scorecard.md`](../docs/scorecard.md).
 
-| Date | Plugin | Model | Treatments scored | Missed | Escalated | Answers by |
-|---|---|---|--:|--:|--:|---|
+| Date | Plugin | Model | Treatments x runs | Missed, practice | Missed, locked | Escalated, practice | Escalated, locked | Answers by |
+|---|---|---|--:|--:|--:|--:|--:|---|
+| 2026-12-25 | 1.1.0 | claude-haiku-5-5 | 8 x 3 | 8% | - | 4% | - | claude |

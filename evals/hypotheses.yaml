@@ -2,13 +2,13 @@
 hypotheses:
   - id: H1-trust
     statement: With rules in code, a worker, an independent reviewer and a scorecard, almost nothing wrong goes unnoticed.
-    metric: "missed: share of treatments where both were wrong together, on the exam cases (3 runs)"
+    metric: "missed: share of treatments where both were wrong together, on the locked pile"
     pass: "<= 0.05"
     kill: ">= 0.20"
-    status: untested on the scorecard version
+    status: "testing: 0.08 on 8 treatments, 2026-12-25"
   - id: H2-value
     statement: The audit nurse only has to read a small share of the judged treatments.
-    metric: "escalated: share of treatments sent to her, on the same runs"
+    metric: "escalated: share of treatments sent to her, on the locked pile"
     pass: "<= 0.20"
     kill: ">= 0.50"
-    status: untested on the scorecard version
+    status: "testing: 0.04 on 8 treatments, 2026-12-25"

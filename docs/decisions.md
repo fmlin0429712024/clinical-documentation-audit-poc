@@ -4,6 +4,7 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 
 | Date | Hypothesis / eval | Measured | Decision | Why |
 |---|---|---|---|---|
+| 2026-12-25 | Scorecard, first run, 8 treatments x 3 runs, Haiku | Missed 2/24 (8%), escalated 1/24 (4%) | **pivot** | Above the proposed 5% line. Both misses were ordinary items where the AIs were too strict (`late-for-a-reason.handoff`, `on-time-but-passive.orders`); no critical item was missed. The one escalation was an unreadable answer, not a dispute. Next: a bigger exam with a locked pile first, then fix the card, so the gain can be measured |
 | 2026-12-25 | First version, 3 situations, 12 cases x 3 runs, Haiku | Worker 140/144, reviewer 143/144, silent miss 1/144, escalated 3/36 | **pivot** | The numbers were good, but any single dispute went to the nurse, however small, and the answers had no reasons. Replaced by the scorecard below; the two scores cannot be compared |
 | 2026-12-25 | First live audits, by hand, demo record (6 events, 24 points) | Opus: worker 24/24, reviewer 24/24. Haiku: worker 24/24, reviewer 23/24, 1 case escalated | continue | One run each, and the 6 easier cases. The miss was caught and escalated; its rule ("monitored" is not a finding) went onto the reviewer's list |
 | 2026-12-25 | First scored run, 12 cases x 1 run, Haiku | Worker 46/48, reviewer 45/48, silent miss 1/48 (2%), escalated 1/12 (8%) | continue | Inside both proposed lines, but one run only. Misses: `refusal-offered-only`, `cont-vague-change` |

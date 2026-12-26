@@ -67,7 +67,7 @@ straight into the report. A terrible day that both read the same way is settled.
 
 ## Step 4. The scoreboard: check the AIs against an answer key
 
-Two AIs can agree and both be wrong. The scorecard cannot see that. So we keep [eight exam treatments](../evals/gold/judgment.yaml)
+Two AIs can agree and both be wrong. The scorecard cannot see that. So we keep [forty exam treatments](../evals/gold/judgment.yaml)
 whose marks were written in advance, each with its reason, and run the AIs on them.
 
 | Number | Counts | Tells you | Should be |
@@ -83,8 +83,18 @@ asked for. A model that says "90% sure" is often wrong. An item that matched 23 
 **The story over time** is on the [scoreboard](../evals/scoreboard.md), one row per recorded run. Escalated should fall while missed
 stays near zero. If missed rises while escalated falls, the two AIs are only learning to make the same mistakes.
 
-**Taught and tested are separate.** Examples in the card teach. Exam treatments are never shown to the AI. When a miss teaches
-us something, that case moves into the card and a new, unseen one takes its place.
+**Three piles, so the score can be trusted:**
+
+| Pile | Used for |
+|---|---|
+| 3 taught examples, in the card | Teaching. The AI sees them |
+| 24 practice treatments | Finding out what goes wrong. We read every mistake and improve the card |
+| 16 locked treatments | Checking. We see the score, never which ones were missed |
+
+Practice improves and locked does not? Then we fitted the card to the cases (overfitting) instead of teaching the idea.
+
+All forty are the same situation, low blood pressure, at different moments: before, during and after the treatment. Half are
+fine and half have a finding.
 
 ## How this maps to the Claude Certified Architect exam guide
 
@@ -95,7 +105,7 @@ us something, that case moves into the card and a new, unseen one takes its plac
 | Confidence calibrated on a labelled validation set, field by field (5.5) | Agreement with the answer key, per item |
 | A good overall accuracy can hide a weak field (5.5) | The report lists every item, not one average |
 | Reviewer time is limited, so route it (5.5) | Critical items and the pass mark |
-| Stratified sampling of what was settled (5.5) | **Not built.** In real use, the audit nurse would still read a small random sample |
+| Stratified sampling of what was settled (5.5) | The exam is spread over before, during and after. **Not built:** in real use, the audit nurse would still read a small random sample |
 
 ## Words
 
@@ -111,4 +121,5 @@ us something, that case moves into the card and a new, unseen one takes its plac
 | Escalation | Sending a treatment to the audit nurse |
 | Answer key | Marks written in advance, each with a reason. Also called reference answers, or the gold standard |
 | Scoreboard | Missed and escalated, over all exam treatments, run after run |
+| Overfitting | Doing well on the cases we studied and badly on new ones. The locked pile shows it |
 | Calibration | Finding out how far a mark can be trusted, by comparing with the answer key |
