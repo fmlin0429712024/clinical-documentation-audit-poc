@@ -1,6 +1,7 @@
 ---
 name: deterministic-rule-audit
 description: Check a synthetic hemodialysis record against every rule that has one right answer (ended early, missed, too few nursing notes). Use for a full rule pass, or when asked which rules a record breaks.
+allowed-tools: Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cdi_audit.py" *)
 ---
 
 # Rule audit

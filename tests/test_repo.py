@@ -53,6 +53,16 @@ def test_route():
     assert cdi_audit.route({"use_case": "fall"}, {})["route"] == "escalate_to_nurse"
 
 
+def test_route_from_the_command_line():
+    line = "recognized=documented/documented action=documented/documented physician=evidence_gap/evidence_gap".split()
+    # The real first disagreement, 2026-02-04: the reviewer accepted "monitored" as a reassessment.
+    dispute = cdi_audit.route_args("hypotension", [*line, "reassessed=evidence_gap/documented"])
+    assert dispute == {"route": "escalate_to_nurse", "disagree_on": ["reassessed"]}
+    assert cdi_audit.route_args("hypotension", [*line, "reassessed=evidence_gap/evidence_gap"])["route"] == "agreed"
+    for bad in ([], ["reassessed"], ["reassessed=evidence_gap"], ["reassessed=yes/yes"]):
+        assert cdi_audit.route_args("hypotension", [*line, *bad])["disagree_on"] == ["reassessed"]
+
+
 def judge_with(worker_changes, reviewer_changes):
     """Fake model: answers one case with the truth plus the given mistakes."""
     case = next(c for c in GOLD if c["id"] == "hypo-gaps")
