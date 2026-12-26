@@ -1,7 +1,7 @@
-# Product brief
+# PRD: dialysis documentation audit
 
-One page, written before the design. In a real project the audit lead signs it. Here everything is fictional, and this brief was
-written after the first build, so the current scores are already filled in.
+One page: the problem, the scope, and the numbers that decide. In a real project the audit lead signs it before the design starts.
+Here everything is fictional, and this page was written after the first build, so the current scores are already filled in.
 
 ## The problem
 Audit nurses read dialysis logs to check that patients were looked after properly. Most checks are simple: was there a reading,
@@ -23,7 +23,7 @@ The AI never makes a clinical, coding, billing or payment decision.
 | In | Out |
 |---|---|
 | Four rules with one right answer | Every other rule |
-| One open question: low blood pressure | Refusal and care-plan changes (parked), falls |
+| One open question: low blood pressure | Treatment refusal, care-plan changes, falls |
 | Fictional records, on a laptop and in CI | Real records, integration with a records system |
 
 ## What success means
@@ -34,7 +34,7 @@ The AI never makes a clinical, coding, billing or payment decision.
 | **H2. Is it worth having?** Escalated | 20% or less | 50% or more | Above half, she reads nearly as much as before |
 
 Measured on the locked pile, over at least 3 runs. The lines are our judgment, not an industry benchmark.
-Current scores and state: [`pdlc.md`](pdlc.md).
+Current scores: [step by step](../README.md). As data: [`hypotheses.yaml`](hypotheses.yaml).
 
 **No baseline yet.** We don't know how long a manual audit takes, or how often two audit nurses agree. In a real project we
 would measure both **before** switching anything on, because afterwards the "before" can't be recovered.
@@ -58,6 +58,16 @@ would measure both **before** switching anything on, because afterwards the "bef
 | We tune to our own exam | A locked pile we never study | Only 16 treatments, so scores jump between runs |
 | The answer key is wrong | Every answer has a reason | No clinician has reviewed it |
 | People stop checking | The report shows quotes, disputes and what was not checked | Nobody samples settled cases yet |
+
+## From need to proof
+
+Every need can be followed to the thing that meets it and the number that checks it.
+
+| Need | Tracked in | Built in | Proof |
+|---|---|---|---|
+| Exact checks are always exact | [`rules.yaml`](../../evals/rules.yaml) | [`deterministic.yaml`](../../plugin/rules/deterministic.yaml), [`cdi_audit.py`](../../plugin/scripts/cdi_audit.py) | 13 of 13 cases, on every PR |
+| H1. Trust what the AI settles | [#33](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/33) | [use-case card](../../plugin/rules/use-cases/hypotension.yaml), [worker](../../plugin/skills/judge-documentation/SKILL.md), [reviewer](../../plugin/agents/audit-reviewer.md) | *Missed* on the [scoreboard](../../evals/scoreboard.md) |
+| H2. Save the audit nurse's time | [#34](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/34) | [the two escalation rules](../3-evaluate/scorecard.md) | *Escalated* on the [scoreboard](../../evals/scoreboard.md) |
 
 ## Decision after round one
 **Continue, not ready to rely on.** H1 is between the lines, H2 is inside its pass line. Next: release it as a pre-release, connect

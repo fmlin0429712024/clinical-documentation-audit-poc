@@ -38,7 +38,7 @@ Each item gets one mark. No 1 to 10: nobody can say why a 7 is not an 8.
 | `excused` | Not done, for a reason the card accepts. "Came late, I was with a patient who had fallen" lives here |
 
 Three items are **critical**: response, physician, decision. Five are **ordinary**: symptoms, next_step, orders, cause, handoff.
-The [use-case card](../plugin/rules/use-cases/hypotension.yaml) says what counts for each mark, with three taught examples.
+The [use-case card](../../plugin/rules/use-cases/hypotension.yaml) says what counts for each mark, with three taught examples.
 
 ## Step 3. The scorecard: compare the two
 
@@ -67,7 +67,7 @@ straight into the report. A terrible day that both read the same way is settled.
 
 ## Step 4. The scoreboard: check the AIs against an answer key
 
-Two AIs can agree and both be wrong. The scorecard cannot see that. So we keep [forty exam treatments](../evals/gold/judgment.yaml)
+Two AIs can agree and both be wrong. The scorecard cannot see that. So we keep [forty exam treatments](../../evals/gold/judgment.yaml)
 whose marks were written in advance, each with its reason, and run the AIs on them.
 
 | Number | Counts | Tells you | Should be |
@@ -80,7 +80,7 @@ They pull against each other. Send her everything and nothing is missed, but the
 **Confidence** is built from the bottom up: for each item, how often does the AI match the answer key? It is counted, never
 asked for. A model that says "90% sure" is often wrong. An item that matched 23 times out of 24 has earned some trust.
 
-**The story over time** is on the [scoreboard](../evals/scoreboard.md), one row per recorded run. Escalated should fall while missed
+**The story over time** is on the [scoreboard](../../evals/scoreboard.md), one row per recorded run. Escalated should fall while missed
 stays near zero. If missed rises while escalated falls, the two AIs are only learning to make the same mistakes.
 
 **The card and the answer key are different things.** Same eight items, different jobs:

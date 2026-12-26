@@ -5,7 +5,7 @@
 | 1. Rules | `rules.yaml` | code | every PR; a drop below `baseline.json` blocks the merge |
 | 2. Judgment | `gold/judgment.yaml` | code, against reference answers | `run_evals.py judge` on your machine, or label `run-judgment-eval` on a PR (costs money) |
 
-Results over time: [`scoreboard.md`](scoreboard.md). How the scoring works, and what the words mean: [`docs/scorecard.md`](../docs/scorecard.md).
+Results over time: [`scoreboard.md`](scoreboard.md). How the scoring works, and what the words mean: [`docs/3-evaluate/scorecard.md`](../docs/3-evaluate/scorecard.md).
 
 **The exam:** forty fictional treatments with low blood pressure, before, during and after dialysis. Half are fine, half have a
 finding. Each tests one idea, named in `tests`, and every answer carries its reason. 24 are for practice; 16 are locked:

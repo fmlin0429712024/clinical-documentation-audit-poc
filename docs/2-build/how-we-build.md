@@ -1,6 +1,18 @@
-# Switches
+# How we build
 
-Every manual trigger, and what it costs. Nothing that costs money runs by itself.
+The engine room: ordinary software discipline, kept light.
+
+1. **Issue.** One problem, and what "done" means.
+2. **Branch and pull request.** One issue, one PR. AI writes it.
+3. **CI.** Lint, tests, the rule cases and the plugin build run on every PR. A broken rule blocks the merge.
+4. **Scores.** A change to the audit itself is also scored ([step 3](../3-evaluate/testing.md)), by label, because it costs money.
+5. **A human merges.** AI never merges, releases or pushes to `main`.
+
+House rules for anyone working here, human or AI: [`CLAUDE.md`](../../CLAUDE.md).
+
+## Every manual trigger, and what it costs
+
+Nothing that costs money runs by itself.
 
 | Want to... | Do this | Costs |
 |---|---|---|
@@ -11,5 +23,3 @@ Every manual trigger, and what it costs. Nothing that costs money runs by itself
 | Run the rule scoreboard | `python scripts/run_evals.py rules --held-out` | free |
 | Accept a new rule baseline | `python scripts/run_evals.py rules --record` | free |
 | Ship the plugin | publish a GitHub release; the zip is built and attached | free |
-
-Automatic: lint, tests, rule scoreboard gate and plugin build on every PR.
