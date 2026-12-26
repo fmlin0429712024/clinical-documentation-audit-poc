@@ -3,6 +3,8 @@
 One page: the problem, the scope, and the numbers that decide. In a real project the audit lead signs it before the design starts.
 Here everything is fictional, and this page was written after the first build, so the current scores are already filled in.
 
+Where it is heading: the [vision](vision.md). This page covers the first round.
+
 ## The problem
 Audit nurses read dialysis logs to check that patients were looked after properly. Most checks are simple: was there a reading,
 was the treatment missed? A few are not: pressure stayed low for hours, did the nurse do enough? Those take the longest, and two
@@ -12,7 +14,7 @@ good auditors can disagree. Reading everything by hand is slow; letting an AI de
 
 | Role | Gets | Decides |
 |---|---|---|
-| Audit nurse | A short list instead of every log | Every case the two AIs dispute |
+| Audit nurse, an expert inside the company | An audit that is already done, with reasons. Later, a short list instead of every log | During a pilot, everything. Later, every case the two AIs dispute |
 | Audit lead | Two numbers per version | The pass and kill lines, and whether to continue |
 | Treating nurse | A finding with a quote and a reason | Nothing here. She is audited, not graded by a score |
 
@@ -70,7 +72,7 @@ Every need can be followed to the thing that meets it and the number that checks
 | H2. Save the audit nurse's time | [#34](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/34) | [the two escalation rules](../3-evaluate/scorecard.md) | *Escalated* on the [scoreboard](../../evals/scoreboard.md) |
 
 ## Decision after round one
-**Continue, not ready to rely on.** H1 is between the lines, H2 is inside its pass line. It went out as pre-release v1.4.0. Next: connect the
+**Continue, not ready to rely on:** in a pilot, the audit nurse would still read every result (level 1 of the [vision](vision.md)). H1 is between the lines, H2 is inside its pass line. It went out as pre-release v1.4.0. Next: connect the
 audit nurse's rulings, then come back to H1.
 
 ---

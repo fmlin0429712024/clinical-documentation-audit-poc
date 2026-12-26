@@ -4,6 +4,14 @@
 
 A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is measured on every change.
 
+## Where this is going
+
+**An audit assistant that earns its independence, one question at a time, by learning from the experts who correct it.**
+
+First it assists: the AI audits, an expert nurse reads every result and corrects it. Each correction makes the next version
+better. Only when an item has proved itself does the AI settle it alone, and it can lose that right again.
+This demo shows that road in its simplest form. It is ready to try the first stage, and no more. [The full vision](docs/1-inception/vision.md)
+
 **Follow it step by step:** [1 Inception](docs/1-inception/prd.md) · [2 Build](docs/2-build/how-we-build.md) · [3 Evaluate](docs/3-evaluate/scorecard.md) · [4 Deliver](docs/4-deliver/release.md) · [5 Operate](docs/5-operate/feedback.md)
 
 ## The idea
