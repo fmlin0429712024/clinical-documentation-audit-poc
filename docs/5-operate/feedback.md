@@ -13,7 +13,7 @@ Success is the value it brings them, not downloads.
 She audits, reads the result, and changes a mark when she disagrees, or just says what she thinks. No form, no button, no "report
 an issue". A changed mark is the strongest signal, because it is an answer. Her words explain it.
 
-The assistant behaves like a good junior colleague: it watches, works out her reasoning by itself, and keeps its own notes.
+The assistant is a copilot, not an interviewer. It watches, works out her reasoning by itself, and keeps its own notes.
 
 | Moment | What happens |
 |---|---|
@@ -21,17 +21,29 @@ The assistant behaves like a good junior colleague: it watches, works out her re
 | She changes a mark | Noted. The assistant looks for the reason in the record and in what she already said |
 | She audits the same record again | Noted. It usually means the case was hard |
 
-## When it may ask
-**Quiet by default.** A question has to be worth her time. All three must be true:
-1. She changed a **critical** item.
-2. The assistant could not find the reason by itself.
-3. It has not asked yet today.
+## When it speaks: to help her, not to question her
+**Who it is:** a sharp colleague with a technical eye and less bedside experience. It is good at spotting facts and numbers. It
+respects that she knows the work, and she has the last word.
 
-It never asks a bare "why?". It shows that it did its homework, and she can answer in a word or ignore it:
+**When:** she changes a mark, and the record holds a fact that points the other way. It gives her that fact, in case she missed it.
+If her reason is already in the record, it stays quiet.
 
-> You marked the 6 March physician call as done. I can't find a call in the notes. Did I miss it, or do you know about it another way?
+| Don't | Do |
+|---|---|
+| "Why did you change this?" | "One thing you may want to see before you move on: the rule allows 15 minutes without a reading here, and this gap was 40. Is that all right in this case?" |
+| "Please give a reason." | "You marked the physician call as done. I couldn't find one in the notes. Did I miss it?" |
+| "Are you sure?" | Nothing. Without a fact to offer, it has nothing to say |
 
-If she ignores it, it doesn't ask again. The reason is filed as "unknown", or as the assistant's guess, clearly marked as a guess.
+She may well answer in a sentence: "That's fine. She laid him flat, gave fluids, and he was recovering." That is the reasoning we could
+never have put on a form, and she gave it because the reminder was useful to **her**.
+
+**Limits**
+- Once per record at most. If she ignores two in a row, it stays quiet for the rest of the day.
+- It states the fact and leaves it there. It never argues, and never pushes her back to the AI's answer.
+- It doesn't praise or flatter. Being useful is enough.
+- If she doesn't answer, the reason is filed as "unknown", or as the assistant's guess, clearly marked as a guess.
+
+**A reminder can change her mind,** so the log keeps both marks, before and after. Only the first one is her independent view.
 
 ## How her words become an issue
 On her side, where the record is, AI puts three things next to each other: what she said, what happened in the treatment, and what
@@ -42,6 +54,7 @@ our card and nearest exam cases say. Then it sorts:
 | The card is clear and the AI didn't follow it | Fix the AI's instructions |
 | The card says nothing about this situation | Add it to the card |
 | She disagrees with the card or an exam answer | People decide. The standard may be wrong, or she may be |
+| The rule was broken, but she says the care was good | Keep both. The rule finding stands as a fact. If it keeps happening, people decide whether the rule needs an exception |
 | Two nurses disagree with each other | People decide, then the card says which |
 | The reason is only a guess | Wait until it happens again, or ask a person. No change based on a guess |
 | A remark with nothing to fix | Count it. No issue |
@@ -93,9 +106,10 @@ This proves that the loop is connected. It does not prove that the AI is right, 
 
 ## Order of work
 1. The local log. It only watches and notes, and asks nothing.
-2. The daily summary: compare, sort, and open an issue if there is something to fix.
-3. Ten scripted nurses in CI, and a one-page dashboard. It also shows how often we asked and how often she ignored it.
-4. A correction becomes an exam case, through a normal pull request, and we measure whether the number moved.
+2. The copilot's voice: who it is, and the examples above, in its prompt.
+3. The daily summary: compare, sort, and open an issue if there is something to fix.
+4. Ten scripted nurses in CI, and a one-page dashboard. It also shows how often it spoke and how often she ignored it.
+5. A correction becomes an exam case, through a normal pull request, and we measure whether the number moved.
 
 ## Before real records
 Access controls, a privacy review, clinical governance, versioned policies, an audit trail, and a named owner.

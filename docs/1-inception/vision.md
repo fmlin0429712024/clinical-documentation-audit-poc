@@ -20,7 +20,7 @@ The result is an issue someone can act on, not a comment someone has to interpre
 
 **Free to speak, strict to file.** What she says has no format. What we file always has one.
 
-**Quiet by default.** It works out her reasoning by itself, and asks only when the question is worth her time.
+**A copilot, not an interviewer.** It speaks up when it has a fact she may have missed. Her answer is the feedback.
 
 ## The road
 
