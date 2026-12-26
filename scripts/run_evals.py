@@ -57,7 +57,7 @@ def body(path: Path) -> str:
 
 
 def parse(text: str) -> dict:
-    """Bad output = empty sheet, which scores as wrong and escalates."""
+    """Bad output = empty sheet, which scores as wrong and goes to the nurse."""
     try:
         sheet = json.loads(text[text.index("{"):text.rindex("}") + 1])
         return sheet if isinstance(sheet, dict) else {}
@@ -97,69 +97,66 @@ def ask_claude(system: str, content: dict, model: str) -> dict:
     return parse(reply["result"])
 
 
-def run_judge(cases: list[dict], runs: int, model: str, answers_by: str, ask) -> dict:
+def statuses(sheet: dict) -> dict:
+    items = sheet.get("items")
+    return {k: v.get("status") for k, v in items.items() if isinstance(v, dict)} if isinstance(items, dict) else {}
+
+
+def run_judge(gold: dict, runs: int, model: str, ask) -> dict:
     worker_prompt = body(ROOT / "plugin/skills/judge-documentation/SKILL.md")
     reviewer_prompt = body(ROOT / "plugin/agents/audit-reviewer.md")
-    cards = cdi_audit.load_cards()
+    card = cdi_audit.load_cards()[gold["card"]]
 
-    def judge(case: dict) -> list[dict]:
-        rows = []
-        notes = {k: case[k] for k in ("treatment", "nursing_note", "next_treatment") if k in case}
-        packet = {"notes": notes, "card": cards[case["use_case"]]}
-        worker = ask(worker_prompt, packet, model)
-        reviewer = ask(reviewer_prompt, {**packet, "worker_sheet": worker}, model)
-        # The runner knows the use case; a sheet that forgot the name still gets compared.
-        routed = cdi_audit.route({**worker, "use_case": case["use_case"]}, reviewer)
-
-        def right(sheet, point, answer):
-            value = (sheet.get("points") or {}).get(point)
-            return isinstance(value, dict) and value.get("status") == answer
-        for point, answer in case["answers"].items():
-            w, r = right(worker, point, answer), right(reviewer, point, answer)
-            rows.append({"case": case["id"], "use_case": case["use_case"], "point": point,
-                         "worker": w, "reviewer": r, "case_escalated": routed["route"] != "agreed",
-                         # The nurse sees the whole case once any point is disputed.
-                         "silent_miss": not w and routed["route"] == "agreed"})
-        return rows
+    def judge(case: dict) -> dict:
+        packet = {"treatment": case["treatment"], "card": card}
+        sheet = ask(worker_prompt, packet, model)
+        worker = statuses(sheet)
+        reviewer = statuses(ask(reviewer_prompt, {**packet, "worker_sheet": sheet}, model))
+        got = cdi_audit.score(gold["card"], worker, reviewer)["result"]
+        answers = statuses({"items": case["answers"]})
+        return {"case": case["id"], "expected": case["result"], "got": got,
+                "worker": {i: worker.get(i) == a for i, a in answers.items()},
+                "reviewer": {i: reviewer.get(i) == a for i, a in answers.items()}}
 
     with ThreadPoolExecutor(4) as pool:
-        rows = [row for case_rows in pool.map(judge, cases * runs) for row in case_rows]
-    return summarize(rows, runs, model, answers_by)
+        trials = list(pool.map(judge, gold["cases"] * runs))
+    return summarize(trials, card, runs, model, gold["answers_by"])
 
 
-def summarize(rows, runs, model, answers_by) -> dict:
-    def score(rs):
-        n = len(rs)
-        per_case = {}
-        for r in rs:
-            per_case.setdefault(r["case"], []).append(r["case_escalated"])
-        flags = [f for v in per_case.values() for f in v]
-        return {"points": n, "worker_accuracy": round(sum(r["worker"] for r in rs) / n, 3),
-                "reviewer_accuracy": round(sum(r["reviewer"] for r in rs) / n, 3),
-                "silent_miss_rate": round(sum(r["silent_miss"] for r in rs) / n, 3),
-                "escalation_rate": round(sum(flags) / len(flags), 3)}
-
-    def misses(test) -> list[str]:
-        return sorted({f"{r['case']}.{r['point']}" for r in rows if test(r)})
-    return {"answers_by": answers_by, "model": model, "runs": runs, "overall": score(rows),
-            "by_use_case": {u: score([r for r in rows if r["use_case"] == u])
-                            for u in sorted({r["use_case"] for r in rows})},
-            "worker_misses": misses(lambda r: not r["worker"]),
-            "reviewer_misses": misses(lambda r: not r["reviewer"]),
-            "silent_misses": misses(lambda r: r["silent_miss"])}
+def summarize(trials, card, runs, model, answers_by) -> dict:
+    """The scoreboard: two numbers that decide, then the detail that explains them."""
+    def rate(hits):
+        hits = list(hits)
+        return {"n": sum(hits), "of": len(hits), "rate": round(sum(hits) / len(hits), 3)}
+    bad = [t for t in trials if t["expected"] == "nurse"]
+    good = [t for t in trials if t["expected"] == "pass"]
+    return {"answers_by": answers_by, "model": model, "runs": runs,
+            "missed": rate(t["got"] == "pass" for t in bad),
+            "sent_for_nothing": rate(t["got"] == "nurse" for t in good),
+            "agreement": {i: {"critical": bool(card["items"][i].get("critical")),
+                              **{who: rate(t[who][i] for t in trials) for who in ("worker", "reviewer")}}
+                          for i in card["items"]},
+            "wrong_results": sorted({f"{t['case']}: got {t['got']}" for t in trials if t["got"] != t["expected"]}),
+            "wrong_items": {who: sorted({f"{t['case']}.{i}" for t in trials for i, ok in t[who].items() if not ok})
+                            for who in ("worker", "reviewer")}}
 
 
 def to_markdown(s: dict) -> str:
-    lines = [f"## Judgment eval ({s['model']}, {s['runs']} run(s))", ""]
+    def show(r):
+        return f"{r['rate']:.0%} ({r['n']} of {r['of']})"
+    lines = [f"## Scoreboard ({s['model']}, {s['runs']} run(s))", ""]
     if s["answers_by"] != "nurse":
         lines += [f"Reference answers written by {s['answers_by']}, not reviewed by a clinician.", ""]
-    lines += ["| Segment | Points | Worker | Reviewer | Silent miss | Escalated |", "|---|--:|--:|--:|--:|--:|"]
-    for name, v in {"all": s["overall"], **s["by_use_case"]}.items():
-        lines.append(f"| {name} | {v['points']} | {v['worker_accuracy']:.0%} | {v['reviewer_accuracy']:.0%} "
-                     f"| {v['silent_miss_rate']:.0%} | {v['escalation_rate']:.0%} |")
-    lines.append("")
-    for kind in ("silent", "worker", "reviewer"):
-        lines.append(f"- {kind.capitalize()} misses: " + (", ".join(s[f"{kind}_misses"]) or "none"))
+    lines += ["| The two numbers | Result | Should be |", "|---|--:|---|",
+              f"| **Missed**: needed the nurse, but passed | {show(s['missed'])} | close to 0 |",
+              f"| **Sent for nothing**: fine, but sent to the nurse | {show(s['sent_for_nothing'])} | low |", "",
+              "Agreement with the reference, item by item. This is the measured confidence:", "",
+              "| Item | Weight | Worker | Reviewer |", "|---|---|--:|--:|"]
+    for item, v in s["agreement"].items():
+        weight = "critical" if v["critical"] else "ordinary"
+        lines.append(f"| {item} | {weight} | {show(v['worker'])} | {show(v['reviewer'])} |")
+    lines += ["", "- Wrong results: " + (", ".join(s["wrong_results"]) or "none")]
+    lines += [f"- {who.capitalize()} items to look at: " + (", ".join(v) or "none") for who, v in s["wrong_items"].items()]
     return "\n".join(lines)
 
 
@@ -175,8 +172,7 @@ def main() -> None:
     a = p.parse_args()
     if a.layer == "judge":
         gold = yaml.safe_load((ROOT / "evals/gold/judgment.yaml").read_text())
-        summary = run_judge(gold["cases"], a.runs, a.model, gold["answers_by"],
-                            ask={"claude": ask_claude, "api": ask_api}[a.via])
+        summary = run_judge(gold, a.runs, a.model, ask={"claude": ask_claude, "api": ask_api}[a.via])
         (ROOT / "evals/results/judgment-latest.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(to_markdown(summary))
         return

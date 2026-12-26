@@ -12,13 +12,16 @@ import run_evals
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-GOLD = yaml.safe_load((ROOT / "evals/gold/judgment.yaml").read_text())["cases"]
-CARDS = cdi_audit.load_cards()
+GOLD = yaml.safe_load((ROOT / "evals/gold/judgment.yaml").read_text())
+CARD = cdi_audit.load_cards()["hypotension"]
 
 
-def sheet(case, **changes):
-    points = {**case["answers"], **changes}
-    return {"use_case": case["use_case"], "points": {p: {"status": s} for p, s in points.items()}}
+def answers(case, **changes):
+    return {**run_evals.statuses({"items": case["answers"]}), **changes}
+
+
+def by_id(name):
+    return next(c for c in GOLD["cases"] if c["id"] == name)
 
 
 def test_gate_blocks_a_regression_and_a_deleted_case():
@@ -29,65 +32,86 @@ def test_gate_blocks_a_regression_and_a_deleted_case():
     assert run_evals.gate({k: v for k, v in good.items() if k != first}) == [first]
 
 
-@pytest.mark.parametrize("case", GOLD, ids=lambda c: c["id"])
-def test_gold_case_matches_its_card(case):
-    points = set(CARDS[case["use_case"]]["points"])
-    assert set(case["answers"]) == points
-    assert set(case["answers"].values()) <= cdi_audit.STATUSES
+@pytest.mark.parametrize("case", GOLD["cases"], ids=lambda c: c["id"])
+def test_reference_result_follows_from_its_answers(case):
+    sheet = answers(case)
+    assert list(sheet) == list(CARD["items"]) and set(sheet.values()) <= cdi_audit.STATUSES
+    assert all(a["why"] for a in case["answers"].values())
+    for item, status in sheet.items():
+        assert status != "excused" or "excused" in CARD["items"][item], f"the card has no excuse for {item}"
+    assert cdi_audit.score("hypotension", sheet, sheet)["result"] == case["result"]
+    assert cdi_audit.evidence_sets({"clinical_treatments": [case["treatment"]]})
 
 
-def test_nursing_note_is_paired_with_the_next_treatment():
+def test_the_exam_is_balanced():
+    results = [c["result"] for c in GOLD["cases"]]
+    assert results.count("pass") == results.count("nurse")
+
+
+def test_code_picks_the_treatments_to_judge():
     record = json.loads((ROOT / "data/synthetic-record.json").read_text())
-    pairs = {s["nursing_note"]["note_date"]: s["next_treatment"]["treatment_date"]
-             for s in cdi_audit.evidence_sets(record) if s["evidence"] == "nursing_note"}
-    assert pairs == {"2026-03-02": "2026-03-04", "2026-03-16": "2026-03-18"}
+    picked = [e["treatment"]["treatment_date"] for e in cdi_audit.evidence_sets(record)]
+    assert picked == ["2026-03-02", "2026-03-06", "2026-03-09"]
 
 
-def test_route():
-    case = GOLD[0]
-    same = sheet(case)
-    assert cdi_audit.route(same, same) == {"route": "agreed", "disagree_on": []}
-    assert cdi_audit.route(same, sheet(case, physician="evidence_gap"))["disagree_on"] == ["physician"]
-    for broken in ({}, {"points": {"physician": "documented"}}, sheet(case, physician="maybe")):
-        assert cdi_audit.route(same, broken)["route"] == "escalate_to_nurse"
-        assert cdi_audit.route({**broken, "use_case": case["use_case"]}, broken)["route"] == "escalate_to_nurse"
-    assert cdi_audit.route({"use_case": "fall"}, {})["route"] == "escalate_to_nurse"
+def test_scorecard_rules():
+    good = {i: "done" for i in CARD["items"]}
+
+    def result(worker=None, reviewer=None):
+        return cdi_audit.score("hypotension", {**good, **(worker or {})}, {**good, **(reviewer or {})})
+    assert result()["result"] == "pass" and result()["score"] == "8/8"
+    assert result({"physician": "not_done"}, {"physician": "not_done"})["result"] == "nurse"
+    assert result(reviewer={"physician": "not_done"})["critical"] == ["physician"], "one voice is enough"
+    assert result({"physician": "excused"})["result"] == "pass", "done or excused, it is fine either way"
+    assert result({"cause": "not_done"})["result"] == "pass" and result({"cause": "not_done"})["score"] == "7/8"
+    assert result({"cause": "not_done"}, {"handoff": "not_done"})["result"] == "nurse"
+    assert result({"response": "90% sure"})["result"] == "nurse", "an unusable status is a problem"
+    assert cdi_audit.score("hypotension", good, {})["result"] == "nurse"
+    assert cdi_audit.score("fall", good, good)["result"] == "nurse"
 
 
-def test_route_from_the_command_line():
-    line = ["recognized=documented/documented", "action=documented/documented", "physician=evidence_gap/evidence_gap"]
-    # The real first disagreement, 2026-02-04: the reviewer accepted "monitored" as a reassessment.
-    dispute = cdi_audit.route_args("hypotension", [*line, "reassessed=evidence_gap/documented"])
-    assert dispute == {"route": "escalate_to_nurse", "disagree_on": ["reassessed"]}
-    assert cdi_audit.route_args("hypotension", [*line, "reassessed=evidence_gap/evidence_gap"])["route"] == "agreed"
-    for bad in ([], ["reassessed"], ["reassessed=evidence_gap"], ["reassessed=yes/yes"]):
-        assert cdi_audit.route_args("hypotension", [*line, *bad])["disagree_on"] == ["reassessed"]
+def test_score_from_the_command_line():
+    pairs = [f"{i}=done/done" for i in CARD["items"]]
+    assert cdi_audit.score_args("hypotension", pairs)["result"] == "pass"
+    assert cdi_audit.score_args("hypotension", pairs[1:])["critical"] == ["response"]
+    assert cdi_audit.score_args("hypotension", ["response=done", *pairs[1:]])["critical"] == ["response"]
 
 
-def judge_with(worker_changes, reviewer_changes):
-    """Fake model: answers one case with the truth plus the given mistakes."""
-    case = next(c for c in GOLD if c["id"] == "hypo-gaps")
+def judge_with(name, worker=None, reviewer=None):
+    """Fake model: answers one case correctly, plus the given mistakes."""
+    case = by_id(name)
 
     def fake(system, content, model):
-        return sheet(case, **(reviewer_changes if "worker_sheet" in content else worker_changes))
-    return run_evals.run_judge([case], 1, "fake", "claude", ask=fake)
+        changes = (reviewer if "worker_sheet" in content else worker) or {}
+        return {"items": {i: {"status": s} for i, s in answers(case, **changes).items()}}
+    return run_evals.run_judge({**GOLD, "cases": [case]}, 1, "fake", ask=fake)
 
 
-def test_judge_scoring():
-    wrong = {"physician": "documented"}
-    assert judge_with({}, {})["overall"]["silent_miss_rate"] == 0
-    both = judge_with(wrong, wrong)
-    assert both["silent_misses"] == ["hypo-gaps.physician"] and both["overall"]["escalation_rate"] == 0
-    caught = judge_with(wrong, {})
-    assert caught["silent_misses"] == [] and caught["overall"]["escalation_rate"] == 1
+def test_scoreboard(monkeypatch):
+    monkeypatch.setattr(run_evals, "summarize", lambda trials, *a: trials[0])
+    assert judge_with("message-left")["got"] == "nurse"
+    wrong = {"physician": "done"}
+    assert judge_with("message-left", wrong)["got"] == "nurse", "the reviewer caught it"
+    both = judge_with("message-left", wrong, wrong)
+    assert both["got"] == "pass" and both["expected"] == "nurse" and not both["worker"]["physician"]
 
 
-def test_report_says_when_no_clinician_reviewed_the_answers():
-    def report(by):
-        case = GOLD[0]
-        return run_evals.to_markdown(run_evals.run_judge([case], 1, "fake", by, ask=lambda *a: sheet(case)))
-    assert "not reviewed by a clinician" in report("claude")
-    assert "not reviewed" not in report("nurse")
+def test_scoreboard_summary():
+    def fake(system, content, model):   # says everything is done, for everyone
+        return {"items": {i: {"status": "done"} for i in CARD["items"]}}
+    out = run_evals.run_judge(GOLD, 1, "fake", ask=fake)
+    assert out["missed"]["rate"] == 1 and out["sent_for_nothing"]["rate"] == 0
+    silent = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: {})
+    assert silent["missed"]["rate"] == 0 and silent["sent_for_nothing"]["rate"] == 1
+    assert "not reviewed by a clinician" in run_evals.to_markdown(out)
+    assert "not reviewed" not in run_evals.to_markdown({**out, "answers_by": "nurse"})
+
+
+def test_teaching_and_exam_do_not_share_a_log():
+    exam = json.dumps(GOLD["cases"])
+    for example in CARD["examples"]:
+        for sentence in re.split(r"[.;]\s", example["log"]):
+            assert len(sentence) < 25 or sentence not in exam
 
 
 def test_headless_call_is_isolated_and_an_outage_is_not_a_wrong_answer(monkeypatch):
@@ -118,7 +142,7 @@ def test_only_the_plugin_ships(tmp_path):
 def test_plugin_command_runs_from_any_folder(tmp_path):
     record = ROOT / "data/synthetic-record.json"
     done = subprocess.run([ROOT / "plugin/bin/cdi-audit", "check", record], cwd=tmp_path, capture_output=True, text=True, check=True)
-    assert sum(r["result"] == "finding" for r in json.loads(done.stdout)) == 4
+    assert sum(r["result"] == "finding" for r in json.loads(done.stdout)) == 2
 
 
 def test_skill_frontmatter_and_paths():

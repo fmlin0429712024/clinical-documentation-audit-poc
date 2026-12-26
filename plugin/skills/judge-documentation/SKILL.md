@@ -1,25 +1,25 @@
 ---
 name: judge-documentation
-description: Judge whether synthetic dialysis notes document an open-ended event well enough (low blood pressure, treatment refusal, care-plan change), using a use-case card. Use when an event has no yes/no rule.
+description: Fill in a scorecard for one synthetic dialysis treatment, using a use-case card (low blood pressure). Use when an event needs judgment and has no yes/no rule.
 ---
 
 # Judge documentation
 
 You are the worker. Get it right the first time; an independent reviewer will challenge you.
 
-**Input:** one note set, and one use-case card (`${CLAUDE_PLUGIN_ROOT}/rules/use-cases/<name>.yaml`).
-**Output:** only this JSON, with every point on the card and no others:
+**Input:** one treatment with its log, and one use-case card.
+**Output:** only this JSON, with every item on the card and no others:
 
 ```json
-{"use_case": "<card name>",
- "points": {"<point>": {"status": "documented | evidence_gap", "quote": "<exact words, or empty>"}}}
+{"items": {"<item>": {"status": "done | not_done | excused", "why": "<one short sentence, quoting the log>"}}}
 ```
 
-For each point:
-1. Find the words in the notes that support it and copy them exactly into `quote`.
-2. `documented` needs words that show this point happened. Otherwise use `evidence_gap`.
-3. Silence is a gap. "Monitored" alone does not say what was found; "per protocol" does not say what was done.
-4. Read for meaning, not keywords. A plan to do something is not a record of doing it.
+1. Read the whole log before judging anything. Then read the card's principles and examples.
+2. For each item, find the words in the log that support it.
+3. `done` needs words that show it happened. A plan, an attempt or "monitoring" is not enough.
+4. `excused` needs both: a reason the card accepts for this item, and words in the log that show it applies.
+5. Otherwise `not_done`.
 
-Judge the documentation, not the care. Never say whether treatment was correct, and add no diagnosis,
-code or payment comment.
+The examples teach you how to reason. The patient in front of you is a different one.
+Do not add a score, a percentage or how sure you are. Code does the scoring.
+Add no diagnosis, code or payment comment.

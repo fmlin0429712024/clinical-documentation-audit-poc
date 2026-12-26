@@ -1,10 +1,16 @@
 # Layer 1. Given a record, the script must return exactly these findings.
 # A treatment is written as its changes to a normal, complete treatment. held_out cases run only at release.
-normal: {treatment_date: "2026-01-05", scheduled_minutes: 240, completed_minutes: 240, status: completed}
+normal:
+  treatment_date: "2026-01-05"
+  scheduled_minutes: 240
+  completed_minutes: 240
+  status: completed
+  log: [{minute: 0, bp: 120/70}, {minute: 120, bp: 118/70}]
 cases:
   - id: demo-record
     given: {record: data/synthetic-record.json}
-    findings: ["SYN-ICHD-01 2026-01-14", "SYN-ICHD-01 2026-02-11", "SYN-ICHD-01 2026-02-18", "SYN-ICHD-06 patient"]
+    findings: ["SYN-ICHD-09 2026-03-04", "SYN-ICHD-10 2026-03-09"]
+    insufficient: ["SYN-ICHD-01 2026-03-04", "SYN-ICHD-10 2026-03-04"]
   - id: clean
     given: {nursing_notes: 3, treatments: [{}]}
     findings: []
@@ -15,15 +21,28 @@ cases:
     given: {nursing_notes: 3, treatments: [{completed_minutes: 225}]}
     findings: ["SYN-ICHD-01 2026-01-05"]
   - id: missed
-    given: {nursing_notes: 3, treatments: [{status: missed, completed_minutes: 0}]}
-    findings: ["SYN-ICHD-01 2026-01-05", "SYN-ICHD-09 2026-01-05"]
+    given: {nursing_notes: 3, treatments: [{status: missed}]}
+    findings: ["SYN-ICHD-09 2026-01-05"]
   - id: two-notes-is-a-finding
     given: {nursing_notes: 2, treatments: [{}]}
     findings: ["SYN-ICHD-06 patient"]
   - id: missing-field-is-not-guessed
     given: {nursing_notes: 3, treatments: [{completed_minutes: null}]}
     findings: []
-    insufficient: ["SYN-ICHD-01 2026-01-05"]
+    insufficient: ["SYN-ICHD-01 2026-01-05", "SYN-ICHD-10 2026-01-05"]
+  - id: low-gap-15-is-clean
+    given: {nursing_notes: 3, treatments: [{log: [{minute: 60, bp: 89/50}, {minute: 75, bp: 100/60}, {minute: 200, bp: 100/60}]}]}
+    findings: []
+  - id: low-gap-16-is-a-finding
+    given: {nursing_notes: 3, treatments: [{log: [{minute: 60, bp: 89/50}, {minute: 76, bp: 100/60}]}]}
+    findings: ["SYN-ICHD-10 2026-01-05"]
+  - id: long-gap-at-90-is-clean
+    given: {nursing_notes: 3, treatments: [{log: [{minute: 60, bp: 90/50}, {minute: 200, bp: 100/60}]}]}
+    findings: []
+  - id: h-low-at-the-end
+    held_out: true
+    given: {nursing_notes: 3, treatments: [{log: [{minute: 200, bp: 80/50}]}]}
+    findings: ["SYN-ICHD-10 2026-01-05"]
   - id: h-ran-over
     held_out: true
     given: {nursing_notes: 4, treatments: [{completed_minutes: 250}]}

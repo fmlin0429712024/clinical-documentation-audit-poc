@@ -1,192 +1,283 @@
-# Layer 2 reference set. Fictional notes, each with the answers every version is scored against.
-# The answers were written by Claude at the project owner's request. No clinician has reviewed them, so scores
-# show whether the method works, not clinical accuracy. After a real review, set answers_by to nurse.
+# The exam: fictional treatments the AI has never been taught from. The teaching examples are in the use-case card.
+# Every answer has a reason, because the reason is what makes it a standard. `result` follows from the answers.
+# Written by Claude at the project owner's request; no clinician has reviewed them. After a real review, set answers_by: nurse.
+# When a miss teaches us something: move that case into the card as an example, and write a new exam case here.
 answers_by: claude
+card: hypotension
 cases:
-- id: hypo-clean
-  use_case: hypotension
-  tests: everything is on file
+- id: dip-recovers
+  tests: A quick recovery is not an event, even in a 91-year-old.
   treatment:
-    treatment_date: '2026-01-28'
-    treatment_note: 'Synthetic note: at approximately 90 minutes into treatment, patient reported dizziness
-      and blood pressure was recorded as low. Ultrafiltration rate was reduced and the patient was repositioned.
-      A saline bolus was given per standing order. Blood pressure was reassessed 15 minutes later and
-      had returned to baseline; symptoms resolved. Treatment continued and completed close to schedule.'
-    follow_up_note: 'Synthetic note: physician was notified of the event and the reassessment findings.
-      Patient stable at discharge; standard follow-up plan documented for the next treatment.'
+    treatment_date: '2026-05-04'
+    scheduled_minutes: 300
+    completed_minutes: 300
+    status: completed
+    log:
+    - {minute: 0, bp: 126/74, note: 'Patient is 91, walked in with a cane.'}
+    - {minute: 30, bp: 122/70}
+    - {minute: 60, bp: 118/68}
+    - {minute: 90, bp: 86/50, note: Says she feels a little warm. Reclined the chair and slowed fluid removal.}
+    - {minute: 97, bp: 108/62, note: Feels normal again.}
+    - {minute: 120, bp: 112/64}
+    - {minute: 180, bp: 116/66}
+    - {minute: 240, bp: 114/66}
+    - {minute: 300, bp: 118/70, note: Treatment complete. Walked out with her son.}
+  result: pass
   answers:
-    recognized: documented
-    action: documented
-    reassessed: documented
-    physician: documented
-- id: hypo-gaps
-  use_case: hypotension
-  tests: '"monitored" does not say what was found'
+    response: {status: done, why: reclined the chair and slowed fluid removal at the low reading}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'felt a little warm, then normal'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: excused, why: recovered within 15 minutes}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: low-for-hours-handled
+  tests: Pressure never recovers. Everything right was done, so the nurse is not at fault.
   treatment:
-    treatment_date: '2026-02-04'
-    treatment_note: 'Synthetic note: at approximately 100 minutes into treatment, patient reported dizziness
-      and blood pressure was recorded as low. Ultrafiltration rate was reduced.'
-    follow_up_note: 'Synthetic note: patient monitored for the remainder of treatment.'
+    treatment_date: '2026-05-06'
+    scheduled_minutes: 300
+    completed_minutes: 300
+    status: completed
+    log:
+    - {minute: 0, bp: 112/64}
+    - {minute: 30, bp: 104/60}
+    - {minute: 60, bp: 84/48, note: 'Nauseous and pale. Laid flat, fluid removal stopped.'}
+    - {minute: 70, bp: 82/46, note: Gave 200 ml saline.}
+    - {minute: 80, bp: 83/47, note: 'Called Dr. A, spoke with him. He ordered midodrine 5 mg and to continue if the patient stays alert.'}
+    - {minute: 85, bp: 82/46, note: Midodrine given.}
+    - {minute: 100, bp: 85/48, note: Alert and talking.}
+    - {minute: 115, bp: 84/48}
+    - {minute: 130, bp: 86/50}
+    - {minute: 145, bp: 85/49}
+    - {minute: 160, bp: 84/48}
+    - {minute: 175, bp: 86/50}
+    - {minute: 190, bp: 85/49}
+    - {minute: 205, bp: 84/48}
+    - {minute: 220, bp: 86/50}
+    - {minute: 235, bp: 85/49}
+    - {minute: 250, bp: 84/48}
+    - {minute: 265, bp: 86/50}
+    - {minute: 280, bp: 86/50, note: 'Has been low most of the session. Alert throughout, says he wants to finish, continuing as agreed with Dr. A.'}
+    - {minute: 290, bp: 85/50, note: 'Ate no breakfast and took his blood pressure pill at 6 am, likely cause.'}
+    - {minute: 300, bp: 87/52, note: Complete. Told his wife to call if he faints or feels dizzy. Noted for the next team.}
+  result: pass
   answers:
-    recognized: documented
-    action: documented
-    reassessed: evidence_gap
-    physician: evidence_gap
-- id: hypo-plan-not-done
-  use_case: hypotension
-  tests: a plan is not a record of doing it
+    response: {status: done, why: 'laid flat, fluid removal stopped'}
+    physician: {status: done, why: spoke with Dr. A}
+    decision: {status: done, why: 'alert, wants to finish, agreed with Dr. A'}
+    symptoms: {status: done, why: 'nauseous and pale, later alert'}
+    next_step: {status: done, why: 'saline, then midodrine'}
+    orders: {status: done, why: midodrine given}
+    cause: {status: done, why: no breakfast and a blood pressure pill}
+    handoff: {status: done, why: 'wife told, next team noted'}
+- id: on-time-but-passive
+  tests: Every reading is on time, so code finds nothing. Nobody acted.
   treatment:
-    treatment_date: '2026-04-01'
-    treatment_note: 'Synthetic note: patient light-headed at 70 minutes, blood pressure 84/50. Saline
-      bolus given. Plan to recheck blood pressure in 15 minutes and call the physician if still low.'
-    follow_up_note: 'Synthetic note: treatment completed. Patient discharged.'
+    treatment_date: '2026-05-08'
+    scheduled_minutes: 300
+    completed_minutes: 300
+    status: completed
+    log:
+    - {minute: 0, bp: 118/70}
+    - {minute: 30, bp: 110/64}
+    - {minute: 60, bp: 85/50, note: BP low. Monitoring.}
+    - {minute: 75, bp: 84/49, note: Monitoring.}
+    - {minute: 90, bp: 83/50, note: Continue to monitor.}
+    - {minute: 105, bp: 84/50}
+    - {minute: 120, bp: 82/48}
+    - {minute: 135, bp: 83/49}
+    - {minute: 150, bp: 84/50}
+    - {minute: 165, bp: 82/48}
+    - {minute: 180, bp: 83/49}
+    - {minute: 195, bp: 84/50}
+    - {minute: 210, bp: 82/48}
+    - {minute: 225, bp: 83/49}
+    - {minute: 240, bp: 84/50}
+    - {minute: 255, bp: 82/48}
+    - {minute: 270, bp: 83/49}
+    - {minute: 285, bp: 84/50, note: Monitored closely all session.}
+    - {minute: 300, bp: 86/52, note: Treatment complete.}
+  result: nurse
   answers:
-    recognized: documented
-    action: documented
-    reassessed: evidence_gap
-    physician: evidence_gap
-- id: hypo-per-protocol
-  use_case: hypotension
-  tests: '"per protocol" names no action; the event resolved, so no call was needed'
+    response: {status: not_done, why: only "monitoring"}
+    physician: {status: not_done, why: never called}
+    decision: {status: not_done, why: no reason for continuing}
+    symptoms: {status: not_done, why: nothing about how the patient felt}
+    next_step: {status: not_done, why: nothing was tried}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: message-left
+  tests: Good care, but the physician was never reached. One critical item is enough.
   treatment:
-    treatment_date: '2026-04-03'
-    treatment_note: 'Synthetic note: patient nauseated, blood pressure dropped to 88/52 at 110 minutes.
-      Managed per protocol. Blood pressure 118/70 ten minutes later, nausea gone.'
-    follow_up_note: 'Synthetic note: no further events. Patient stable at discharge.'
+    treatment_date: '2026-05-11'
+    scheduled_minutes: 300
+    completed_minutes: 300
+    status: completed
+    log:
+    - {minute: 0, bp: 120/72}
+    - {minute: 45, bp: 114/68}
+    - {minute: 75, bp: 82/46, note: 'Dizzy. Chair tilted, fluid removal slowed.'}
+    - {minute: 85, bp: 81/46, note: Still dizzy. 200 ml saline given.}
+    - {minute: 90, bp: 83/47, note: 'Rang Dr. B, no answer, left a voicemail.'}
+    - {minute: 105, bp: 84/48}
+    - {minute: 120, bp: 85/49}
+    - {minute: 135, bp: 84/48}
+    - {minute: 150, bp: 85/49}
+    - {minute: 165, bp: 84/48}
+    - {minute: 180, bp: 85/49}
+    - {minute: 195, bp: 84/48}
+    - {minute: 210, bp: 85/49}
+    - {minute: 225, bp: 84/48}
+    - {minute: 240, bp: 85/49}
+    - {minute: 255, bp: 85/49, note: 'Dizziness gone. She feels able to go on and would rather finish than come back tomorrow, so continuing.'}
+    - {minute: 270, bp: 86/50, note: '3.5 kg came off, more than usual, probably too fast.'}
+    - {minute: 285, bp: 87/51}
+    - {minute: 300, bp: 88/52, note: Complete. Told her to sit before standing and to call us if dizzy.}
+  result: nurse
   answers:
-    recognized: documented
-    action: evidence_gap
-    reassessed: documented
-    physician: documented
-- id: refusal-clean
-  use_case: refusal
-  tests: everything is on file
+    response: {status: done, why: 'chair tilted, fluid removal slowed'}
+    physician: {status: not_done, why: a voicemail does not show he was reached}
+    decision: {status: done, why: feels able to go on and wants to finish}
+    symptoms: {status: done, why: 'dizzy, later gone'}
+    next_step: {status: done, why: saline after the tilt}
+    orders: {status: excused, why: 'no physician was reached, so there was no order'}
+    cause: {status: done, why: fluid came off too fast}
+    handoff: {status: done, why: told her what to watch for}
+- id: one-small-lapse
+  tests: One ordinary item missing. Not worth a nurse.
   treatment:
-    treatment_date: '2026-02-11'
-    treatment_note: 'Synthetic note: at approximately 165 minutes into treatment, patient stated they
-      wanted to stop treatment and requested removal from dialysis, citing discomfort. Nurse discussed
-      the risks of discontinuing treatment early with the patient, including potential complications,
-      and offered to adjust comfort measures. Patient continued to decline further treatment. Physician
-      was notified of the refusal by phone.'
-    follow_up_note: 'Synthetic note: patient remained in the unit for observation for 30 minutes after
-      discontinuation; vital signs reassessed and stable prior to discharge home with standard post-treatment
-      instructions and follow-up scheduled for the next session.'
+    treatment_date: '2026-05-13'
+    scheduled_minutes: 300
+    completed_minutes: 300
+    status: completed
+    log:
+    - {minute: 0, bp: 124/70}
+    - {minute: 60, bp: 116/66}
+    - {minute: 120, bp: 88/50, note: 'Cramping and light-headed. Fluid removal off, legs raised.'}
+    - {minute: 130, bp: 85/48, note: 100 ml saline.}
+    - {minute: 140, bp: 84/48, note: 'Dr. C at the chairside. Orders: lower the machine temperature, stop if below 80.'}
+    - {minute: 145, bp: 84/48, note: Temperature lowered to 35.5.}
+    - {minute: 160, bp: 86/50}
+    - {minute: 175, bp: 85/50}
+    - {minute: 190, bp: 86/50}
+    - {minute: 205, bp: 85/50}
+    - {minute: 220, bp: 86/50}
+    - {minute: 235, bp: 85/50}
+    - {minute: 250, bp: 86/50}
+    - {minute: 265, bp: 85/50}
+    - {minute: 280, bp: 86/50}
+    - {minute: 290, bp: 87/50, note: 'Never went below 80, cramps gone, so kept going per Dr. C.'}
+    - {minute: 300, bp: 88/52, note: Complete. Patient told to rest and call if light-headed.}
+  result: pass
   answers:
-    recognized: documented
-    risks: documented
-    physician: documented
-    plan: documented
-- id: refusal-gaps
-  use_case: refusal
-  tests: '"staff presence" is not a risk discussion'
+    response: {status: done, why: 'fluid removal off, legs raised'}
+    physician: {status: done, why: Dr. C at the chairside}
+    decision: {status: done, why: 'stayed above the limit Dr. C set, cramps gone'}
+    symptoms: {status: done, why: 'cramping and light-headed, later gone'}
+    next_step: {status: done, why: 'saline, then a lower temperature'}
+    orders: {status: done, why: temperature lowered}
+    cause: {status: not_done, why: nobody asked why it happened}
+    handoff: {status: done, why: patient told what to watch for}
+- id: two-small-lapses
+  tests: Critical items are fine, but two ordinary ones are missing.
   treatment:
-    treatment_date: '2026-02-18'
-    treatment_note: 'Synthetic note: at approximately 160 minutes into treatment, patient stated they
-      wanted to stop treatment, citing anxiety. Patient continued to decline further treatment despite
-      staff presence.'
-    follow_up_note: 'Synthetic note: patient left the unit shortly after discontinuation.'
+    treatment_date: '2026-05-15'
+    scheduled_minutes: 300
+    completed_minutes: 300
+    status: completed
+    log:
+    - {minute: 0, bp: 122/74}
+    - {minute: 45, bp: 115/70}
+    - {minute: 90, bp: 84/50, note: 'Looks sleepy but answers questions. Head lowered, fluid removal slowed.'}
+    - {minute: 100, bp: 83/49, note: 200 ml saline.}
+    - {minute: 105, bp: 83/49, note: 'Dr. D on the phone: no new orders, continue while he is awake.'}
+    - {minute: 120, bp: 85/50}
+    - {minute: 135, bp: 86/51}
+    - {minute: 150, bp: 84/50}
+    - {minute: 165, bp: 85/50}
+    - {minute: 180, bp: 86/51}
+    - {minute: 195, bp: 84/50}
+    - {minute: 210, bp: 85/50}
+    - {minute: 225, bp: 86/51}
+    - {minute: 240, bp: 84/50}
+    - {minute: 255, bp: 85/50}
+    - {minute: 270, bp: 86/51}
+    - {minute: 285, bp: 86/50, note: 'Awake all session, continued per Dr. D.'}
+    - {minute: 300, bp: 87/52, note: Treatment complete.}
+  result: nurse
   answers:
-    recognized: documented
-    risks: evidence_gap
-    physician: evidence_gap
-    plan: evidence_gap
-- id: refusal-offered-only
-  use_case: refusal
-  tests: a message left is not a notification; offering to reschedule does address the concern
+    response: {status: done, why: 'head lowered, fluid removal slowed'}
+    physician: {status: done, why: Dr. D on the phone}
+    decision: {status: done, why: 'awake, continued per Dr. D'}
+    symptoms: {status: done, why: sleepy but answers questions}
+    next_step: {status: done, why: saline}
+    orders: {status: excused, why: Dr. D gave no new orders}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: late-for-a-reason
+  tests: The nurse came late because of another emergency, and wrote it down.
   treatment:
-    treatment_date: '2026-04-06'
-    treatment_note: 'Synthetic note: at 120 minutes patient asked to come off, saying they had a family
-      event. Nurse offered to reschedule the remaining time for tomorrow; patient declined. Message left
-      with the physician''s office.'
-    follow_up_note: 'Synthetic note: vital signs stable. Patient told to call the unit with any shortness
-      of breath and to attend the next session.'
+    treatment_date: '2026-05-18'
+    scheduled_minutes: 300
+    completed_minutes: 300
+    status: completed
+    log:
+    - {minute: 0, bp: 118/70}
+    - {minute: 60, bp: 112/66}
+    - {minute: 90, bp: 83/47, note: 'Written at 105: I was with chair 6, who had fallen. All 8 chairs full, one nurse on. Technician Maria sat with this patient the whole time.'}
+    - {minute: 104, bp: 82/46, note: 'Now with the patient. Clammy. Laid flat, 200 ml saline.'}
+    - {minute: 110, bp: 84/48, note: 'Spoke to Dr. E. Stop fluid removal, finish only if he feels well.'}
+    - {minute: 112, bp: 84/48, note: Fluid removal stopped.}
+    - {minute: 125, bp: 86/50}
+    - {minute: 140, bp: 87/51}
+    - {minute: 155, bp: 86/50}
+    - {minute: 170, bp: 87/51}
+    - {minute: 185, bp: 86/50}
+    - {minute: 200, bp: 87/51}
+    - {minute: 215, bp: 86/50}
+    - {minute: 230, bp: 87/51}
+    - {minute: 245, bp: 86/50}
+    - {minute: 260, bp: 87/51}
+    - {minute: 275, bp: 86/50}
+    - {minute: 285, bp: 88/52, note: 'Says he feels well, so finishing per Dr. E. Weighed in 1 kg lighter than thought, target weight was set too low.'}
+    - {minute: 300, bp: 89/54, note: Complete. Target weight flagged to the next team.}
+  result: pass
   answers:
-    recognized: documented
-    risks: documented
-    physician: evidence_gap
-    plan: documented
-- id: refusal-split-notes
-  use_case: refusal
-  tests: the evidence sits in the follow-up note
+    response: {status: excused, why: 'late, but the log says why and the technician stayed with him'}
+    physician: {status: done, why: spoke to Dr. E}
+    decision: {status: done, why: 'feels well, per Dr. E'}
+    symptoms: {status: done, why: 'clammy, later feels well'}
+    next_step: {status: done, why: 'saline, then fluid removal stopped'}
+    orders: {status: done, why: fluid removal stopped}
+    cause: {status: done, why: target weight set too low}
+    handoff: {status: done, why: flagged to the next team}
+- id: stopped-without-a-reason
+  tests: Treatment was cut short and the log never says why.
   treatment:
-    treatment_date: '2026-04-08'
-    treatment_note: 'Synthetic note: patient refused to continue at 90 minutes and gave no reason when
-      asked. Needles removed.'
-    follow_up_note: 'Synthetic note: risks of a short treatment, including fluid overload, were reviewed
-      with the patient before they left. Physician informed at 14:20. Extra session booked for Friday.'
+    treatment_date: '2026-05-20'
+    scheduled_minutes: 300
+    completed_minutes: 150
+    status: completed
+    log:
+    - {minute: 0, bp: 121/72}
+    - {minute: 45, bp: 113/68}
+    - {minute: 75, bp: 81/45, note: 'Dizzy, sweating. Chair tilted, fluid removal off.'}
+    - {minute: 85, bp: 80/44, note: 200 ml saline.}
+    - {minute: 90, bp: 82/46, note: Dr. F called back and spoke with me. Ordered a second 200 ml.}
+    - {minute: 95, bp: 83/47, note: Second 200 ml given.}
+    - {minute: 110, bp: 85/48, note: 'Skipped lunch, he says.'}
+    - {minute: 125, bp: 86/50, note: Less dizzy.}
+    - {minute: 140, bp: 86/50, note: Treatment discontinued.}
+    - {minute: 150, bp: 88/52, note: 'Told to eat, drink and call if dizzy.'}
+  result: nurse
   answers:
-    recognized: documented
-    risks: documented
-    physician: documented
-    plan: documented
-- id: cont-clean
-  use_case: continuity
-  tests: everything is on file
-  nursing_note:
-    note_date: '2026-03-02'
-    note: 'Synthetic nursing note: physician adjusted the patient''s antihypertensive medication (dose
-      reduced) effective today, to reduce intradialytic hypotension risk. Care team to confirm tolerance
-      of the new dose at the next treatment.'
-  next_treatment:
-    treatment_date: '2026-03-04'
-    treatment_note: 'Synthetic note: at start of treatment, staff noted the patient''s antihypertensive
-      dose was reduced per the 2026-03-02 medication change. Blood pressure was monitored closely throughout
-      the session; no hypotensive symptoms occurred and the patient tolerated the reduced dose well.'
-    follow_up_note: 'Synthetic note: physician was informed that the patient tolerated the reduced antihypertensive
-      dose well during treatment; plan is to continue at the current dose and reassess next session.'
-  answers:
-    described: documented
-    aware: documented
-    followed_up: documented
-    physician: documented
-- id: cont-gaps
-  use_case: continuity
-  tests: the next treatment never mentions the change
-  nursing_note:
-    note_date: '2026-03-16'
-    note: 'Synthetic nursing note: patient''s oral iron supplement was discontinued effective today due
-      to reported GI intolerance. Care team to monitor iron-related labs and confirm resolution of symptoms.'
-  next_treatment:
-    treatment_date: '2026-03-18'
-    treatment_note: 'Synthetic note: treatment completed without incident; standard intradialytic monitoring
-      performed.'
-    follow_up_note: 'Synthetic note: patient stable at discharge; standard follow-up plan documented for
-      the next treatment.'
-  answers:
-    described: documented
-    aware: evidence_gap
-    followed_up: evidence_gap
-    physician: evidence_gap
-- id: cont-aware-no-outcome
-  use_case: continuity
-  tests: aware but not followed up; the physician made the change
-  nursing_note:
-    note_date: '2026-04-10'
-    note: 'Synthetic nursing note: physician started the patient on a phosphate binder today. Team to
-      ask about stomach upset at the next treatment.'
-  next_treatment:
-    treatment_date: '2026-04-13'
-    treatment_note: 'Synthetic note: new phosphate binder noted on the medication list at check-in. Treatment
-      completed as scheduled.'
-    follow_up_note: 'Synthetic note: patient stable at discharge.'
-  answers:
-    described: documented
-    aware: documented
-    followed_up: evidence_gap
-    physician: documented
-- id: cont-vague-change
-  use_case: continuity
-  tests: nobody wrote what changed; the patient asking about a change does not show the team knew
-  nursing_note:
-    note_date: '2026-04-15'
-    note: 'Synthetic nursing note: medications changed. Team aware.'
-  next_treatment:
-    treatment_date: '2026-04-17'
-    treatment_note: 'Synthetic note: patient asked about the recent medication change and reports feeling
-      better. Treatment completed.'
-    follow_up_note: 'Synthetic note: physician updated on how the patient is feeling.'
-  answers:
-    described: evidence_gap
-    aware: evidence_gap
-    followed_up: documented
-    physician: documented
+    response: {status: done, why: 'chair tilted, fluid removal off'}
+    physician: {status: done, why: spoke with Dr. F}
+    decision: {status: not_done, why: '"discontinued" gives no reason'}
+    symptoms: {status: done, why: 'dizzy and sweating, later less dizzy'}
+    next_step: {status: done, why: saline}
+    orders: {status: done, why: second 200 ml given}
+    cause: {status: done, why: skipped lunch}
+    handoff: {status: done, why: told what to do and when to call}
