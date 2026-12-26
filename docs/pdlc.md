@@ -4,7 +4,8 @@ SDLC asks *is it built right?* PDLC asks *is it worth building, and is it workin
 
 ```mermaid
 flowchart LR
-  hyp["Hypothesis<br/>pass line, kill line"] --> build["Build<br/>PR + CI"]
+  brief["Brief<br/>problem, users, scope"] --> hyp["Hypothesis<br/>pass line, kill line"]
+  hyp --> build["Build<br/>PR + CI"]
   build --> eval["Evaluate<br/>scoreboard"]
   eval --> rel["Release<br/>plugin"]
   rel --> use["Use<br/>audit nurse's rulings"]
@@ -18,6 +19,7 @@ We don't start with a brainstorm. **An idea counts once it has a number that wou
 
 | Step | Question | What proves it | State |
 |---|---|---|---|
+| Brief | What problem, for whom, and what is out? | [`brief.md`](brief.md) | done |
 | Hypothesis | What do we believe, and what would change our mind? | Issues #33 and #34, `evals/hypotheses.yaml` | done |
 | Build | Is the change built right? | One issue, one PR; CI blocks a broken rule | done |
 | Evaluate | Is it good enough? | `evals/scoreboard.md`, on a laptop and in CI | done, first round |

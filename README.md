@@ -71,6 +71,7 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 | [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and the use-case card as YAML |
 | [`evals/`](evals/) | Cases, reference answers, hypotheses, baseline |
 | [`.github/`](.github/) | When things run: CI, evals, AI review, release |
+| [`docs/brief.md`](docs/brief.md) | The problem, who decides what, the scope, and the lines for success |
 | [`docs/pdlc.md`](docs/pdlc.md) | The whole product loop on one page, from hypothesis to retirement, and what is still missing |
 | [`docs/scorecard.md`](docs/scorecard.md) | How an open question gets a score, and what the words mean |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |

@@ -12,7 +12,7 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 ## House rules (same as the sibling repos)
 - **One issue = one PR.** A human merges and releases. AI never does, and never pushes to `main`.
 - **Small and textbook.** Every manual trigger is in `docs/switches.md`.
-- **Start from a hypothesis** with a pass line and a kill line (`evals/hypotheses.yaml`). The loop is in `docs/pdlc.md`.
+- **Start from the brief and a hypothesis** (`docs/brief.md`) with a pass line and a kill line (`evals/hypotheses.yaml`). The loop is in `docs/pdlc.md`.
 - **Measure, then decide.** Compare versions over at least 3 runs. A change in `plugin/` comes with its eval cases. A dropped score is a failing test.
 - **Workflows decide when, skills decide how.** No prompt text in workflows or scripts.
 - **Name the pattern** behind a design choice, in `docs/decisions.md`.
