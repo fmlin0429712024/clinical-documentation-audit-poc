@@ -1,29 +1,34 @@
 ---
 name: audit-record
-description: Entry point. Audit one synthetic hemodialysis record end to end - rules in code, judgment by a worker, a second opinion from an independent reviewer, disagreements to a nurse. Use when asked to audit a patient record.
+description: Entry point. Audit one synthetic hemodialysis record end to end - rules in code, judgment by a worker, a second opinion from an independent reviewer, a scorecard that decides what the audit nurse has to read. Use when asked to audit a patient record.
 ---
 
 # Audit a record
 
 **Input:** path to a record JSON (demo: `data/synthetic-record.json`).
-**Output:** one report with four parts: rule findings, agreed findings, nurse queue, not checked.
+**Output:** one report with three parts: findings, scorecards, audit nurse queue.
 
 Run each `cdi-audit` command below exactly as written, one per call: no path, no `python3`, no loops.
 
 1. **Rules.** Run the `deterministic-rule-audit` skill. If it could not run, stop here and say why.
-2. **Evidence.** Run `cdi-audit evidence <record>`.
-   Use the note sets as printed; the pairing is already done.
-3. **Judge.** For each note set, compare it with `applies_when` in the use-case cards in
-   `${CLAUDE_PLUGIN_ROOT}/rules/use-cases/`. For each card that applies, run the `judge-documentation`
-   skill. If none applies, say so; do not stretch a card to fit.
-4. **Challenge.** Give each note set, its card and the worker's sheet to the `audit-reviewer` agent.
+2. **Evidence.** Run `cdi-audit evidence <record>`. It prints the treatments that need judgment, and which card to use.
+3. **Judge.** For each one, run the `judge-documentation` skill with the treatment and
+   `${CLAUDE_PLUGIN_ROOT}/rules/use-cases/<card>.yaml`. Keep its JSON sheet.
+4. **Challenge.** Give the treatment, the card and the worker's sheet to the `audit-reviewer` agent.
    Do not pass on your own reasoning: the reviewer has to start fresh.
-5. **Route.** For each sheet, run this with every point on the card, worker's status first:
-   `cdi-audit route <card> <point>=<worker>/<reviewer> ...`
-   Its answer is final. If it can't run, say so and treat the sheet as `escalate_to_nurse`.
-   - `agreed`: list the finding. No nurse decision needed. Two matching `evidence_gap`s are an agreed gap.
-   - `escalate_to_nurse`: show the notes, both sheets and the points in dispute. The nurse decides.
-6. **Report.** Write plain sentences a nurse can scan, with a quote from the notes for every claim.
+5. **Score.** For each treatment, run this with every item on the card, worker's status first:
+   `cdi-audit score <card name> <item>=<worker>/<reviewer> ...`, for example `cdi-audit score hypotension response=done/done ...`
+   Its result is final. If it can't run, say so and use `nurse`.
+   - `pass`: both agree nothing is wrong.
+   - `finding`: both agree something is wrong. That is settled, however serious it is.
+   - `nurse`: they disagree on something that matters. The audit nurse decides.
+6. **Report.** The treating nurse is the one being audited; the audit nurse is the one who decides disputes.
+   - **Findings:** from the rules, then from the scorecards, critical items first, each with a short quote. Nobody needs to check them again.
+   - **Scorecards:** one table per treatment: item, weight, worker, reviewer. Then the agreement score and the result.
+     The score says how far the two auditors agree. Never present it as a grade for the treating nurse.
+     A single disputed ordinary item is not settled: list it as "noted, not decided".
+   - **Audit nurse queue:** every treatment whose result is `nurse`. Give her the whole log in order, then say where to look
+     first: each disputed item, and what each side said.
 
-Never settle a disagreement yourself, and never make a clinical, coding, billing or payment decision.
+Never settle a dispute yourself, and never make a clinical, coding, billing or payment decision.
 Synthetic records only: if a record looks real, stop.

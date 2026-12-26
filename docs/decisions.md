@@ -4,6 +4,7 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 
 | Date | Hypothesis / eval | Measured | Decision | Why |
 |---|---|---|---|---|
+| 2026-12-25 | First version, 3 situations, 12 cases x 3 runs, Haiku | Worker 140/144, reviewer 143/144, silent miss 1/144, escalated 3/36 | **pivot** | The numbers were good, but any single dispute went to the nurse, however small, and the answers had no reasons. Replaced by the scorecard below; the two scores cannot be compared |
 | 2026-12-25 | First live audits, by hand, demo record (6 events, 24 points) | Opus: worker 24/24, reviewer 24/24. Haiku: worker 24/24, reviewer 23/24, 1 case escalated | continue | One run each, and the 6 easier cases. The miss was caught and escalated; its rule ("monitored" is not a finding) went onto the reviewer's list |
 | 2026-12-25 | First scored run, 12 cases x 1 run, Haiku | Worker 46/48, reviewer 45/48, silent miss 1/48 (2%), escalated 1/12 (8%) | continue | Inside both proposed lines, but one run only. Misses: `refusal-offered-only`, `cont-vague-change` |
 
@@ -16,7 +17,19 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 | Rules in YAML, not two SQLite files | A changed threshold shows up in a PR diff; a binary file doesn't | Deterministic code for deterministic work |
 | Three use-case skills became one skill + three cards | The instructions were the same; only the situation differed | Skill = how, data = what |
 | Reviewer runs in its own context | A model reviewing its own reasoning tends to agree with it | Independent reviewer (evaluator) |
-| Escalate on disagreement, decided by code | Self-reported confidence is not reliable | Explicit escalation trigger |
-| Nurse sees only disagreements | Her time is the scarce part. Agreed-but-wrong cases are caught by the eval, not by spot checks | Human in the loop |
 | Claude writes the reference answers | The showcase is about the method. Stated openly wherever a score appears | Known limit: same model family on both sides |
 | The script is a plugin command, `cdi-audit` | The model wrote its path three different ways, and headless permission rules matched only some of them | Least privilege: one tool, one rule |
+
+## The scorecard (2026-12-25)
+
+| Decision | Why | Pattern |
+|---|---|---|
+| One situation, polished | One example that explains itself beats three that don't. The others are parked in `docs/parked/` | - |
+| Three marks, no points | Nobody can say why a 7 is not an 8. `excused` holds the judgment | Rubric grading |
+| Critical and ordinary items | One critical dispute decides, whatever the score | Explicit escalation criteria (CCAR-F 5.2) |
+| Escalate on disputes, not on bad cases | A problem both agree on is a finding, however serious. The nurse is for what the AI cannot settle | Human in the loop |
+| The score measures agreement between the two AIs | Whether the nurse did well is the result of the audit. The score says whether to believe it | Evaluator checks the worker |
+| Pass mark 85%, not 90% | With eight items one dispute is already 88%. At 90%, every single slip would go to her | - |
+| The nurse gets the whole log | No item can be judged out of context | Structured handoff |
+| Confidence is counted, not asked for | Agreement with the reference, item by item | Calibration on labelled cases (CCAR-F 5.5) |
+| Taught examples and exam cases are separate | Otherwise the score only shows memory | Held-out evaluation |

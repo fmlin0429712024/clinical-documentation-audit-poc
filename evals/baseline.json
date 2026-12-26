@@ -6,6 +6,9 @@
     "short-by-15-is-a-finding",
     "missed",
     "two-notes-is-a-finding",
-    "missing-field-is-not-guessed"
+    "missing-field-is-not-guessed",
+    "low-gap-15-is-clean",
+    "low-gap-16-is-a-finding",
+    "long-gap-at-90-is-clean"
   ]
 }

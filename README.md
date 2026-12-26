@@ -6,36 +6,52 @@ A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is m
 
 ## The idea
 
-**Two kinds of audit question need two different mechanisms.**
+**Some questions have one right answer. Some don't. They need different machinery.**
 
-- **One right answer.** Did treatment end 15 minutes early? Was it missed? Code decides. No LLM.
-- **No single right answer.** A patient refuses treatment, or blood pressure drops. Were the notes good enough? An LLM judges, a second LLM challenges it, and **a nurse decides whenever they disagree.**
+- **One right answer.** Was there a reading every 15 minutes while blood pressure was low? Code decides. Nobody checks it again.
+- **No single right answer.** Pressure stayed low for five hours. Was the nurse's response good enough? One AI fills in a
+  scorecard, a second one challenges it. Where they agree, it is settled. Where they disagree, an audit nurse decides.
 
 ```mermaid
 flowchart LR
-  R["Patient record"] --> C["Rules in code"]
-  R --> W["Worker<br/>judges the notes"]
-  W --> V["Reviewer<br/>looks for mistakes"]
-  V --> Q{"Agree?<br/>checked by code"}
-  Q -->|yes| A["Agreed finding"]
-  Q -->|no| N["Nurse decides"]
-  C --> F["Rule finding"]
+  R["Treatment log"] --> C["Rules in code"] --> F["Rule findings<br/>settled"]
+  R --> W["Worker<br/>fills in the scorecard"]
+  W --> V["Reviewer<br/>challenges it"]
+  V --> S{"Do they agree?<br/>checked by code"}
+  S -->|"yes, all fine"| P["Pass"]
+  S -->|"yes, a problem"| G["Finding"]
+  S -->|"no: a critical item,<br/>or under 85%"| N["Audit nurse reads<br/>the whole log"]
 ```
+
+## The scorecard
+
+An open question can't be scored, so it is split into eight small ones. Two AIs mark each one separately: `done`, `not_done`, or
+`excused` (not done, for a good reason). **The score is how far the two agree. It grades the audit, not the nurse.**
+A dispute on a critical item, or agreement under 85%, goes to a person.
+
+| Example from the demo record | Rules in code | Scorecard |
+|---|---|---|
+| Low for minutes, one quick action | clean | Should pass |
+| Low for four hours, a reading every 15 minutes, notes say only "monitoring" | **clean** | **Should be a finding** |
+| Low for hours, physician reached, one 40-minute gap in the readings | gap found | Should pass |
+
+The middle row is why both halves are needed: every box was ticked, and nobody helped the patient.
+
+[How the scoring works, and how it maps to the Claude Certified Architect exam guide](docs/scorecard.md)
 
 ## How it is measured
 
-The records never change, so the answers are written once and every version is scored against them.
-
 | Layer | What it checks | When |
 |---|---|---|
-| Rules | 9 cases with exact answers, including the edges (14 vs 15 minutes) | Every PR; a drop blocks the merge |
-| Judgment | 12 cases, 48 judgment points: silent misses, escalation rate, accuracy per role | On a label, because it calls a paid API |
+| Rules | 13 cases with exact answers, including the edges (15 vs 16 minutes) | Every PR; a drop blocks the merge |
+| Judgment | 8 exam treatments the AI was never taught from, with written answers and reasons | On demand: free of API cost on a laptop, or by label in CI |
 
-The key number is the **silent miss**: both models agree and both are wrong, so nobody would notice.
+[Two numbers](evals/scoreboard.md) decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
 
-**Status:** the rule layer passes 9/9. The judgment layer has one scored run on Haiku: worker 46/48, reviewer 45/48, one silent miss. See [`docs/decisions.md`](docs/decisions.md).
+**Status:** the rule layer passes 13/13. The scorecard version **has no score yet**; an earlier version is in [`docs/decisions.md`](docs/decisions.md).
 
-**Limit:** Claude wrote the judgment answers and no clinician has reviewed them. The scores show whether the method works, not clinical accuracy. In real use a nurse would write them.
+**Limits:** one situation, simplified on purpose. Claude wrote the reference answers and no clinician has reviewed them. The
+scores show whether the method works, not clinical accuracy.
 
 ## Try it
 
@@ -52,9 +68,10 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 
 | Path | What |
 |---|---|
-| [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and use-case cards as YAML |
+| [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and the use-case card as YAML |
 | [`evals/`](evals/) | Cases, reference answers, hypotheses, baseline |
 | [`.github/`](.github/) | When things run: CI, evals, AI review, release |
+| [`docs/scorecard.md`](docs/scorecard.md) | How an open question gets a score, and what the words mean |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |
 | [`docs/switches.md`](docs/switches.md) | Every manual trigger and its cost |
 | [`docs/safety-and-governance.md`](docs/safety-and-governance.md) | What real use would require first |

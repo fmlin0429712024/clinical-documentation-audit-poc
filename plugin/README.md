@@ -6,12 +6,12 @@ Everything in this folder ships. Nothing else in the repo does.
 |---|---|
 | `skills/audit-record` | Entry point: runs the steps in order |
 | `skills/deterministic-rule-audit` | Rules with one right answer; calls the script |
-| `skills/judge-documentation` | The worker: open-ended events, judged against a card |
+| `skills/judge-documentation` | The worker: fills in the scorecard for one treatment |
 | `agents/audit-reviewer` | The reviewer: challenges the worker in a fresh context |
 | `rules/deterministic.yaml` | The rules, as data |
-| `rules/use-cases/*.yaml` | The cards: one situation, four points each |
+| `rules/use-cases/hypotension.yaml` | The use-case card: principles, items, taught examples |
 | `bin/cdi-audit` | The one command the skills call |
-| `scripts/cdi_audit.py` | Rule checks, note pairing, routing. No LLM |
+| `scripts/cdi_audit.py` | Rule checks, picking the treatments, scoring. No LLM |
 
 **Try it** from the repo root: `pip install pyyaml`, then `claude --plugin-dir ./plugin`, then ask
 "Audit data/synthetic-record.json".

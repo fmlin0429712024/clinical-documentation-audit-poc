@@ -1,14 +1,69 @@
-# A use-case card: a situation with no formula. The worker and the reviewer both read it.
-id: SYN-ICHD-04
+# The use-case card: one situation, one scorecard. The worker and the reviewer both read it.
+# Fictional and simplified on purpose. Not clinical guidance.
 name: hypotension
-evidence: treatment        # one treatment's notes
-applies_when: The treatment note documents a symptomatic blood-pressure drop during dialysis.
 situation: >
-  A patient's blood pressure drops during dialysis, with symptoms such as dizziness or nausea.
-  The right response depends on the patient and the moment. The question is only whether the notes
-  let a nurse see what happened.
-points:
-  recognized: The pressure drop and the symptoms were recorded.
-  action: Some corrective action was taken.
-  reassessed: The patient was reassessed after that action.
-  physician: The physician was notified, or the notes show the event resolved so notification was not needed.
+  Blood pressure drops below 90 during a dialysis treatment. It may recover in minutes or stay low for hours.
+  Read the whole log first, then judge whether the treating nurse's response, as written, was good enough.
+
+principles:
+  - Judge what the nurse did, not how the patient did. Pressure can stay low after everything right was done.
+  - Judge what is written. Silence is not_done, not a guess.
+  - A brief dip is not an event. Back above 90 within 15 minutes of the first action counts as recovered.
+  - Do not judge the timing of the readings. Code checks that.
+
+# The two auditors must agree on at least this share of the items, or the audit nurse reads the log.
+pass_mark: 0.85   # of 8 items: one dispute is tolerated, two are not
+
+# Each item gets one status: done, not_done, or excused (not done, for a reason this card accepts).
+items:
+  # critical: one dispute between worker and reviewer sends the treatment to the audit nurse
+  response:
+    critical: true
+    done: The nurse acted on the first low reading, for example tilted the chair, slowed fluid removal or gave saline.
+    excused: Help came late, the log says why, and someone stayed with the patient meanwhile.
+  physician:
+    critical: true
+    done: The physician was reached while the pressure stayed low.
+    excused: The pressure recovered, so there was no need to call.
+  decision:
+    critical: true
+    done: The log gives a reason for continuing the treatment, or for stopping it.
+    excused: The pressure recovered, so there was nothing to decide.
+  # ordinary: a dispute lowers the score
+  symptoms:
+    done: The log says how the patient felt or looked while the pressure was low.
+  next_step:
+    done: When the first action was not enough, the nurse tried something else.
+    excused: The pressure recovered after the first action.
+  orders:
+    done: What the physician ordered was carried out.
+    excused: The physician gave no order, or was not involved.
+  cause:
+    done: The nurse looked for a likely cause, for example fluid removed too fast, a missed meal or a medication.
+    excused: The pressure recovered.
+  handoff:
+    done: The patient or the next team was told what to watch for.
+    excused: The pressure recovered.
+
+# Taught examples: how an experienced nurse reasons. Never used as exam cases.
+examples:
+  - title: A brief dip
+    log: "0:40 118/70. 0:55 69/40, tilted chair back, patient says she is fine. 0:58 104/62. Steady after that."
+    reasoning: >
+      69 looks alarming, but it was back within three minutes of one simple action. response and symptoms are done.
+      physician, decision, next_step, orders, cause and handoff are excused. No findings.
+  - title: Low all afternoon, handled well
+    log: >
+      1:00 82/48, dizzy, fluid removal slowed. 1:15 80/46, saline given. 1:20 Dr. reached, wants the target weight
+      raised; raised. 1:30 to 4:00 stays 80 to 86. "Patient alert, wants to finish, Dr. agrees to continue."
+      Took blood pressure pill this morning. Daughter told to watch for dizziness tonight.
+    reasoning: >
+      The pressure never recovered, and that does not count against the nurse. Every item is done.
+  - title: Busy log, little done
+    log: >
+      1:10 84/50, weak, chair tilted. 1:25 83/50 monitoring. 1:40 82/49 monitoring. Every 15 minutes until 3:30,
+      "monitoring". 3:30 treatment ended, patient sent home.
+    reasoning: >
+      response and symptoms are done. But the tilt did not work and nothing else was tried, so next_step is not_done.
+      "Monitoring" says she looked, not that she acted. physician and decision are not_done, and so are cause and
+      handoff. orders is excused: there was no physician to give one.

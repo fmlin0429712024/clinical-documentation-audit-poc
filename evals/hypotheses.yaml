@@ -1,14 +1,14 @@
 # Each one also gets a GitHub issue (label `hypothesis`). Lines below are PROPOSED until Forest confirms them.
 hypotheses:
   - id: H1-trust
-    statement: With rules in code, a worker, and an independent reviewer, almost nothing wrong gets past unnoticed.
-    metric: silent miss rate on the reference set (3 runs)
+    statement: With rules in code, a worker, an independent reviewer and a scorecard, almost nothing wrong goes unnoticed.
+    metric: "missed: share of treatments where both were wrong together, on the exam cases (3 runs)"
     pass: "<= 0.05"
-    kill: ">= 0.15"
-    status: untested
+    kill: ">= 0.20"
+    status: untested on the scorecard version
   - id: H2-value
-    statement: The nurse only needs to look at a small share of the judged cases.
-    metric: escalation rate on the same runs
-    pass: "<= 0.30"
-    kill: ">= 0.60"
-    status: untested
+    statement: The audit nurse only has to read a small share of the judged treatments.
+    metric: "escalated: share of treatments sent to her, on the same runs"
+    pass: "<= 0.20"
+    kill: ">= 0.50"
+    status: untested on the scorecard version
