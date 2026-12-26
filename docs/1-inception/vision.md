@@ -1,6 +1,6 @@
 # Vision
 
-**Expert nurses move from reading every record to reading only the exceptions. The system gets there by learning from their
+**Every record gets audited, and expert nurses read only the exceptions. The system gets there by learning from their
 everyday corrections, collected by AI while they work.**
 
 ## The idea: let AI collect the feedback
