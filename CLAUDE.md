@@ -5,7 +5,7 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 
 ## The idea
 - **One right answer -> code.** `plugin/scripts/cdi_audit.py` + `plugin/rules/deterministic.yaml`. No LLM.
-- **No right answer -> judgment.** Worker (`judge-documentation`) -> independent reviewer (`audit-reviewer`) -> code fills in
+- **No right answer -> judgment.** Worker (`audit-worker`) -> independent reviewer (`audit-reviewer`) -> code fills in
   the scorecard -> pass, finding, or (when the two disagree) the audit nurse reads the whole log. One situation for now: low blood pressure,
   `plugin/rules/use-cases/hypotension.yaml`. How scoring works: `docs/3-evaluate/scorecard.md`.
 

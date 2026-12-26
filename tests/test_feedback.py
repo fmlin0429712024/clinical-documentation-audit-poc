@@ -15,6 +15,7 @@ ITEMS = cdi_audit.known_items()
 @pytest.fixture
 def record(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cdi_feedback, "LOG", tmp_path / "log")
     (tmp_path / "secret-name.json").write_text(json.dumps(RECORD))
     return "secret-name.json"
 
@@ -60,7 +61,7 @@ def test_wrapping_up_twice_never_counts_twice(record):
 def test_her_last_word_counts_and_a_change_taken_back_is_none(record):
     cdi_feedback.log_audit(record)
     correct(record)
-    correct(record, ai="done", nurse="not_done")
+    correct(record, ai="not_done", nurse="not_done")   # the AI's own mark again: taken back
     assert cdi_feedback.wrap_up("https://github.com/o/r", "1.5.0")["summary"]["changed"] == 0
 
 
