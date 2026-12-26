@@ -104,7 +104,11 @@ Nothing is trained here: the model stays the same, and what improves is the card
 | 16 locked treatments | Checking. We see the score, never which ones were missed |
 
 Practice improves and locked does not? Then we fitted the card to the cases (overfitting) instead of teaching the idea.
-It happened on our first lap: practice went from 29% missed to 8%, and locked stayed at 19%.
+It happened on our first lap: practice went from 29% missed to 8%, and locked stayed at 19%. On the second lap we moved one item
+from judgment into code. One run said locked had fallen to 6%. The next run, with nothing changed, said 19% again.
+
+**One run is not a trend.** The same AI on the same cases gives different answers from run to run, and on a small pile that
+moves the score a lot. Compare versions over at least three runs.
 
 All forty are the same situation, low blood pressure, at different moments: before, during and after the treatment. Half are
 fine and half have a finding.
