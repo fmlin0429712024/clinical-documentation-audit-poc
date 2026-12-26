@@ -44,11 +44,11 @@ The middle row is why both halves are needed: every box was ticked, and nobody h
 | Layer | What it checks | When |
 |---|---|---|
 | Rules | 13 cases with exact answers, including the edges (15 vs 16 minutes) | Every PR; a drop blocks the merge |
-| Judgment | 8 exam treatments the AI was never taught from, with written answers and reasons | On demand: free of API cost on a laptop, or by label in CI |
+| Judgment | 40 exam treatments the AI was never taught from, before, during and after dialysis. 16 stay locked, so we can't tune on them | On demand: free of API cost on a laptop, or by label in CI |
 
 [Two numbers](evals/scoreboard.md) decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
 
-**Status:** the rule layer passes 13/13. The scorecard version **has no score yet**; an earlier version is in [`docs/decisions.md`](docs/decisions.md).
+**Status:** the rule layer passes 13/13. The first scorecard run, on 8 treatments: 8% missed, 4% escalated. The 40-treatment exam **has no score yet**.
 
 **Limits:** one situation, simplified on purpose. Claude wrote the reference answers and no clinician has reviewed them. The
 scores show whether the method works, not clinical accuracy.

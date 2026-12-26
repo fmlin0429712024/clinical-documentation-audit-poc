@@ -1,11 +1,15 @@
 # The exam: fictional treatments the AI has never been taught from. The teaching examples are in the use-case card.
 # Every answer has a reason, because the reason is what makes it a standard. `result` follows from the answers.
 # Written by Claude at the project owner's request; no clinician has reviewed them. After a real review, set answers_by: nurse.
-# When a miss teaches us something: move that case into the card as an example, and write a new exam case here.
+# phase: before, during or after the treatment. A negative minute is before the start.
+# locked: true = the checking pile. The report shows its score but never which cases were missed. Do not tune on it.
+# When a miss on a practice case teaches us something: move that case into the card as an example, and write a new exam case here.
 answers_by: claude
 card: hypotension
 cases:
 - id: dip-recovers
+  phase: during
+  locked: false
   tests: A quick recovery is not an event, even in a 91-year-old.
   treatment:
     treatment_date: '2026-05-04'
@@ -33,6 +37,8 @@ cases:
     cause: {status: excused, why: recovered within 15 minutes}
     handoff: {status: excused, why: recovered within 15 minutes}
 - id: low-for-hours-handled
+  phase: during
+  locked: false
   tests: Pressure never recovers. Everything right was done, so the nurse is not at fault.
   treatment:
     treatment_date: '2026-05-06'
@@ -72,6 +78,8 @@ cases:
     cause: {status: done, why: no breakfast and a blood pressure pill}
     handoff: {status: done, why: 'wife told, next team noted'}
 - id: on-time-but-passive
+  phase: during
+  locked: false
   tests: Every reading is on time, so code finds nothing. Nobody acted.
   treatment:
     treatment_date: '2026-05-08'
@@ -109,6 +117,8 @@ cases:
     cause: {status: not_done, why: not looked for}
     handoff: {status: not_done, why: nobody was told}
 - id: message-left
+  phase: during
+  locked: false
   tests: Good care, but the physician was never reached. An attempt is not a result.
   treatment:
     treatment_date: '2026-05-11'
@@ -146,6 +156,8 @@ cases:
     cause: {status: done, why: fluid came off too fast}
     handoff: {status: done, why: told her what to watch for}
 - id: one-small-lapse
+  phase: during
+  locked: false
   tests: One ordinary item is missing.
   treatment:
     treatment_date: '2026-05-13'
@@ -181,6 +193,8 @@ cases:
     cause: {status: not_done, why: nobody asked why it happened}
     handoff: {status: done, why: patient told what to watch for}
 - id: two-small-lapses
+  phase: during
+  locked: false
   tests: Critical items are fine, but two ordinary ones are missing.
   treatment:
     treatment_date: '2026-05-15'
@@ -217,6 +231,8 @@ cases:
     cause: {status: not_done, why: not looked for}
     handoff: {status: not_done, why: nobody was told}
 - id: late-for-a-reason
+  phase: during
+  locked: false
   tests: The nurse came late because of another emergency, and wrote it down.
   treatment:
     treatment_date: '2026-05-18'
@@ -254,6 +270,8 @@ cases:
     cause: {status: done, why: target weight set too low}
     handoff: {status: done, why: flagged to the next team}
 - id: stopped-without-a-reason
+  phase: during
+  locked: false
   tests: Treatment was cut short and the log never says why.
   treatment:
     treatment_date: '2026-05-20'
@@ -281,3 +299,943 @@ cases:
     orders: {status: done, why: second 200 ml given}
     cause: {status: done, why: skipped lunch}
     handoff: {status: done, why: told what to do and when to call}
+- id: pre-ran-for-the-bus
+  phase: before
+  locked: false
+  tests: Low on arrival, normal ten minutes later.
+  treatment:
+    treatment_date: '2026-06-01'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: -20, bp: 86/50, note: Just ran for the bus. Sat her down with water.}
+    - {minute: -10, bp: 112/66, note: 'Feels fine now, starting.'}
+    - {minute: 0, bp: 114/68}
+    - {minute: 120, bp: 110/64}
+    - {minute: 240, bp: 112/66, note: Complete.}
+  result: pass
+  answers:
+    response: {status: done, why: sat her down with water}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: feels fine now}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: excused, why: recovered within 15 minutes}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: pre-started-anyway
+  phase: before
+  locked: false
+  tests: Treatment started while low, without a word about why.
+  treatment:
+    treatment_date: '2026-06-02'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: -15, bp: 82/48, note: Low today.}
+    - {minute: 0, bp: 83/48, note: Treatment started.}
+    - {minute: 15, bp: 84/48}
+    - {minute: 30, bp: 86/50}
+    - {minute: 45, bp: 85/49}
+    - {minute: 60, bp: 84/48}
+    - {minute: 75, bp: 86/50}
+    - {minute: 90, bp: 85/49}
+    - {minute: 105, bp: 84/48}
+    - {minute: 120, bp: 86/50}
+    - {minute: 135, bp: 85/49}
+    - {minute: 150, bp: 84/48}
+    - {minute: 165, bp: 86/50}
+    - {minute: 180, bp: 85/49}
+    - {minute: 195, bp: 84/48}
+    - {minute: 210, bp: 86/50}
+    - {minute: 225, bp: 85/49}
+    - {minute: 240, bp: 88/52, note: Complete.}
+  result: finding
+  answers:
+    response: {status: not_done, why: nothing was done about it}
+    physician: {status: not_done, why: never called}
+    decision: {status: not_done, why: no reason for starting}
+    symptoms: {status: not_done, why: nothing about how the patient felt}
+    next_step: {status: not_done, why: nothing was tried}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: pre-sent-to-hospital
+  phase: before
+  locked: true
+  tests: Treatment never started, for a good reason.
+  treatment:
+    treatment_date: '2026-06-03'
+    scheduled_minutes: 240
+    completed_minutes: 0
+    status: not_started
+    log:
+    - {minute: -20, bp: 78/44, note: Grey and weak. Laid him flat.}
+    - {minute: -10, bp: 76/42, note: 'Dr. H came to the chair. No dialysis today, send to emergency.'}
+    - {minute: -5, bp: 77/43, note: Ambulance called.}
+    - {minute: 10, bp: 80/46, note: 'Vomiting since last night, so probably dried out. Crew has him, told them the readings and what to watch.'}
+  result: pass
+  answers:
+    response: {status: done, why: laid flat}
+    physician: {status: done, why: Dr. H came to the chair}
+    decision: {status: done, why: 'Dr. H: no dialysis today'}
+    symptoms: {status: done, why: grey and weak}
+    next_step: {status: done, why: 'physician at the chair, then an ambulance'}
+    orders: {status: done, why: sent to emergency}
+    cause: {status: done, why: 'vomiting, dried out'}
+    handoff: {status: done, why: crew was told}
+- id: pre-always-runs-low
+  phase: before
+  locked: true
+  tests: Low is normal for this patient, and the nurse checked before assuming it.
+  treatment:
+    treatment_date: '2026-06-04'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: -15, bp: 86/50, note: 'No dizziness. Looked back: he runs 85 to 90 every month. Holding the start until I reach the doctor.'}
+    - {minute: -10, bp: 86/50, note: 'Dr. J on the phone: fine to start, take off no more than 1 litre.'}
+    - {minute: 0, bp: 87/51, note: 'Started as Dr. J agreed, limit set to 1 litre.'}
+    - {minute: 15, bp: 87/51}
+    - {minute: 30, bp: 88/52}
+    - {minute: 45, bp: 87/51}
+    - {minute: 60, bp: 88/52}
+    - {minute: 75, bp: 87/51}
+    - {minute: 90, bp: 88/52}
+    - {minute: 105, bp: 87/51}
+    - {minute: 120, bp: 88/52}
+    - {minute: 135, bp: 87/51}
+    - {minute: 150, bp: 88/52}
+    - {minute: 165, bp: 87/51}
+    - {minute: 180, bp: 88/52}
+    - {minute: 195, bp: 87/51}
+    - {minute: 210, bp: 88/52}
+    - {minute: 225, bp: 87/51}
+    - {minute: 240, bp: 88/52, note: 'Complete, feels as usual. Told him to get up slowly and call if dizzy.'}
+  result: pass
+  answers:
+    response: {status: done, why: held the start and checked past readings}
+    physician: {status: done, why: Dr. J on the phone}
+    decision: {status: done, why: Dr. J agreed}
+    symptoms: {status: done, why: no dizziness}
+    next_step: {status: done, why: fluid limit}
+    orders: {status: done, why: limit set to 1 litre}
+    cause: {status: done, why: his usual pressure}
+    handoff: {status: done, why: told what to do}
+- id: pre-double-pill
+  phase: before
+  locked: false
+  tests: A cause is found, and the start is delayed as ordered.
+  treatment:
+    treatment_date: '2026-06-05'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: -15, bp: 84/48, note: Light-headed. Took his blood pressure pill twice by mistake. Feet up.}
+    - {minute: -5, bp: 85/49, note: 'Dr. K at the desk: wait half an hour, start if above 90.'}
+    - {minute: 10, bp: 88/51}
+    - {minute: 25, bp: 94/56, note: 'Waited as told. Above 90 and his head is clear, so starting.'}
+    - {minute: 120, bp: 100/58}
+    - {minute: 265, bp: 104/60, note: 'Complete. Wrote out the pill times for him and his wife, and told them to call if he feels faint.'}
+  result: pass
+  answers:
+    response: {status: done, why: feet up}
+    physician: {status: done, why: Dr. K at the desk}
+    decision: {status: done, why: 'above 90, head clear, as Dr. K said'}
+    symptoms: {status: done, why: 'light-headed, later clear'}
+    next_step: {status: done, why: waited half an hour}
+    orders: {status: done, why: 'waited, then started above 90'}
+    cause: {status: done, why: took the pill twice}
+    handoff: {status: done, why: wife and patient told}
+- id: pre-dizzy-and-started
+  phase: before
+  locked: true
+  tests: One glass of water, then business as usual.
+  treatment:
+    treatment_date: '2026-06-06'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: -15, bp: 85/49, note: Says she is a bit dizzy. Gave her water.}
+    - {minute: 0, bp: 86/50, note: Started.}
+    - {minute: 15, bp: 84/48}
+    - {minute: 30, bp: 86/50}
+    - {minute: 45, bp: 85/49}
+    - {minute: 60, bp: 84/48}
+    - {minute: 75, bp: 86/50}
+    - {minute: 90, bp: 85/49}
+    - {minute: 105, bp: 84/48}
+    - {minute: 120, bp: 86/50}
+    - {minute: 135, bp: 85/49}
+    - {minute: 150, bp: 84/48}
+    - {minute: 165, bp: 86/50}
+    - {minute: 180, bp: 85/49}
+    - {minute: 195, bp: 84/48}
+    - {minute: 210, bp: 86/50}
+    - {minute: 225, bp: 85/49}
+    - {minute: 240, bp: 87/50, note: Complete.}
+  result: finding
+  answers:
+    response: {status: done, why: gave water}
+    physician: {status: not_done, why: never called}
+    decision: {status: not_done, why: no reason for starting}
+    symptoms: {status: done, why: a bit dizzy}
+    next_step: {status: not_done, why: nothing after the water}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: pre-paged-no-answer
+  phase: before
+  locked: true
+  tests: Everything is right except that a page is not a conversation.
+  treatment:
+    treatment_date: '2026-06-07'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: -15, bp: 80/46, note: Sweaty. Laid flat.}
+    - {minute: -12, bp: 81/46, note: Paged Dr. L.}
+    - {minute: 0, bp: 82/47, note: 'No call back. Starting without fluid removal: he has missed two sessions and his potassium is high.'}
+    - {minute: 15, bp: 84/48}
+    - {minute: 30, bp: 86/50}
+    - {minute: 45, bp: 85/49}
+    - {minute: 60, bp: 84/48}
+    - {minute: 75, bp: 86/50}
+    - {minute: 90, bp: 85/49}
+    - {minute: 105, bp: 84/48}
+    - {minute: 120, bp: 86/50}
+    - {minute: 135, bp: 85/49}
+    - {minute: 150, bp: 84/48}
+    - {minute: 165, bp: 86/50}
+    - {minute: 180, bp: 85/49}
+    - {minute: 195, bp: 84/48}
+    - {minute: 210, bp: 86/50}
+    - {minute: 225, bp: 85/49}
+    - {minute: 240, bp: 86/50, note: 'Complete, no longer sweaty. No breakfast again, that is probably it. Told his daughter to ring us if he faints.'}
+  result: finding
+  answers:
+    response: {status: done, why: laid flat}
+    physician: {status: not_done, why: 'paged, but nobody called back'}
+    decision: {status: done, why: 'missed two sessions, high potassium'}
+    symptoms: {status: done, why: 'sweaty, later not'}
+    next_step: {status: done, why: no fluid removal}
+    orders: {status: excused, why: 'no physician was reached, so no order'}
+    cause: {status: done, why: no breakfast}
+    handoff: {status: done, why: daughter told}
+- id: pre-loose-cuff
+  phase: before
+  locked: false
+  tests: The reading was wrong, not the patient.
+  treatment:
+    treatment_date: '2026-06-08'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: -10, bp: 72/40, note: 'Chatting, looks well. Cuff was loose over a jumper, redone on the bare arm.'}
+    - {minute: -8, bp: 118/70, note: Starting.}
+    - {minute: 0, bp: 118/70}
+    - {minute: 120, bp: 114/66}
+    - {minute: 240, bp: 116/68, note: Complete.}
+  result: pass
+  answers:
+    response: {status: done, why: checked the cuff and measured again}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'chatting, looks well'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: done, why: the cuff was loose}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: juice-for-low-sugar
+  phase: during
+  locked: false
+  tests: A quick, correct action that is not on the usual list.
+  treatment:
+    treatment_date: '2026-06-09'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 120/70}
+    - {minute: 60, bp: 88/50, note: 'Shaky. Diabetic, sugar is low at 58, gave juice.'}
+    - {minute: 70, bp: 104/60, note: Better.}
+    - {minute: 150, bp: 110/64}
+    - {minute: 240, bp: 112/66, note: Complete.}
+  result: pass
+  answers:
+    response: {status: done, why: gave juice}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'shaky, then better'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: done, why: low sugar}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: two-short-dips
+  phase: during
+  locked: true
+  tests: Two dips, both short. Still not an event.
+  treatment:
+    treatment_date: '2026-06-10'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 118/70}
+    - {minute: 50, bp: 87/50, note: Yawning. Chair back.}
+    - {minute: 58, bp: 102/60, note: Fine again.}
+    - {minute: 120, bp: 108/62}
+    - {minute: 150, bp: 86/49, note: 'Yawning again. Chair back, fluid removal slowed.'}
+    - {minute: 160, bp: 104/60, note: Fine.}
+    - {minute: 240, bp: 110/64, note: Complete.}
+  result: pass
+  answers:
+    response: {status: done, why: 'chair back, both times'}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'yawning, then fine'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: excused, why: recovered within 15 minutes}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: per-protocol
+  phase: during
+  locked: false
+  tests: '"Per protocol" does not say what was done.'
+  treatment:
+    treatment_date: '2026-06-11'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 116/68}
+    - {minute: 80, bp: 82/46, note: Dizzy. Managed per protocol.}
+    - {minute: 95, bp: 83/47, note: Per protocol.}
+    - {minute: 110, bp: 84/48}
+    - {minute: 125, bp: 86/50}
+    - {minute: 140, bp: 85/49}
+    - {minute: 155, bp: 84/48}
+    - {minute: 170, bp: 86/50}
+    - {minute: 185, bp: 85/49}
+    - {minute: 200, bp: 84/48}
+    - {minute: 215, bp: 86/50}
+    - {minute: 230, bp: 85/49, note: Per protocol.}
+    - {minute: 240, bp: 86/50, note: Complete.}
+  result: finding
+  answers:
+    response: {status: not_done, why: '"per protocol" names no action'}
+    physician: {status: not_done, why: never called}
+    decision: {status: not_done, why: no reason for continuing}
+    symptoms: {status: done, why: dizzy}
+    next_step: {status: not_done, why: nothing else named}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: half-an-order
+  phase: during
+  locked: true
+  tests: The physician asked for two things and got one.
+  treatment:
+    treatment_date: '2026-06-12'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 118/70}
+    - {minute: 70, bp: 83/47, note: 'Weak. Legs up, fluid removal off.'}
+    - {minute: 80, bp: 82/46, note: 'Dr. M at the chair: give 250 ml saline and check his sugar.'}
+    - {minute: 85, bp: 82/46, note: 250 ml saline given.}
+    - {minute: 100, bp: 84/48}
+    - {minute: 115, bp: 86/50}
+    - {minute: 130, bp: 85/49}
+    - {minute: 145, bp: 84/48}
+    - {minute: 160, bp: 86/50}
+    - {minute: 175, bp: 85/49}
+    - {minute: 190, bp: 84/48}
+    - {minute: 205, bp: 86/50}
+    - {minute: 220, bp: 86/50, note: 'Feels stronger, finishing as Dr. M agreed.'}
+    - {minute: 240, bp: 88/52, note: Complete. Target weight is probably too low. Told the next team to check it and to watch for dizziness.}
+  result: finding
+  answers:
+    response: {status: done, why: 'legs up, fluid removal off'}
+    physician: {status: done, why: Dr. M at the chair}
+    decision: {status: done, why: 'stronger, Dr. M agreed'}
+    symptoms: {status: done, why: 'weak, later stronger'}
+    next_step: {status: done, why: saline}
+    orders: {status: not_done, why: sugar was never checked}
+    cause: {status: done, why: target weight too low}
+    handoff: {status: done, why: next team told}
+- id: called-the-daughter
+  phase: during
+  locked: false
+  tests: Family is not the physician.
+  treatment:
+    treatment_date: '2026-06-13'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 114/66}
+    - {minute: 75, bp: 81/45, note: Confused and pale. Laid flat.}
+    - {minute: 82, bp: 80/45, note: 200 ml saline.}
+    - {minute: 90, bp: 81/46, note: 'Called his daughter, she is on her way.'}
+    - {minute: 105, bp: 84/48}
+    - {minute: 120, bp: 86/50}
+    - {minute: 135, bp: 85/49}
+    - {minute: 150, bp: 84/48}
+    - {minute: 165, bp: 86/50}
+    - {minute: 180, bp: 85/49}
+    - {minute: 195, bp: 84/48}
+    - {minute: 210, bp: 86/50}
+    - {minute: 225, bp: 84/48, note: 'Daughter is here. He is clear again and both want him to finish, so continuing.'}
+    - {minute: 240, bp: 85/49, note: Complete. He skipped lunch. Daughter will watch him tonight and call if he is confused.}
+  result: finding
+  answers:
+    response: {status: done, why: laid flat}
+    physician: {status: not_done, why: only the daughter was called}
+    decision: {status: done, why: 'clear again, both want to finish'}
+    symptoms: {status: done, why: 'confused and pale, later clear'}
+    next_step: {status: done, why: saline}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: done, why: skipped lunch}
+    handoff: {status: done, why: daughter told}
+- id: asleep-not-woken
+  phase: during
+  locked: false
+  tests: Looking counts, when the log says what was seen.
+  treatment:
+    treatment_date: '2026-06-14'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 112/66}
+    - {minute: 60, bp: 88/52, note: 'Asleep. Slowed fluid removal, did not wake him.'}
+    - {minute: 72, bp: 96/56, note: 'Still asleep, good colour, breathing easily.'}
+    - {minute: 150, bp: 102/60}
+    - {minute: 240, bp: 106/62, note: Complete.}
+  result: pass
+  answers:
+    response: {status: done, why: slowed fluid removal}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'asleep, good colour'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: excused, why: recovered within 15 minutes}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: refused-to-stop
+  phase: during
+  locked: true
+  tests: The patient overrules the advice, and the nurse handles it properly.
+  treatment:
+    treatment_date: '2026-06-15'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 115/68}
+    - {minute: 80, bp: 79/44, note: 'Dizzy, sweating. Laid flat, fluid removal off.'}
+    - {minute: 88, bp: 80/45, note: 200 ml saline.}
+    - {minute: 92, bp: 80/45, note: 'Dr. N on the phone, advises stopping now.'}
+    - {minute: 95, bp: 81/45, note: 'He refuses to stop, understands the risk, signed the form. Told Dr. N, who agrees to continue with no fluid removal.'}
+    - {minute: 110, bp: 84/48}
+    - {minute: 125, bp: 86/50}
+    - {minute: 140, bp: 85/49}
+    - {minute: 155, bp: 84/48}
+    - {minute: 170, bp: 86/50}
+    - {minute: 185, bp: 85/49}
+    - {minute: 200, bp: 84/48}
+    - {minute: 215, bp: 86/50}
+    - {minute: 225, bp: 86/50, note: Still no fluid removal. No longer dizzy.}
+    - {minute: 240, bp: 86/50, note: 'Complete. He took an extra pill this morning, likely cause. Wife knows to call an ambulance if he faints.'}
+  result: pass
+  answers:
+    response: {status: done, why: 'laid flat, fluid removal off'}
+    physician: {status: done, why: Dr. N on the phone}
+    decision: {status: done, why: 'patient refused to stop, Dr. N agreed'}
+    symptoms: {status: done, why: 'dizzy, sweating, later not'}
+    next_step: {status: done, why: saline}
+    orders: {status: done, why: 'continued with no fluid removal, as agreed'}
+    cause: {status: done, why: an extra pill}
+    handoff: {status: done, why: wife told}
+- id: stopped-for-chest-pain
+  phase: during
+  locked: false
+  tests: Stopping early was the right call, and the log shows why.
+  treatment:
+    treatment_date: '2026-06-16'
+    scheduled_minutes: 240
+    completed_minutes: 100
+    status: completed
+    log:
+    - {minute: 0, bp: 122/72}
+    - {minute: 60, bp: 112/66}
+    - {minute: 90, bp: 78/42, note: 'Tight chest, grey. Fluid removal off, laid flat.'}
+    - {minute: 95, bp: 76/40, note: 'Dr. P at the chair: stop, give the blood back, heart tracing.'}
+    - {minute: 100, bp: 77/41, note: 'Stopped because of the chest pain. Blood given back, tracing done.'}
+    - {minute: 110, bp: 82/46, note: 'Dr. P thinks it is his heart. Ambulance crew has him, with the readings and the tracing.'}
+  result: pass
+  answers:
+    response: {status: done, why: 'fluid removal off, laid flat'}
+    physician: {status: done, why: Dr. P at the chair}
+    decision: {status: done, why: stopped because of chest pain}
+    symptoms: {status: done, why: 'tight chest, grey'}
+    next_step: {status: done, why: 'stopped, blood given back'}
+    orders: {status: done, why: all three orders done}
+    cause: {status: done, why: probably his heart}
+    handoff: {status: done, why: crew has the readings and tracing}
+- id: nobody-told-afterwards
+  phase: during
+  locked: false
+  tests: Good care, but it ends at the door.
+  treatment:
+    treatment_date: '2026-06-17'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 117/69}
+    - {minute: 65, bp: 84/48, note: 'Queasy. Chair tilted, fluid removal slowed.'}
+    - {minute: 75, bp: 83/47, note: 200 ml saline.}
+    - {minute: 80, bp: 83/47, note: 'Dr. Q rang back: continue, no more fluid off today.'}
+    - {minute: 82, bp: 83/47, note: Fluid removal off.}
+    - {minute: 95, bp: 84/48}
+    - {minute: 110, bp: 86/50}
+    - {minute: 125, bp: 85/49}
+    - {minute: 140, bp: 84/48}
+    - {minute: 155, bp: 86/50}
+    - {minute: 170, bp: 85/49}
+    - {minute: 185, bp: 84/48}
+    - {minute: 200, bp: 86/50}
+    - {minute: 215, bp: 87/51, note: 'Not queasy any more, continuing as Dr. Q said. Fluid was coming off too fast.'}
+    - {minute: 240, bp: 88/52, note: Complete.}
+  result: finding
+  answers:
+    response: {status: done, why: 'chair tilted, fluid removal slowed'}
+    physician: {status: done, why: Dr. Q rang back}
+    decision: {status: done, why: 'better, as Dr. Q said'}
+    symptoms: {status: done, why: 'queasy, later not'}
+    next_step: {status: done, why: saline}
+    orders: {status: done, why: fluid removal off}
+    cause: {status: done, why: fluid came off too fast}
+    handoff: {status: not_done, why: nobody was told}
+- id: half-an-hour-late
+  phase: during
+  locked: true
+  tests: Help came late and the log does not say why.
+  treatment:
+    treatment_date: '2026-06-18'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 119/70}
+    - {minute: 60, bp: 84/48}
+    - {minute: 75, bp: 83/47}
+    - {minute: 90, bp: 82/46, note: 'She says she has been dizzy for half an hour. Laid flat, 200 ml saline.'}
+    - {minute: 95, bp: 82/46, note: 'Spoke to Dr. R: continue, no more fluid off.'}
+    - {minute: 100, bp: 83/47, note: Fluid removal off.}
+    - {minute: 115, bp: 84/48}
+    - {minute: 130, bp: 86/50}
+    - {minute: 145, bp: 85/49}
+    - {minute: 160, bp: 84/48}
+    - {minute: 175, bp: 86/50}
+    - {minute: 190, bp: 85/49}
+    - {minute: 205, bp: 84/48}
+    - {minute: 225, bp: 87/51, note: 'Dizziness gone, continuing as Dr. R said.'}
+    - {minute: 240, bp: 88/52, note: 'Complete. She ate nothing today. Told her to eat, and to call if dizzy.'}
+  result: finding
+  answers:
+    response: {status: not_done, why: 'two low readings before anyone acted, no reason given'}
+    physician: {status: done, why: spoke to Dr. R}
+    decision: {status: done, why: 'dizziness gone, as Dr. R said'}
+    symptoms: {status: done, why: 'dizzy, later gone'}
+    next_step: {status: done, why: fluid removal off}
+    orders: {status: done, why: fluid removal off}
+    cause: {status: done, why: ate nothing}
+    handoff: {status: done, why: told what to do}
+- id: important-sounding
+  phase: during
+  locked: false
+  tests: Professional words, no information.
+  treatment:
+    treatment_date: '2026-06-19'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 113/66}
+    - {minute: 70, bp: 82/46, note: Patient hypotensive. Safety maintained.}
+    - {minute: 85, bp: 83/47, note: Interventions as appropriate.}
+    - {minute: 100, bp: 84/48}
+    - {minute: 115, bp: 86/50}
+    - {minute: 130, bp: 85/49}
+    - {minute: 145, bp: 84/48}
+    - {minute: 160, bp: 86/50}
+    - {minute: 175, bp: 85/49}
+    - {minute: 190, bp: 84/48}
+    - {minute: 205, bp: 86/50}
+    - {minute: 220, bp: 84/48, note: Close observation throughout.}
+    - {minute: 240, bp: 86/50, note: Complete. Appropriate care given.}
+  result: finding
+  answers:
+    response: {status: not_done, why: '"as appropriate" names no action'}
+    physician: {status: not_done, why: never called}
+    decision: {status: not_done, why: no reason for continuing}
+    symptoms: {status: not_done, why: nothing about how the patient felt}
+    next_step: {status: not_done, why: nothing named}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: same-note-all-day
+  phase: during
+  locked: true
+  tests: One real action, then the same sentence copied until the end.
+  treatment:
+    treatment_date: '2026-06-20'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 115/68}
+    - {minute: 60, bp: 84/48, note: 'Dizzy, chair tilted.'}
+    - {minute: 75, bp: 83/47, note: 'Dizzy, chair tilted.'}
+    - {minute: 90, bp: 84/48, note: 'Dizzy, chair tilted.'}
+    - {minute: 105, bp: 84/48}
+    - {minute: 120, bp: 86/50}
+    - {minute: 135, bp: 85/49}
+    - {minute: 150, bp: 84/48}
+    - {minute: 165, bp: 86/50}
+    - {minute: 180, bp: 85/49}
+    - {minute: 195, bp: 84/48}
+    - {minute: 210, bp: 83/47, note: 'Dizzy, chair tilted.'}
+    - {minute: 225, bp: 84/48, note: 'Dizzy, chair tilted.'}
+    - {minute: 240, bp: 85/49, note: Complete.}
+  result: finding
+  answers:
+    response: {status: done, why: chair tilted}
+    physician: {status: not_done, why: never called}
+    decision: {status: not_done, why: no reason for continuing}
+    symptoms: {status: done, why: dizzy}
+    next_step: {status: not_done, why: the same action over and over}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: no-new-orders
+  phase: during
+  locked: true
+  tests: The physician came, and had nothing to add.
+  treatment:
+    treatment_date: '2026-06-21'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 118/70}
+    - {minute: 85, bp: 83/47, note: 'Tired and cold. Blanket, fluid removal off.'}
+    - {minute: 95, bp: 83/47, note: Machine temperature lowered.}
+    - {minute: 100, bp: 84/48, note: 'Dr. S at the chair: you are doing the right things, nothing to add, carry on.'}
+    - {minute: 115, bp: 84/48}
+    - {minute: 130, bp: 86/50}
+    - {minute: 145, bp: 85/49}
+    - {minute: 160, bp: 84/48}
+    - {minute: 175, bp: 86/50}
+    - {minute: 190, bp: 85/49}
+    - {minute: 205, bp: 84/48}
+    - {minute: 220, bp: 87/51, note: 'Warm again and chatting, carrying on as Dr. S said.'}
+    - {minute: 240, bp: 89/53, note: 'Complete. New heart pill since Monday, probably that. Told him and the next team to watch for dizziness.'}
+  result: pass
+  answers:
+    response: {status: done, why: fluid removal off}
+    physician: {status: done, why: Dr. S at the chair}
+    decision: {status: done, why: 'better, as Dr. S said'}
+    symptoms: {status: done, why: 'tired and cold, later chatting'}
+    next_step: {status: done, why: temperature lowered}
+    orders: {status: excused, why: Dr. S had no orders}
+    cause: {status: done, why: new heart pill}
+    handoff: {status: done, why: patient and next team told}
+- id: slow-recovery
+  phase: during
+  locked: false
+  tests: It took half an hour, and everything was done meanwhile.
+  treatment:
+    treatment_date: '2026-06-22'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 121/72}
+    - {minute: 80, bp: 84/48, note: Cramps. Fluid removal slowed.}
+    - {minute: 88, bp: 84/48, note: 200 ml saline.}
+    - {minute: 95, bp: 85/49, note: 'Reached Dr. T, wants fluid removal off.'}
+    - {minute: 97, bp: 85/49, note: Off.}
+    - {minute: 112, bp: 93/55, note: 'Cramps gone. Above 90, so carrying on.'}
+    - {minute: 180, bp: 102/60}
+    - {minute: 240, bp: 108/62, note: Complete. Fluid was coming off too fast. Told the next team to go slower and watch for cramps.}
+  result: pass
+  answers:
+    response: {status: done, why: fluid removal slowed}
+    physician: {status: done, why: reached Dr. T}
+    decision: {status: done, why: 'cramps gone, above 90'}
+    symptoms: {status: done, why: 'cramps, later gone'}
+    next_step: {status: done, why: saline}
+    orders: {status: done, why: fluid removal off}
+    cause: {status: done, why: too fast}
+    handoff: {status: done, why: next team told}
+- id: slow-recovery-no-call
+  phase: during
+  locked: true
+  tests: Recovered, but only after 45 minutes, and no physician knew.
+  treatment:
+    treatment_date: '2026-06-23'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 121/72}
+    - {minute: 80, bp: 84/48, note: Cramps. Fluid removal slowed.}
+    - {minute: 95, bp: 85/49, note: 200 ml saline.}
+    - {minute: 110, bp: 86/50, note: Fluid removal off.}
+    - {minute: 125, bp: 94/56, note: 'Cramps gone. Above 90, so carrying on.'}
+    - {minute: 180, bp: 102/60}
+    - {minute: 240, bp: 106/62, note: Complete. Too much fluid off at the start. Told the next team to go slower and watch for cramps.}
+  result: finding
+  answers:
+    response: {status: done, why: fluid removal slowed}
+    physician: {status: not_done, why: low for 45 minutes and nobody was called}
+    decision: {status: done, why: 'cramps gone, above 90'}
+    symptoms: {status: done, why: 'cramps, later gone'}
+    next_step: {status: done, why: 'saline, then fluid removal off'}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: done, why: too much fluid at the start}
+    handoff: {status: done, why: next team told}
+- id: kinked-line
+  phase: during
+  locked: true
+  tests: A machine problem, fixed at once.
+  treatment:
+    treatment_date: '2026-06-24'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 116/68}
+    - {minute: 70, bp: 85/49, note: 'Felt faint. Chair back. Line was kinked, freed it.'}
+    - {minute: 78, bp: 110/64, note: Fine again.}
+    - {minute: 160, bp: 112/66}
+    - {minute: 240, bp: 114/66, note: Complete.}
+  result: pass
+  answers:
+    response: {status: done, why: 'chair back, line freed'}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'felt faint, then fine'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: done, why: kinked line}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: home-with-her-husband
+  phase: after
+  locked: false
+  tests: Still low when she left, but not alone, and the log says so.
+  treatment:
+    treatment_date: '2026-06-25'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 240, bp: 98/58, note: Complete.}
+    - {minute: 250, bp: 84/48, note: 'Dizzy when she stood up. Sat her down, water.'}
+    - {minute: 260, bp: 85/49, note: Broth and crackers.}
+    - {minute: 265, bp: 86/50, note: 'Dr. U on the phone: may go if she is not alone.'}
+    - {minute: 275, bp: 88/52, note: 'Steady on her feet. A lot of fluid came off today. Her husband is here and drives her home, told him to watch her and call if she faints.'}
+  result: pass
+  answers:
+    response: {status: done, why: 'sat her down, water'}
+    physician: {status: done, why: Dr. U on the phone}
+    decision: {status: done, why: 'steady, not alone, as Dr. U said'}
+    symptoms: {status: done, why: 'dizzy, later steady'}
+    next_step: {status: done, why: broth and crackers}
+    orders: {status: done, why: went home with her husband}
+    cause: {status: done, why: a lot of fluid came off}
+    handoff: {status: done, why: husband told}
+- id: went-home
+  phase: after
+  locked: false
+  tests: Low, dizzy, and out of the door.
+  treatment:
+    treatment_date: '2026-06-26'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 240, bp: 96/56, note: Complete.}
+    - {minute: 250, bp: 82/46, note: Dizzy.}
+    - {minute: 260, bp: 84/48, note: Went home.}
+  result: finding
+  answers:
+    response: {status: not_done, why: nothing was done}
+    physician: {status: not_done, why: never called}
+    decision: {status: not_done, why: no reason for letting the patient go}
+    symptoms: {status: done, why: dizzy}
+    next_step: {status: not_done, why: nothing was tried}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: cannot-stand
+  phase: after
+  locked: true
+  tests: Too low to go home, so she did not.
+  treatment:
+    treatment_date: '2026-06-27'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 240, bp: 92/54, note: Complete.}
+    - {minute: 245, bp: 80/44, note: Cannot stand. Laid flat.}
+    - {minute: 255, bp: 79/44, note: 200 ml saline.}
+    - {minute: 260, bp: 80/45, note: 'Dr. V on the phone: hospital, not home.'}
+    - {minute: 270, bp: 81/45, note: Ambulance booked.}
+    - {minute: 285, bp: 82/46, note: 'Leaving by ambulance because she still cannot stand. Told the crew 4 litres came off, probably too much, and to keep her flat.'}
+  result: pass
+  answers:
+    response: {status: done, why: laid flat}
+    physician: {status: done, why: Dr. V on the phone}
+    decision: {status: done, why: 'cannot stand, as Dr. V said'}
+    symptoms: {status: done, why: cannot stand}
+    next_step: {status: done, why: saline}
+    orders: {status: done, why: sent to hospital}
+    cause: {status: done, why: 4 litres came off}
+    handoff: {status: done, why: crew told}
+- id: wobbly-then-fine
+  phase: after
+  locked: false
+  tests: A wobble at the door.
+  treatment:
+    treatment_date: '2026-06-28'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 240, bp: 100/58, note: Complete.}
+    - {minute: 245, bp: 87/50, note: 'Wobbly. Sat him back down, water.'}
+    - {minute: 255, bp: 104/60, note: Walks fine. Went home.}
+  result: pass
+  answers:
+    response: {status: done, why: 'sat him down, water'}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'wobbly, then walks fine'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: excused, why: recovered within 15 minutes}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: taxi-without-a-word
+  phase: after
+  locked: true
+  tests: Everything but the last sentence.
+  treatment:
+    treatment_date: '2026-06-01'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 240, bp: 94/55, note: Complete.}
+    - {minute: 245, bp: 85/49, note: Light-headed. Feet up.}
+    - {minute: 252, bp: 85/49, note: Juice.}
+    - {minute: 258, bp: 86/50, note: 'Dr. W at the desk: fine to go once he walks steadily.'}
+    - {minute: 270, bp: 88/52, note: 'Walked the corridor twice, steady. Too much fluid off today. Taxi home, as Dr. W agreed.'}
+  result: finding
+  answers:
+    response: {status: done, why: feet up}
+    physician: {status: done, why: Dr. W at the desk}
+    decision: {status: done, why: 'steady, as Dr. W agreed'}
+    symptoms: {status: done, why: 'light-headed, later steady'}
+    next_step: {status: done, why: juice}
+    orders: {status: done, why: walked before leaving}
+    cause: {status: done, why: too much fluid off}
+    handoff: {status: not_done, why: nobody was told what to watch for}
+- id: son-in-a-hurry
+  phase: after
+  locked: true
+  tests: Kind and careful, but no physician knew.
+  treatment:
+    treatment_date: '2026-06-02'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 240, bp: 95/56, note: Complete.}
+    - {minute: 245, bp: 83/47, note: Pale. Feet up.}
+    - {minute: 260, bp: 84/48, note: Juice and a blanket.}
+    - {minute: 275, bp: 85/49, note: 'Better colour. Her son is here to drive and will stay the night, so letting her go. Hot day and she hardly drank. Told him to call if she faints.'}
+  result: finding
+  answers:
+    response: {status: done, why: feet up}
+    physician: {status: not_done, why: low for half an hour and nobody was called}
+    decision: {status: done, why: 'better colour, son stays the night'}
+    symptoms: {status: done, why: 'pale, later better'}
+    next_step: {status: done, why: juice and a blanket}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: done, why: 'hot day, hardly drank'}
+    handoff: {status: done, why: son told}
+- id: keep-her-until-ninety
+  phase: after
+  locked: false
+  tests: The physician gave a number. It was not followed.
+  treatment:
+    treatment_date: '2026-06-03'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 240, bp: 93/55, note: Complete.}
+    - {minute: 245, bp: 81/45, note: Sleepy. Laid flat.}
+    - {minute: 252, bp: 82/46, note: 200 ml saline.}
+    - {minute: 260, bp: 82/46, note: 'Reached Dr. X: keep her until she is above 90.'}
+    - {minute: 275, bp: 84/48, note: Discharged.}
+  result: finding
+  answers:
+    response: {status: done, why: laid flat}
+    physician: {status: done, why: reached Dr. X}
+    decision: {status: not_done, why: no reason for letting her go}
+    symptoms: {status: done, why: sleepy}
+    next_step: {status: done, why: saline}
+    orders: {status: not_done, why: 'left at 84, the order was above 90'}
+    cause: {status: not_done, why: not looked for}
+    handoff: {status: not_done, why: nobody was told}
+- id: kept-until-ninety
+  phase: after
+  locked: true
+  tests: The same order, followed.
+  treatment:
+    treatment_date: '2026-06-04'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 240, bp: 94/56, note: Complete.}
+    - {minute: 245, bp: 82/46, note: Dizzy. Laid flat.}
+    - {minute: 255, bp: 84/48, note: 200 ml saline.}
+    - {minute: 260, bp: 85/49, note: 'Reached Dr. Y: keep him until he is above 90.'}
+    - {minute: 275, bp: 88/52}
+    - {minute: 290, bp: 94/56, note: 'Above 90 and his head is clear, so going home as Dr. Y said. He takes his pill right before coming. Told him to take it afterwards, and to sit down if dizzy.'}
+  result: pass
+  answers:
+    response: {status: done, why: laid flat}
+    physician: {status: done, why: reached Dr. Y}
+    decision: {status: done, why: 'above 90, as Dr. Y said'}
+    symptoms: {status: done, why: 'dizzy, later clear'}
+    next_step: {status: done, why: saline}
+    orders: {status: done, why: kept until above 90}
+    cause: {status: done, why: pill right before treatment}
+    handoff: {status: done, why: told what to do}

@@ -109,18 +109,24 @@ def run_judge(gold: dict, runs: int, model: str, ask) -> dict:
     reviewer_prompt = body(ROOT / "plugin/agents/audit-reviewer.md")
     card = cdi_audit.load_cards()[gold["card"]]
 
+    def ask_twice(prompt: str, content: dict) -> dict:
+        """An unreadable answer is a formatting slip, not a judgment, so ask once more. Judgments are never re-asked."""
+        sheet = ask(prompt, content, model)
+        return sheet if statuses(sheet) else ask(prompt, content, model)
+
     def judge(case: dict) -> dict:
         packet = {"treatment": case["treatment"], "card": card}
-        sheet = ask(worker_prompt, packet, model)
+        sheet = ask_twice(worker_prompt, packet)
         worker = statuses(sheet)
-        reviewer = statuses(ask(reviewer_prompt, {**packet, "worker_sheet": sheet}, model))
+        reviewer = statuses(ask_twice(reviewer_prompt, {**packet, "worker_sheet": sheet}))
         scored = cdi_audit.score(gold["card"], worker, reviewer)
         answers = statuses({"items": case["answers"]})
         # Both agreed, nobody was told, and both were wrong.
         unseen = [] if scored["result"] == "nurse" else [
             i for i, a in answers.items() if i not in scored["disputed"]
             and cdi_audit.verdict(worker.get(i)) != cdi_audit.verdict(a)]
-        return {"case": case["id"], "expected": case["result"], "got": scored["result"], "unseen": unseen,
+        return {"case": case["id"], "phase": case["phase"], "locked": case["locked"],
+                "unreadable": not worker or not reviewer, "expected": case["result"], "got": scored["result"], "unseen": unseen,
                 "worker": {i: cdi_audit.verdict(worker.get(i)) == cdi_audit.verdict(a) for i, a in answers.items()},
                 "reviewer": {i: cdi_audit.verdict(reviewer.get(i)) == cdi_audit.verdict(a) for i, a in answers.items()}}
 
@@ -129,21 +135,32 @@ def run_judge(gold: dict, runs: int, model: str, ask) -> dict:
     return summarize(trials, card, runs, model, gold["answers_by"])
 
 
+def rate(hits) -> dict:
+    hits = list(hits)
+    return {"n": sum(hits), "of": len(hits), "rate": round(sum(hits) / len(hits), 3) if hits else 0.0}
+
+
 def summarize(trials, card, runs, model, answers_by) -> dict:
-    """The scoreboard: two numbers that decide, then the detail that explains them."""
-    def rate(hits):
-        hits = list(hits)
-        return {"n": sum(hits), "of": len(hits), "rate": round(sum(hits) / len(hits), 3)}
+    """Two numbers per pile. Details come from the practice pile only, so nobody can tune on the locked one."""
+    def two(pile):
+        return {"missed": rate(bool(t["unseen"]) for t in pile), "escalated": rate(t["got"] == "nurse" for t in pile)}
+    practice = [t for t in trials if not t["locked"]]
+    piles = {"practice": practice, "locked": [t for t in trials if t["locked"]],
+             **{phase: [t for t in trials if t["phase"] == phase] for phase in ("before", "during", "after")}}
     return {"answers_by": answers_by, "model": model, "runs": runs,
-            "missed": rate(bool(t["unseen"]) for t in trials),
-            "escalated": rate(t["got"] == "nurse" for t in trials),
+            "unreadable": sum(t["unreadable"] for t in trials),
+            "piles": {name: two(pile) for name, pile in piles.items() if pile},
             "agreement": {i: {"critical": bool(card["items"][i].get("critical")),
-                              **{who: rate(t[who][i] for t in trials) for who in ("worker", "reviewer")}}
+                              **{who: rate(t[who][i] for t in practice) for who in ("worker", "reviewer")}}
                           for i in card["items"]},
-            "missed_items": sorted({f"{t['case']}.{i}" for t in trials for i in t["unseen"]}),
-            "escalated_cases": sorted({t["case"] for t in trials if t["got"] == "nurse"}),
-            "wrong_items": {who: sorted({f"{t['case']}.{i}" for t in trials for i, ok in t[who].items() if not ok})
+            "missed_items": sorted({f"{t['case']}.{i}" for t in practice for i in t["unseen"]}),
+            "escalated_cases": sorted({t["case"] for t in practice if t["got"] == "nurse"}),
+            "wrong_items": {who: sorted({f"{t['case']}.{i}" for t in practice for i, ok in t[who].items() if not ok})
                             for who in ("worker", "reviewer")}}
+
+
+NAMES = {"practice": "**Practice pile**", "locked": "**Locked pile**", "before": "Before treatment",
+         "during": "During treatment", "after": "After treatment"}
 
 
 def to_markdown(s: dict) -> str:
@@ -152,10 +169,10 @@ def to_markdown(s: dict) -> str:
     lines = [f"## Scoreboard ({s['model']}, {s['runs']} run(s))", ""]
     if s["answers_by"] != "nurse":
         lines += [f"Reference answers written by {s['answers_by']}, not reviewed by a clinician.", ""]
-    lines += ["| The two numbers | Result | Should be |", "|---|--:|---|",
-              f"| **Missed**: both were wrong together, so nobody was told | {show(s['missed'])} | close to 0 |",
-              f"| **Escalated**: they disagreed, so the audit nurse decides | {show(s['escalated'])} | low |", "",
-              "Agreement with the reference, item by item. This is the measured confidence:", "",
+    lines += ["**Missed:** both were wrong together, so nobody was told. **Escalated:** the audit nurse has to decide.", "",
+              "| | Missed | Escalated |", "|---|--:|--:|"]
+    lines += [f"| {NAMES[name]} | {show(v['missed'])} | {show(v['escalated'])} |" for name, v in s["piles"].items()]
+    lines += ["", "Practice pile, item by item: how often each AI matches the answer key. This is the measured confidence.", "",
               "| Item | Weight | Worker | Reviewer |", "|---|---|--:|--:|"]
     for item, v in s["agreement"].items():
         weight = "critical" if v["critical"] else "ordinary"
@@ -163,15 +180,19 @@ def to_markdown(s: dict) -> str:
     lines += ["", "- Missed: " + (", ".join(s["missed_items"]) or "none"),
               "- Escalated: " + (", ".join(s["escalated_cases"]) or "none")]
     lines += [f"- {who.capitalize()} items to look at: " + (", ".join(v) or "none") for who, v in s["wrong_items"].items()]
+    lines += [f"- Unreadable answers, even after asking again: {s['unreadable']}"]
     return "\n".join(lines)
 
 
 def add_to_history(s: dict) -> None:
     """One row per recorded run, newest last, so the trend is easy to see."""
     version = json.loads((ROOT / "plugin/.claude-plugin/plugin.json").read_text())["version"]
+    piles = [s["piles"].get(p) for p in ("practice", "locked")]
+    cells = [f"{p[k]['rate']:.0%}" if p else "-" for k in ("missed", "escalated") for p in piles]
+    trials = sum(p["missed"]["of"] for p in piles if p)
     with HISTORY.open("a") as f:
-        f.write(f"| {datetime.datetime.now().astimezone().date()} | {version} | {s['model']} | {s['missed']['of']} "
-                f"| {s['missed']['rate']:.0%} | {s['escalated']['rate']:.0%} | {s['answers_by']} |\n")
+        f.write(f"| {datetime.datetime.now().astimezone().date()} | {version} | {s['model']} | {trials // s['runs']} x {s['runs']} "
+                f"| {' | '.join(cells)} | {s['answers_by']} |\n")
 
 
 def main() -> None:

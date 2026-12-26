@@ -43,9 +43,12 @@ def test_reference_result_follows_from_its_answers(case):
     assert cdi_audit.evidence_sets({"clinical_treatments": [case["treatment"]]})
 
 
-def test_the_exam_has_both_kinds():
-    results = [c["result"] for c in GOLD["cases"]]
-    assert results.count("pass") >= 3 and results.count("finding") >= 3 and "nurse" not in results
+def test_the_exam_is_balanced():
+    for locked in (False, True):
+        results = [c["result"] for c in GOLD["cases"] if c["locked"] == locked]
+        assert results.count("pass") == results.count("finding") > 0
+    assert {(c["phase"], c["locked"]) for c in GOLD["cases"]} == {(p, x) for p in ("before", "during", "after") for x in (False, True)}
+    assert len({c["id"] for c in GOLD["cases"]}) == len(GOLD["cases"])
 
 
 def test_code_picks_the_treatments_to_judge():
@@ -91,24 +94,40 @@ def judge_with(name, worker=None, reviewer=None):
 
 
 def test_scoreboard():
-    fine = judge_with("message-left")
+    fine = judge_with("message-left")["piles"]["practice"]
     assert fine["missed"]["n"] == fine["escalated"]["n"] == 0, "a correct finding needs no nurse"
     wrong = {"physician": "done"}
-    caught = judge_with("message-left", wrong)
+    caught = judge_with("message-left", wrong)["piles"]["practice"]
     assert caught["escalated"]["n"] == 1 and caught["missed"]["n"] == 0
     both = judge_with("message-left", wrong, wrong)
-    assert both["missed_items"] == ["message-left.physician"] and both["escalated"]["n"] == 0
+    assert both["missed_items"] == ["message-left.physician"] and both["piles"]["practice"]["escalated"]["n"] == 0
     assert both["agreement"]["physician"]["worker"]["rate"] == 0
 
 
 def test_scoreboard_on_the_whole_exam():
     everything_done = {"items": {i: {"status": "done"} for i in CARD["items"]}}
     out = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: everything_done)
-    assert out["missed"]["n"] == 5 and out["escalated"]["n"] == 0
-    silent = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: {})
-    assert silent["missed"]["n"] == 0 and silent["escalated"]["rate"] == 1
+    findings = sum(c["result"] == "finding" for c in GOLD["cases"] if not c["locked"])
+    assert out["piles"]["practice"]["missed"]["n"] == findings and out["piles"]["practice"]["escalated"]["n"] == 0
     assert "not reviewed by a clinician" in run_evals.to_markdown(out)
     assert "not reviewed" not in run_evals.to_markdown({**out, "answers_by": "nurse"})
+
+
+def test_the_locked_pile_is_scored_but_never_named():
+    out = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: {"items": {i: {"status": "done"} for i in CARD["items"]}})
+    assert out["piles"]["locked"]["missed"]["n"] > 0
+    shown = run_evals.to_markdown(out) + json.dumps(out)
+    assert not [c["id"] for c in GOLD["cases"] if c["locked"] and c["id"] in shown]
+
+
+def test_an_unreadable_answer_is_asked_again_but_a_judgment_never_is():
+    case = by_id("message-left")
+    good = {"items": {i: {"status": s} for i, s in answers(case).items()}}
+    replies = iter([{}, good, good])
+    out = run_evals.run_judge({**GOLD, "cases": [case]}, 1, "fake", ask=lambda *a: next(replies))
+    assert out["unreadable"] == 0 and out["piles"]["practice"]["escalated"]["n"] == 0
+    broken = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: {})
+    assert broken["unreadable"] == len(GOLD["cases"]) and broken["piles"]["practice"]["escalated"]["rate"] == 1
 
 
 def test_recorded_runs_become_rows(tmp_path, monkeypatch):
@@ -116,7 +135,7 @@ def test_recorded_runs_become_rows(tmp_path, monkeypatch):
     run_evals.add_to_history(judge_with("message-left"))
     run_evals.add_to_history(judge_with("message-left", {"physician": "done"}))
     rows = (tmp_path / "board.md").read_text().splitlines()
-    assert "| 0% | 0% |" in rows[0] and "| 0% | 100% |" in rows[1]
+    assert "| 1 x 1 | 0% | - | 0% | - |" in rows[0] and "| 0% | - | 100% | - |" in rows[1]
 
 
 def test_teaching_and_exam_do_not_share_a_log():

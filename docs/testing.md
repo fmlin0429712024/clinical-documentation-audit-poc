@@ -28,7 +28,7 @@ Then: `Audit data/synthetic-record.json`. Play the user. When it is done, `/expo
 ## 2. Headless
 ```bash
 claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku --allowedTools "Bash(cdi-audit *)" > log2.txt
-python3 scripts/run_evals.py judge --runs 3 | tee log3.txt
+python3 scripts/run_evals.py judge --record | tee log3.txt
 ```
 The first line tests the whole audit. The second scores worker and reviewer on every case. Silence while they run is normal.
 
@@ -45,7 +45,7 @@ Add the label `run-judgment-eval` to the PR. The scores arrive as a comment. Nee
 - **No temporary files.** Pass plain arguments; a headless run may not be allowed to write.
 - **If a tool is refused, the skill must stop**, not work the answer out by itself.
 - **Test on the cheap model.** Haiku exposed a gap in the reviewer's checklist that Opus hid.
-- **One run is not a score.** Answers vary, so use three.
+- **One case is not a score.** Answers vary. Use many cases, or several runs of a few.
 - **Hide the answers.** Each scored call runs in an empty folder with no tools.
 - **An outage is not a wrong answer.** A failed call stops the run.
 - **Fix the reviewer's list first**, the worker's skill only when a mistake keeps coming back.
