@@ -76,6 +76,16 @@ def test_scorecard_rules():
     assert cdi_audit.score("fall", good, good)["result"] == "nurse"
 
 
+def test_orders_only_count_when_the_physician_was_reached():
+    good = {i: "done" for i in CARD["items"]}
+    nobody_called = {**good, "physician": "not_done", "orders": "not_done"}
+    assert cdi_audit.score("hypotension", nobody_called, nobody_called)["problems"] == ["physician"]
+    ignored = {**good, "orders": "not_done"}
+    assert cdi_audit.score("hypotension", ignored, ignored)["problems"] == ["orders"]
+    for case in GOLD["cases"]:
+        assert cdi_audit.settle(CARD, answers(case)) == answers(case), f"{case['id']}: the key disagrees with the rule"
+
+
 def test_score_from_the_command_line():
     pairs = [f"{i}=done/done" for i in CARD["items"]]
     assert cdi_audit.score_args("hypotension", pairs)["result"] == "pass"
@@ -115,7 +125,8 @@ def test_scoreboard_on_the_whole_exam():
 
 def test_the_locked_pile_is_scored_but_never_named():
     out = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: {"items": {i: {"status": "done"} for i in CARD["items"]}})
-    assert out["piles"]["locked"]["missed"]["n"] > 0
+    assert out["piles"]["locked"]["missed"]["n"] > 0 and out["reasons"]
+    assert sum(out["piles"][p]["missed"]["of"] for p in ("before", "during", "after")) == 24, "moments are practice only"
     shown = run_evals.to_markdown(out) + json.dumps(out)
     assert not [c["id"] for c in GOLD["cases"] if c["locked"] and c["id"] in shown]
 

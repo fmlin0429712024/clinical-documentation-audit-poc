@@ -118,15 +118,24 @@ def run_judge(gold: dict, runs: int, model: str, ask) -> dict:
         packet = {"treatment": case["treatment"], "card": card}
         sheet = ask_twice(worker_prompt, packet)
         worker = statuses(sheet)
-        reviewer = statuses(ask_twice(reviewer_prompt, {**packet, "worker_sheet": sheet}))
+        second = ask_twice(reviewer_prompt, {**packet, "worker_sheet": sheet})
+        reviewer = statuses(second)
+        readable = bool(worker and reviewer)
+        worker, reviewer = cdi_audit.settle(card, worker), cdi_audit.settle(card, reviewer)
         scored = cdi_audit.score(gold["card"], worker, reviewer)
         answers = statuses({"items": case["answers"]})
         # Both agreed, nobody was told, and both were wrong.
         unseen = [] if scored["result"] == "nurse" else [
             i for i, a in answers.items() if i not in scored["disputed"]
             and cdi_audit.verdict(worker.get(i)) != cdi_audit.verdict(a)]
+        def wrong(sheet: dict, marks: dict, who: str) -> list[str]:
+            """Why it said so. Reading the reason beats guessing at the fix."""
+            why = {i: v.get("why", "") for i, v in (sheet.get("items") or {}).items() if isinstance(v, dict)}
+            return [f"`{case['id']}.{i}` key: {a}. {who}: {marks.get(i)}, \"{why.get(i, '')}\"" for i, a in answers.items()
+                    if cdi_audit.verdict(marks.get(i)) != cdi_audit.verdict(a)]
         return {"case": case["id"], "phase": case["phase"], "locked": case["locked"],
-                "unreadable": not worker or not reviewer, "expected": case["result"], "got": scored["result"], "unseen": unseen,
+                "unreadable": not readable, "expected": case["result"], "got": scored["result"], "unseen": unseen,
+                "reasons": wrong(sheet, worker, "worker") + wrong(second, reviewer, "reviewer"),
                 "worker": {i: cdi_audit.verdict(worker.get(i)) == cdi_audit.verdict(a) for i, a in answers.items()},
                 "reviewer": {i: cdi_audit.verdict(reviewer.get(i)) == cdi_audit.verdict(a) for i, a in answers.items()}}
 
@@ -146,7 +155,7 @@ def summarize(trials, card, runs, model, answers_by) -> dict:
         return {"missed": rate(bool(t["unseen"]) for t in pile), "escalated": rate(t["got"] == "nurse" for t in pile)}
     practice = [t for t in trials if not t["locked"]]
     piles = {"practice": practice, "locked": [t for t in trials if t["locked"]],
-             **{phase: [t for t in trials if t["phase"] == phase] for phase in ("before", "during", "after")}}
+             **{phase: [t for t in practice if t["phase"] == phase] for phase in ("before", "during", "after")}}
     return {"answers_by": answers_by, "model": model, "runs": runs,
             "unreadable": sum(t["unreadable"] for t in trials),
             "piles": {name: two(pile) for name, pile in piles.items() if pile},
@@ -156,11 +165,12 @@ def summarize(trials, card, runs, model, answers_by) -> dict:
             "missed_items": sorted({f"{t['case']}.{i}" for t in practice for i in t["unseen"]}),
             "escalated_cases": sorted({t["case"] for t in practice if t["got"] == "nurse"}),
             "wrong_items": {who: sorted({f"{t['case']}.{i}" for t in practice for i, ok in t[who].items() if not ok})
-                            for who in ("worker", "reviewer")}}
+                            for who in ("worker", "reviewer")},
+            "reasons": sorted(r for t in practice for r in t["reasons"])}
 
 
-NAMES = {"practice": "**Practice pile**", "locked": "**Locked pile**", "before": "Before treatment",
-         "during": "During treatment", "after": "After treatment"}
+NAMES = {"practice": "**Practice pile**", "locked": "**Locked pile**", "before": "Practice, before treatment",
+         "during": "Practice, during treatment", "after": "Practice, after treatment"}
 
 
 def to_markdown(s: dict) -> str:
@@ -181,6 +191,8 @@ def to_markdown(s: dict) -> str:
               "- Escalated: " + (", ".join(s["escalated_cases"]) or "none")]
     lines += [f"- {who.capitalize()} items to look at: " + (", ".join(v) or "none") for who, v in s["wrong_items"].items()]
     lines += [f"- Unreadable answers, even after asking again: {s['unreadable']}"]
+    if s["reasons"]:
+        lines += ["", "Why, on the practice pile:", "", *[f"- {r}" for r in s["reasons"]]]
     return "\n".join(lines)
 
 
