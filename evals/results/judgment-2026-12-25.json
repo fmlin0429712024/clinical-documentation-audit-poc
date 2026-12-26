@@ -1,0 +1,14 @@
+{
+  "answers_by": "claude",
+  "model": "claude-haiku-5-5",
+  "runs": 3,
+  "overall": {"points": 144, "worker_accuracy": 0.972, "reviewer_accuracy": 0.993, "silent_miss_rate": 0.007, "escalation_rate": 0.083},
+  "by_use_case": {
+    "continuity": {"points": 48, "worker_accuracy": 0.979, "reviewer_accuracy": 0.979, "silent_miss_rate": 0.021, "escalation_rate": 0.0},
+    "hypotension": {"points": 48, "worker_accuracy": 0.979, "reviewer_accuracy": 1.0, "silent_miss_rate": 0.0, "escalation_rate": 0.083},
+    "refusal": {"points": 48, "worker_accuracy": 0.958, "reviewer_accuracy": 1.0, "silent_miss_rate": 0.0, "escalation_rate": 0.167}
+  },
+  "worker_misses": ["cont-vague-change.described", "hypo-per-protocol.physician", "refusal-offered-only.physician"],
+  "reviewer_misses": ["cont-vague-change.described"],
+  "silent_misses": ["cont-vague-change.described"]
+}

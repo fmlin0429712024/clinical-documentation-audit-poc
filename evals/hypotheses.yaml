@@ -5,10 +5,10 @@ hypotheses:
     metric: silent miss rate on the reference set (3 runs)
     pass: "<= 0.05"
     kill: ">= 0.15"
-    status: untested
+    status: "testing: 0.007 on 2026-12-25"
   - id: H2-value
     statement: The nurse only needs to look at a small share of the judged cases.
     metric: escalation rate on the same runs
     pass: "<= 0.30"
     kill: ">= 0.60"
-    status: untested
+    status: "testing: 0.083 on 2026-12-25"

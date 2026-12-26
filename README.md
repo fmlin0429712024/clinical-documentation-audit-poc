@@ -33,7 +33,7 @@ The records never change, so the answers are written once and every version is s
 
 The key number is the **silent miss**: both models agree and both are wrong, so nobody would notice.
 
-**Status:** the rule layer passes 9/9. The judgment layer has one scored run on Haiku: worker 46/48, reviewer 45/48, one silent miss. See [`docs/decisions.md`](docs/decisions.md).
+**Status:** the rule layer passes 9/9. The judgment layer has a first baseline on Haiku, over 3 runs: worker 97%, reviewer 99%, silent misses under 1%, and 8% of cases sent to the nurse. See [`docs/decisions.md`](docs/decisions.md).
 
 **Limit:** Claude wrote the judgment answers and no clinician has reviewed them. The scores show whether the method works, not clinical accuracy. In real use a nurse would write them.
 
