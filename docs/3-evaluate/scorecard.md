@@ -13,6 +13,19 @@ believe that result.
 
 Simplified on purpose: one situation, eight items, two rules, two numbers.
 
+The whole audit in one picture. This page is about the lower half.
+
+```mermaid
+flowchart LR
+  R["Treatment log"] --> C["Rules in code"] --> F["Rule findings<br/>settled"]
+  R --> W["Worker<br/>fills in the scorecard"]
+  W --> V["Reviewer<br/>challenges it"]
+  V --> S{"Do they agree?<br/>checked by code"}
+  S -->|"yes, all fine"| P["Pass"]
+  S -->|"yes, a problem"| G["Finding"]
+  S -->|"no: a critical item,<br/>or under 85%"| N["Audit nurse reads<br/>the whole log"]
+```
+
 ## Who is who
 
 | Role | Does |

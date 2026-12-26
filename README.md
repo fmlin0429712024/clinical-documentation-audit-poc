@@ -2,12 +2,36 @@
 
 *A portfolio reference implementation, informed by a real clinical documentation audit project I led. Rebuilt independently with fully synthetic data: every patient, note, rule and finding is fictional. It contains no employer or client data, code, or confidential information.*
 
-**An AI product whose quality is measured before release, corrected by experts after it, and rehearsed by five scripted nurses in between.**
+**AI reads every dialysis log first. An expert nurse decides, and every time she corrects it, we learn how to make it better.**
 
-It audits dialysis notes and ships as a Claude plugin. But the audit is only the example. What this repo shows is the whole life of an AI
-product, small enough to read in ten minutes, and built with nothing but GitHub and Claude.
+## The business problem
 
-## The flywheel
+A dialysis patient is treated three times a week, for about four hours each time, and every treatment leaves a log. A clinic with 100 patients
+writes about 1,300 of them a month.
+
+Someone has to check them. If a patient's blood pressure stayed low for hours, did anyone act? Was the physician called? **If it isn't written
+down, nobody can show that it was done,** and that matters for the patient's safety, for inspections and for payment.
+
+Today expert nurses read those logs by hand. It is slow, most of what they read is fine, and two good nurses can still disagree on the hard ones.
+
+![A treatment log goes to the AI, which audits it, and then to an audit nurse, who decides](docs/images/audit.svg)
+
+*From the [fictional demo record](data/synthetic-record.json).* The nurse measured every 15 minutes, exactly as the rule asks, so a
+checklist finds nothing wrong. But for four hours the log says little more than "monitoring", and nobody helped the patient. That is why it takes
+both halves: code for what has one right answer, and judgment for the rest.
+
+| | Before | With this |
+|---|---|---|
+| **What the expert reads** | Every log | Every audit at first. Later, only the disputes and a sample |
+| **How each log is judged** | Depends on who reads it, and when | The same eight questions, every time |
+| **What a finding says** | Depends on who writes it | A quote and a reason, so it can be acted on or disputed |
+
+The AI never makes a clinical, coding, billing or payment decision.
+
+**The hard part isn't building this. It is knowing whether to trust it, and making it better once it is in use.** That is what the rest of this page is
+about.
+
+## How we know it works, and keep it working
 
 ![The product loop, PRD, evals, release, feedback, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/flywheel.svg)
 
@@ -71,29 +95,6 @@ They earned their place at once. A fix that had passed by hand failed in two of 
 an instruction can be ignored, a structure can't. [The story of the first turn](docs/5-operate/first-turn.md) · [How feedback works](docs/5-operate/feedback.md)
 
 **Next:** an accepted correction joins the gold set, and we see whether the score moves.
-
-## The audit itself
-
-Some questions have one right answer, and code decides them. The rest go through the two AIs.
-
-```mermaid
-flowchart LR
-  R["Treatment log"] --> C["Rules in code"] --> F["Rule findings<br/>settled"]
-  R --> W["Worker<br/>fills in the scorecard"]
-  W --> V["Reviewer<br/>challenges it"]
-  V --> S{"Do they agree?<br/>checked by code"}
-  S -->|"yes, all fine"| P["Pass"]
-  S -->|"yes, a problem"| G["Finding"]
-  S -->|"no: a critical item,<br/>or under 85%"| N["Audit nurse reads<br/>the whole log"]
-```
-
-| Example from the demo record | Rules in code | Scorecard |
-|---|---|---|
-| Low for minutes, one quick action | clean | Should pass |
-| Low for four hours, a reading every 15 minutes, notes say only "monitoring" | **clean** | **Should be a finding** |
-| Low for hours, physician reached, one 40-minute gap in the readings | gap found | Should pass |
-
-The middle row is why both halves are needed: every box was ticked, and nobody helped the patient.
 
 ## Where it stands
 
