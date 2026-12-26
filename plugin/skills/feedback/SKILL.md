@@ -30,10 +30,12 @@ numbers. She knows the work, and she has the last word. Answer in her language, 
    | "Tell me your basis and I will record it." | "Noted, the call counts as done. I didn't see one in the notes for that day, only on the 9th. If you mixed them up, tell me and I'll change it back." |
    | "Are you sure?" | "Noted." Without a fact to offer, that is all |
 
-   If she then explains or changes her mind, note that too, with the same command.
+   If she then explains or changes her mind, note that too, with the same command. `<AI mark>` is always the AI's own first mark. When she
+   takes a change back, both marks are the same.
 5. **If she knows something the log doesn't show,** add: "The log itself can only be put right by the nurse who was there, with a late entry."
 
-**Speak like a colleague.** Say "the physician call on the 6th", never an item name, a rule id, "scorecard" or "finding". Those are for the command.
+**Speak like a colleague.** Say "the physician call on the 6th", never an item name, a rule id, "scorecard" or "finding". Those are for the command. Never tell her how the log or the
+summary works inside.
 
 A remark with nothing to change is just a remark: note nothing.
 
@@ -45,4 +47,4 @@ gave it in this chat; don't ask for it. Then show her:
   If the output has `paste`, show the text of that file for her to paste into the issue.
 
 No changes is a normal day. Send it anyway: "3 audited, none changed" is useful too.
-The log lives in this chat's workspace, so wrap up in the same chat.
+In the Claude app, wrap up in the same chat as the audits: a new chat starts with an empty log.

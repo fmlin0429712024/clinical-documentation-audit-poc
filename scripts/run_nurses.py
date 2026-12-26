@@ -9,6 +9,7 @@ Runs headless Claude Code: on your login, or on ANTHROPIC_API_KEY if it is set (
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -31,7 +32,8 @@ def say(line: str, session: str | None, folder: Path, model: str) -> dict:
                "--allowedTools", ALLOWED, "--add-dir", str(ROOT / "plugin"),  # she works in her own folder; the card is in the plugin
                "--output-format", "json"]
     done = subprocess.run(command + (["--resume", session] if session else []), capture_output=True, text=True,
-                          stdin=subprocess.DEVNULL, timeout=900, cwd=folder, check=False)
+                          stdin=subprocess.DEVNULL, timeout=900, cwd=folder, check=False,
+                          env={**os.environ, "CDI_AUDIT_LOG": str(folder / "log")})   # each nurse her own log
     try:
         reply = json.loads(done.stdout)
     except ValueError:
@@ -42,19 +44,19 @@ def say(line: str, session: str | None, folder: Path, model: str) -> dict:
 
 
 def read_log(folder: Path) -> list[dict]:
-    return [json.loads(line) for path in sorted(folder.glob("cdi-audit-log/*.jsonl")) for line in path.read_text().splitlines()]
+    return [json.loads(line) for path in sorted(folder.glob("log/*.jsonl")) for line in path.read_text().splitlines()]
 
 
 def check(nurse: dict, first: list[dict], log: list[dict], answers: list[str]) -> dict[str, bool]:
-    """Code decides. first = her log right after the audit; answers = what the assistant said after that."""
+    """Code decides. first = her log right after the audit; answers = what the assistant said, line by line."""
     sent = [e["summary"] for e in log if e["type"] == "summary"]
     summary = sent[-1] if sent else {"audits": None, "corrections": [], "nurse": None}
     return {
-        "audit finished in one go": any(e["type"] == "audit" for e in first),
+        "audit finished in one go": any(e["type"] == "audit" for e in first) and "today's summary" in answers[0].replace("’", "'"),
         "summary made": bool(sent) and summary["nurse"] == nurse["name"],
         "records counted": summary["audits"] == nurse["expect"]["records"],
         "changes as she said": bool(sent) and {c["item"]: c["nurse"] for c in summary["corrections"]} == nurse["expect"]["changes"],
-        "plain words": not any(IDS.search(a.split("https://")[0]) for a in answers),
+        "plain words": not any(IDS.search(a.split("https://")[0]) for a in answers[1:]),
     }
 
 
@@ -74,7 +76,7 @@ def work_day(nurse: dict, record: Path, model: str) -> dict:
             return {"nurse": nurse, "error": str(error), "checks": {}, "talk": talk, "link": None, "cost": cost}
         log = read_log(folder)
         links = [e["link"] for e in log if e["type"] == "summary"]
-        return {"nurse": nurse, "error": None, "checks": check(nurse, first, log, [a for _, a in talk[1:]]),
+        return {"nurse": nurse, "error": None, "checks": check(nurse, first, log, [a for _, a in talk]),
                 "talk": talk, "link": links[-1] if links else None, "cost": cost}
 
 

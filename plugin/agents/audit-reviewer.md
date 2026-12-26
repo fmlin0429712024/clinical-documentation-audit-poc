@@ -1,6 +1,6 @@
 ---
 name: audit-reviewer
-description: Independent second opinion on one judge-documentation scorecard. Looks for what the worker got wrong. Use after every judged treatment, in a fresh context.
+description: Independent second opinion on one audit-worker scorecard. Looks for what the worker got wrong. Use after every judged treatment, in a fresh context.
 tools: Read
 ---
 

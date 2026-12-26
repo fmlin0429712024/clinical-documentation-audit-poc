@@ -38,7 +38,7 @@ jobs:
         if: always()
         run: |
           [ -s nurses.md ] || exit 0
-          cat nurses.md >> "$GITHUB_STEP_SUMMARY"
+          tee -a "$GITHUB_STEP_SUMMARY" < nurses.md   # on the page, and in the log
           if [ -n "${{ github.event.pull_request.number }}" ]; then gh pr comment "${{ github.event.pull_request.number }}" --body-file nurses.md; fi
       - name: Count the summaries
         # Issues opened by a workflow don't start other workflows, so start this one by hand.

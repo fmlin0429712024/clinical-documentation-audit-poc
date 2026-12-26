@@ -69,7 +69,7 @@ approves the pull request.
 
 ```mermaid
 flowchart LR
-  A["1. She corrects a mark<br/>in the chat"] --> L["2. Noted in a log<br/>in that chat"]
+  A["1. She corrects a mark<br/>in the chat"] --> L["2. Noted in a log<br/>on her side"]
   L -->|"3. wrap up the day,<br/>one click"| S["Daily summary<br/>arrives in GitHub"]
   S --> T["4. One row in the table<br/>every day, quiet ones too"]
   S -->|"only if she<br/>changed something"| I["5. One issue<br/>per correction"]
@@ -79,7 +79,7 @@ flowchart LR
 **GitHub is the only tool.** A CSV file is the database, issues are the to-do list, Actions does the moving. A real client would swap the CSV
 for a database; the flow stays the same. Where everything lives: [`feedback/`](../../feedback/README.md).
 
-| Stays in the chat where she works | Sent, once a day |
+| Stays where she works | Sent, once a day |
 |---|---|
 | The record, its name, the treatment | How many audited, how many changed |
 | Her exact words | Per change: the item, the AI's mark, her mark |
@@ -89,7 +89,7 @@ for a database; the flow stays the same. Where everything lives: [`feedback/`](.
   as a filled-in issue. She looks it over and presses **Create**.
 - **A quiet day is sent too.** "30 audited, none changed" is a good sign, not proof: she may have been in a hurry. Now and then a second
   nurse reads a few of the unchanged ones.
-- **One chat per day.** In the Claude app the log lives in that chat's workspace, so a new chat starts empty.
+- **One chat per day.** The log is a file in her home folder. In the Claude app every chat has its own, so a new chat starts empty.
 - **The issue shows the AI's mark, her mark and her reason.** The AI may tidy her words, never add to them, and a guess says it is one.
 - Corrections carry the label `customer`, so they never mix with our own work.
 

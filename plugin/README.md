@@ -6,8 +6,8 @@ Everything in this folder ships. Nothing else in the repo does.
 |---|---|
 | `skills/audit-record` | Entry point: runs the steps in order |
 | `skills/deterministic-rule-audit` | Rules with one right answer; calls the script |
-| `skills/judge-documentation` | The worker: fills in the scorecard for one treatment |
 | `skills/feedback` | Notes what the audit nurse changes, and wraps up the day |
+| `agents/audit-worker` | The worker: fills in the scorecard for one treatment, in its own context |
 | `agents/audit-reviewer` | The reviewer: challenges the worker in a fresh context |
 | `rules/deterministic.yaml` | The rules, as data |
 | `rules/use-cases/hypotension.yaml` | The use-case card: principles, items, taught examples |

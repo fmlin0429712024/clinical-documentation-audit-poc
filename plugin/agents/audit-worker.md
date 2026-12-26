@@ -1,6 +1,7 @@
 ---
-name: judge-documentation
-description: Fill in a scorecard for one synthetic dialysis treatment, using a use-case card (low blood pressure). Use when an event needs judgment and has no yes/no rule.
+name: audit-worker
+description: Fills in the scorecard for one synthetic dialysis treatment, using a use-case card (low blood pressure). Use for an event that needs judgment and has no yes/no rule, one call per treatment, in a fresh context.
+tools: Read
 ---
 
 # Judge documentation

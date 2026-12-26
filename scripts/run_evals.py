@@ -105,7 +105,7 @@ def statuses(sheet: dict) -> dict:
 
 
 def run_judge(gold: dict, runs: int, model: str, ask) -> dict:
-    worker_prompt = body(ROOT / "plugin/skills/judge-documentation/SKILL.md")
+    worker_prompt = body(ROOT / "plugin/agents/audit-worker.md")
     reviewer_prompt = body(ROOT / "plugin/agents/audit-reviewer.md")
     card = cdi_audit.load_cards()[gold["card"]]
 

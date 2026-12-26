@@ -49,6 +49,11 @@ To try a nurse on your own login first: `python3 scripts/run_nurses.py --nurse S
   wildcards covers all three: `Bash(python3 *cdi_audit.py*)`.
 - **Test from another folder.** Headless Claude may only read the folder it runs in. From the repo everything worked; from a
   nurse's own folder it could run the plugin's script but not read its card. `--add-dir <plugin>` lets it.
+- **"Output only JSON" can end the conversation.** The worker used to be a skill, read in the middle of the main conversation. Haiku
+  took the line at its word, answered with JSON and stopped: in 2 of 5 scripted audits. Telling it to go on (1.5.1) didn't cure it.
+  Since 1.5.2 the worker has its own context: there, JSON is the answer it hands back, not the end of the audit.
+- **One good run proves little.** The fix in 1.5.1 passed by hand, once. Five nurses showed the next hour that it hadn't worked.
+- **Don't write relative to the current folder.** The assistant may change folder halfway, and the log ends up somewhere else.
 - **Install it the way a customer would.** v1.4.0 passed every check here and was refused by the Claude app: a plugin
   uploaded there may not have a `bin/` folder. The command-line validator does not say so.
 - **Don't reach for `--dangerously-skip-permissions`** on your own machine. The allow list also documents what the plugin needs.

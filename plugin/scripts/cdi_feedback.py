@@ -4,12 +4,13 @@ The log stays where the audit ran. The summary carries counts, marks and short r
 """
 import datetime
 import json
+import os
 import re
 import secrets
 from pathlib import Path
 from urllib.parse import urlencode
 
-LOG = Path("cdi-audit-log")
+LOG = Path(os.environ.get("CDI_AUDIT_LOG") or Path.home() / "cdi-audit-log")   # one place, whatever folder a command runs in
 KINDS = {
     "ai_error": "The card is clear, the AI did not follow it",
     "card_gap": "The card says nothing about this situation",
@@ -35,7 +36,7 @@ def entries() -> list[dict]:
 
 
 def write(entry: dict) -> dict:
-    LOG.mkdir(exist_ok=True)
+    LOG.mkdir(parents=True, exist_ok=True)
     with (LOG / f"{today()}.jsonl").open("a") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     return entry
@@ -58,8 +59,11 @@ def log_correction(record: str, treatment: str, item: str, ai: str, nurse: str, 
     problems = []
     if item not in items:
         problems.append(f"unknown item {item}; use one of {sorted(items)}")
-    if ai not in MARKS or nurse not in MARKS or ai == nurse:
-        problems.append(f"marks must be two different ones of {sorted(MARKS)}")
+    if ai not in MARKS or nurse not in MARKS:
+        problems.append(f"marks must be among {sorted(MARKS)}")
+    changed_before = any(e["type"] == "correction" and (e["treatment"], e["item"]) == (treatment, item) for e in entries())
+    if ai == nurse and not changed_before:
+        problems.append("both marks are the same, so there is nothing to change")
     if kind not in KINDS:
         problems.append(f"kind must be one of {sorted(KINDS)}")
     if len(reason) > MAX_REASON:

@@ -28,8 +28,9 @@ def assistant(monkeypatch, does):
         assert session == (None if turn == 0 else "s1")
         seen[folder] += 1
         monkeypatch.chdir(folder)
+        monkeypatch.setattr(cdi_feedback, "LOG", folder / "log")
         does(turn, line)
-        return {"session_id": "s1", "result": "Noted.", "total_cost_usd": 0.01}
+        return {"session_id": "s1", "result": "Report. Noted for today's summary." if turn == 0 else "Noted.", "total_cost_usd": 0.01}
     monkeypatch.setattr(run_nurses, "say", say)
 
 
@@ -41,7 +42,7 @@ def good(turn, line):
     elif "I think the physician" in line or "was called on" in line:
         correct("physician", "not_done", "done")
     elif "change 6 March back" in line:
-        correct("physician", "done", "not_done")
+        correct("physician", "not_done", "not_done")
     elif "40 minutes" in line:
         correct("SYN-ICHD-10", "finding", "accepted")
     elif line.endswith("Wrap up the day."):
