@@ -22,7 +22,7 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 | Three use-case skills became one skill + three cards | The instructions were the same; only the situation differed | Skill = how, data = what |
 | Reviewer runs in its own context | A model reviewing its own reasoning tends to agree with it | Independent reviewer (evaluator) |
 | Claude writes the reference answers | The showcase is about the method. Stated openly wherever a score appears | Known limit: same model family on both sides |
-| The script is a plugin command, `cdi-audit` | The model wrote its path three different ways, and headless permission rules matched only some of them | Least privilege: one tool, one rule |
+| The script is called by its path, with one wildcard permission rule | A `bin/` command was neater, but the Claude app refuses plugins that ship one (found by installing v1.4.0 as a customer) | Least privilege: one tool, one rule |
 
 ## The scorecard (2026-12-25)
 

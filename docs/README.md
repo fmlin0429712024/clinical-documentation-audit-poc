@@ -19,7 +19,7 @@ flowchart LR
 | **1. Inception** | Is it worth building, and what would change our mind? | [PRD](1-inception/prd.md) | done |
 | **2. Build** | Is each change built right? | [How we build](2-build/how-we-build.md) | done |
 | **3. Evaluate** | Is it good enough? | [How scoring works](3-evaluate/scorecard.md), [how to run it](3-evaluate/testing.md), [scoreboard](../evals/scoreboard.md) | first round done |
-| **4. Deliver** | Can someone else install it? | [How we release](4-deliver/release.md) | first pre-release out: [v1.4.0](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v1.4.0) |
+| **4. Deliver** | Can someone else install it? | [How we release](4-deliver/release.md) | installed and tried as a customer; see [releases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases) |
 | **5. Operate** | What happens on cases we never wrote? | [Feedback after release](5-operate/feedback.md) | **not built yet** |
 
 After every round we write one line in the [decision log](decisions.md): continue, pivot or kill, with the number behind it.

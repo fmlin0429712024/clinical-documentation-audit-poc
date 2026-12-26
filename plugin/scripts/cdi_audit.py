@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """The part of the audit that has one right answer. No LLM. Needs PyYAML.
 
-  cdi-audit check RECORD.json       every deterministic rule against the whole record
-  cdi-audit evidence RECORD.json    the treatments with low blood pressure, ready for the judgment skill
-  cdi-audit score CARD ITEM=WORKER/REVIEWER ...    the scorecard: pass, finding, or nurse
+  cdi_audit.py check RECORD.json       every deterministic rule against the whole record
+  cdi_audit.py evidence RECORD.json    the treatments with low blood pressure, ready for the judgment skill
+  cdi_audit.py score CARD ITEM=WORKER/REVIEWER ...    the scorecard: pass, finding, or nurse
       e.g. score hypotension response=done/done physician=excused/not_done ...
 """
 import json
 import sys
 from pathlib import Path
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    sys.exit("PyYAML is missing. Run: pip install pyyaml")
 
 RULES = Path(__file__).resolve().parents[1] / "rules"
 STATUSES = {"done", "not_done", "excused"}

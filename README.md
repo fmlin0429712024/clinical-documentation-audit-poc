@@ -57,7 +57,8 @@ scores show whether the method works, not clinical accuracy.
 
 ## Try it
 
-Download the plugin from [the latest pre-release](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v1.4.0), or run it from a clone:
+Download the zip from [releases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases) and upload it under Plugins in the Claude app. Then attach
+[the fictional record](data/synthetic-record.json) and ask: "Audit this record". Or run it from a clone:
 
 ```bash
 pip install pyyaml
@@ -65,7 +66,7 @@ python plugin/scripts/cdi_audit.py check data/synthetic-record.json   # rules on
 claude --plugin-dir ./plugin                                          # then: "Audit data/synthetic-record.json"
 
 # the same audit with no conversation (headless)
-claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku --allowedTools "Bash(cdi-audit *)"
+claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku --allowedTools "Bash(python3 *cdi_audit.py*)"
 ```
 
 ## Where things live
