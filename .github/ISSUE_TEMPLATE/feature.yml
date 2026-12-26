@@ -1,0 +1,16 @@
+name: Feature
+description: A change to the product, tied to a hypothesis.
+labels: [needs-triage]
+body:
+  - type: input
+    id: hypothesis
+    attributes: {label: Hypothesis, description: "The hypothesis issue this serves, e.g. #12."}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What, description: "What should change: skill, agent, rule, use-case card, eval cases."}
+    validations: {required: true}
+  - type: textarea
+    id: done
+    attributes: {label: Done when, description: "Checkable criteria. Add or update eval cases so the scoreboard can tell."}
+    validations: {required: true}

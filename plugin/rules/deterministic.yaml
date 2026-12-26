@@ -1,0 +1,26 @@
+# Rules with one right answer. scripts/cdi_audit.py resolves them; no LLM is involved.
+# Fictional thresholds, for demonstration only. Not clinical, coding or compliance guidance.
+#
+# scope: treatment = checked against every treatment; patient = checked once per record.
+# check: exactly one of
+#   {minus: [a, b], gte: n}   a - b >= n
+#   {field: f, eq: value}
+#   {count: list_field, lt: n}
+rules:
+  - id: SYN-ICHD-01
+    scope: treatment
+    finding: Treatment ended at least 15 minutes earlier than scheduled
+    check: {minus: [scheduled_minutes, completed_minutes], gte: 15}
+    question: Are the reason for ending early and the disposition documented?
+
+  - id: SYN-ICHD-09
+    scope: treatment
+    finding: Treatment was missed
+    check: {field: status, eq: missed}
+    question: Are the reason it was missed and any rescheduling plan documented?
+
+  - id: SYN-ICHD-06
+    scope: patient
+    finding: Fewer than 3 patient-level nursing notes on file
+    check: {count: nursing_notes, lt: 3}
+    question: Does the sparse record match actual care-plan activity, or does it need completing?

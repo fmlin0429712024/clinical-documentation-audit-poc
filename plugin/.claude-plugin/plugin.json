@@ -1,0 +1,7 @@
+{
+  "name": "cdi-audit",
+  "version": "1.0.0",
+  "description": "Clinical documentation audit for in-center hemodialysis: rules in code, judgment by an LLM, disagreements to a nurse. Synthetic data only.",
+  "author": {"name": "Forest Lin"},
+  "repository": "https://github.com/fmlin0429712024/clinical-documentation-audit-poc"
+}

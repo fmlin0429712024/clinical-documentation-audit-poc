@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 .DS_Store
 .venv/
-*.egg-info/
 .pytest_cache/
+.ruff_cache/
 .env
+dist/
+evals/results/judgment-latest.json

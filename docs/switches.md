@@ -1,0 +1,13 @@
+# Switches
+
+Every manual trigger, and what it costs. Nothing that costs money runs by itself.
+
+| Want to... | Do this | Costs |
+|---|---|---|
+| Score worker and reviewer against the reference answers | label **`run-judgment-eval`** on a PR | 72 Haiku calls (12 cases x 3 runs x 2 roles); needs secret `ANTHROPIC_API_KEY` |
+| Get an AI code review | label **`claude-review`** on a PR | one Haiku call; same secret |
+| Run the rule scoreboard | `python scripts/run_evals.py rules --held-out` | free |
+| Accept a new rule baseline | `python scripts/run_evals.py rules --record` | free |
+| Ship the plugin | publish a GitHub release; the zip is built and attached | free |
+
+Automatic: lint, tests, rule scoreboard gate and plugin build on every PR.
