@@ -15,7 +15,7 @@ where they are.
 - **Claude app:** Plugins, upload the zip as it is, then attach a record and ask Claude to audit it.
 - **Claude Code:** unzip, `pip install pyyaml`, then `claude --plugin-dir ./cdi-audit`.
 
-**Before publishing,** install the zip in the app as a customer would. Our own checks don't catch everything the app refuses.
+**Before publishing,** add the label `run-nurses` to the last PR, and install the zip in the app as a customer would. Our own checks don't catch everything the app refuses.
 
-**State:** v1.4.0 went out on 2026-12-25, but only installs in Claude Code: the app refused it. v1.4.1 fixes that:
-on 2026-12-26 it was installed in the app as a customer would, and audited the demo record with every expected result.
+**State:** v1.5.2, a pre-release, on 2026-12-26. Five scripted nurses passed twice before the merge, and it was installed and tried in the
+app before publishing. v1.4.0 is why we do that: it passed every check of ours, and the app refused it.

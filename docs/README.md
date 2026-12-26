@@ -1,10 +1,10 @@
 # The product, step by step
 
-**Bet, build, learn.** That is the product development life cycle (PDLC) in three beats.
+**Hypothesis, build, learn.** That is the product development life cycle (PDLC) in three beats.
 
 | Beat | What happens | Folders |
 |---|---|---|
-| **Bet** | Write down what winning and losing look like, before the result | 1 Inception |
+| **Hypothesis** | Write down what winning and losing look like, before the result | 1 Inception |
 | **Build** | Make it, and ship it only when it passes the exam | 2 Build, 3 Evaluate, 4 Deliver |
 | **Learn** | Expert corrections become the next exam. Continue, change course, or stop | 5 Operate |
 
@@ -27,7 +27,7 @@ flowchart LR
 | **2. Build** | Is each change built right? | [How we build](2-build/how-we-build.md) | done |
 | **3. Evaluate** | Is it good enough? | [How scoring works](3-evaluate/scorecard.md), [how to run it](3-evaluate/testing.md), [scoreboard](../evals/scoreboard.md) | first round done |
 | **4. Deliver** | Can someone else install it? | [How we release](4-deliver/release.md) | installed and tried as a customer; see [releases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases) |
-| **5. Operate** | What happens on cases we never wrote? | [Feedback after release](5-operate/feedback.md) | works by hand, and with five scripted nurses in CI |
+| **5. Operate** | What happens on cases we never wrote? | [Feedback after release](5-operate/feedback.md), [the first turn](5-operate/first-turn.md) | works by hand, and with five scripted nurses in CI |
 
 After every round we write one line in the [decision log](decisions.md): continue, pivot or kill, with the number behind it.
 
@@ -36,7 +36,7 @@ corrections become the next exam.
 
 First pass: every step exists in its simplest form. Depth comes in later rounds.
 
-## The two bets
+## The two hypotheses
 
 | | Pass | Kill | Now (plugin 1.4.0, two runs) |
 |---|---|---|---|

@@ -4,6 +4,7 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 
 | Date | Hypothesis / eval | Measured | Decision | Why |
 |---|---|---|---|---|
+| 2026-12-26 | Five scripted nurses, real Haiku, whole conversations | 1.5.1: 2 of 5. 1.5.2: 5, 5 and 4 of 5 | continue | The worker moved into its own context and no audit has stopped since, 18 in a row. The last miss is a rule id in one sentence |
 | 2026-12-26 | Lap 2: code settles `orders`, plugin 1.4.0, Haiku, one run on a laptop and one in CI | Practice: missed 0/24 both times. Locked: missed 1/16 on the laptop, **3/16 in CI**, so 4/32 (12%) together; escalated 1/32 (3%) | continue, and stop tuning here | Not a pass (line: 5%) and not a kill (20%). The laptop run alone looked like a fall from 19% to 6%; the second run shows that was partly luck. Practice at 0% with locked at 12% still points to overfitting. Next time: at least 3 runs before calling a trend, and more locked treatments |
 | 2026-12-25 | Lap 1: clearer wording in the card, plugin 1.3.0, Haiku, 1 run | Practice: missed 2/24 (8%, was 29%), escalated 0/24. Locked: missed 3/16 (**19%, no change**), escalated 0/16 | **pivot** | Practice improved and locked did not: we fitted the wording to the cases we studied. Both misses left are `orders`, the fault the wording was meant to fix. It has one right answer once `physician` is known, so in 1.4.0 code decides it |
 | 2026-12-25 | Starting point on the 40-treatment exam, plugin 1.2.0, Haiku, 1 run | Practice: missed 7/24 (29%), escalated 3/24 (12%). Locked: missed 3/16 (19%), escalated 0/16 | **pivot**: improve the card | Just inside the kill line on the locked pile. No critical item was missed on the practice pile. Half of the 8 missed items were one fault: `orders` marked down when nobody had called the physician, so one lapse was counted twice. The rest were unclear wording in the card. Fixed in 1.3.0 |
@@ -20,6 +21,7 @@ A correction is evidence, not yet the standard. Someone decides, and merging the
 |---|---|---|---|---|
 | 2026-12-26 | [#51](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/51) Lisa: the physician was called, it just wasn't written down | **The card stays** | We audit what is written, or nobody can check it. The card already says so: silence is `not_done` | The assistant now points out that the nurse who was there can add a late entry |
 | 2026-12-26 | [#50](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/50) Lisa: a 40-minute gap in the readings was fine, she was busy treating | **The rule stays** | The gap is a fact, and her judgment of the care is recorded next to it. One case is not a pattern | Nothing yet. If other nurses say the same, we decide whether the rule needs an exception |
+| 2026-12-26 | #61, #69 and #70: scripted nurses repeat both points | **Same rulings** | They read from a script, so repeating it adds no evidence | Closed. Only real use can show a pattern |
 
 ## Design decisions in the rebuild (2026-12-25)
 

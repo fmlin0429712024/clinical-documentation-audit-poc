@@ -9,7 +9,7 @@ gates are examples: a real audit lead would set her own. What carries over to an
 | | Part | The number that matters |
 |---|---|---|
 | 1 | The story | - |
-| 2 | The bets | Missed: 5% or less. Escalated: 20% or less |
+| 2 | The hypotheses | Missed: 5% or less. Escalated: 20% or less |
 | 3 | The proof | 40 exam treatments now, her corrections later |
 | 4 | Going live | 85% of audits need no correction before the whole team gets it |
 | 5 | The risks | One early signal for each |
@@ -29,7 +29,7 @@ and says go on, go back or stop. The AI never makes a clinical, coding, billing 
 
 **First round:** four rules with one right answer, settled by code, and one open question, low blood pressure.
 
-## 2. The bets
+## 2. The hypotheses
 
 | | Pass | Kill | Why this line | Now (1.4.0, two runs) |
 |---|---|---|---|---|

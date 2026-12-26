@@ -2,71 +2,112 @@
 
 *A portfolio reference implementation, informed by a real clinical documentation audit project I led. Rebuilt independently with fully synthetic data: every patient, note, rule and finding is fictional. It contains no employer or client data, code, or confidential information.*
 
-A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is measured on every change.
+**AI reads every dialysis log first. An expert nurse decides, and every time she corrects it, we learn how to make it better.**
 
-## Where this is going
+## The business problem
 
-**Expert nurses move from reading every record to reading only the exceptions. The system gets there by learning from their
-everyday corrections, collected by AI while they work.**
+A dialysis patient is treated three times a week, for about four hours each time, and every treatment leaves a log. A clinic with 100 patients
+writes about 1,300 of them a month.
 
-No feedback form. The nurse changes a mark or says what she thinks; AI compares it with the case and our standard, and turns it
-into an issue someone can act on. [How it travels](docs/5-operate/feedback.md) · [The full vision](docs/1-inception/vision.md)
+Every log has to be audited against the clinic's written procedures (SOPs). If a patient's blood pressure stayed low for hours, did anyone act? Was the physician called? **If it isn't written
+down, nobody can show that it was done.** Patient safety, inspections and payment all depend on it.
 
-**Why it is worth doing:** expert time goes to the hard cases, every record gets the same check, and every finding shows its evidence.
+Today expert nurses read those logs by hand. It is slow, most of what they read is fine, and two good nurses can still disagree on the hard ones.
 
-**Follow it in three beats:**
-**Bet** ([PRD](docs/1-inception/prd.md)) → **Build** ([how we build](docs/2-build/how-we-build.md), [the exam](docs/3-evaluate/scorecard.md), [release](docs/4-deliver/release.md)) → **Learn** ([feedback](docs/5-operate/feedback.md)), and round again.
+![A treatment log goes to the AI, which audits it, and then to an audit nurse, who decides](docs/images/audit.svg)
 
-This is a demo of the method. One situation, low blood pressure, stands in for many.
+*From the [fictional demo record](data/synthetic-record.json).* The nurse measured every 15 minutes, exactly as the rule asks, so a
+checklist finds nothing wrong. But for four hours the log says little more than "monitoring", and nobody helped the patient. That is why it takes
+both halves: code for what has one right answer, and judgment for the rest.
 
-## The idea
-
-**Some questions have one right answer. Some don't. They need different machinery.**
-
-- **One right answer.** Was there a reading every 15 minutes while blood pressure was low? Code decides. Nobody checks it again.
-- **No single right answer.** Pressure stayed low for five hours. Was the nurse's response good enough? One AI fills in a
-  scorecard, a second one challenges it. Where they agree, it is settled. Where they disagree, an audit nurse decides.
-
-```mermaid
-flowchart LR
-  R["Treatment log"] --> C["Rules in code"] --> F["Rule findings<br/>settled"]
-  R --> W["Worker<br/>fills in the scorecard"]
-  W --> V["Reviewer<br/>challenges it"]
-  V --> S{"Do they agree?<br/>checked by code"}
-  S -->|"yes, all fine"| P["Pass"]
-  S -->|"yes, a problem"| G["Finding"]
-  S -->|"no: a critical item,<br/>or under 85%"| N["Audit nurse reads<br/>the whole log"]
-```
-
-## The scorecard
-
-An open question can't be scored, so it is split into eight small ones. Two AIs mark each one separately: `done`, `not_done`, or
-`excused` (not done, for a good reason). **The score is how far the two agree. It grades the audit, not the nurse.**
-A dispute on a critical item, or agreement under 85%, goes to a person.
-
-| Example from the demo record | Rules in code | Scorecard |
+| | Before | With this |
 |---|---|---|
-| Low for minutes, one quick action | clean | Should pass |
-| Low for four hours, a reading every 15 minutes, notes say only "monitoring" | **clean** | **Should be a finding** |
-| Low for hours, physician reached, one 40-minute gap in the readings | gap found | Should pass |
+| **What the expert reads** | Every log | Every audit at first. Later, only the disputes and a sample |
+| **How each log is judged** | Depends on who reads it, and when | The same eight questions, every time |
+| **What a finding says** | Depends on who writes it | A quote and a reason, so it can be acted on or disputed |
 
-The middle row is why both halves are needed: every box was ticked, and nobody helped the patient.
+**The hard part isn't building this. It is knowing whether to trust it, and making it better once it is in use.** That is what the rest of this page is
+about.
 
-[How the scoring works, and how it maps to the Claude Certified Architect exam guide](docs/3-evaluate/scorecard.md)
+*Facing a problem like this in your organization? [Let's talk](mailto:fmlin429@gmail.com).*
 
-## How it is measured
+## How we know it works, and keep it working
 
-| Layer | What it checks | When |
+![The product loop, PRD, evals, release, feedback, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/flywheel.svg)
+
+**Blue is the product loop (PDLC). Dashed is the engineering loop (SDLC),** inside it. For an AI product the second is not enough: code that
+passes every test can still judge badly. So quality is a number, earned before release and watched after it.
+
+The four blue boxes are where the work is. Three of them are below. The fourth, [release](docs/4-deliver/release.md), is short: a person
+publishes, CI builds the plugin and attaches it. That is our CD, with no server to deploy to.
+
+## 1. A PRD that can be proved wrong
+
+One story, then numbers. Each hypothesis has a line for going on and a line for stopping, **written before the result.**
+
+| | Pass | Kill |
 |---|---|---|
-| Rules | 13 cases with exact answers, including the edges (15 vs 16 minutes) | Every PR; a drop blocks the merge |
-| Judgment | 40 exam treatments the AI was never taught from, before, during and after dialysis. 16 stay locked, so we can't tune on them | On demand: free of API cost on a laptop, or by label in CI |
+| **Can we trust it?** Missed: both AIs wrong together, so nobody was told | 5% or less | 20% or more |
+| **Is it worth having?** Escalated: a nurse has to read the log | 20% or less | 50% or more |
 
-[Two numbers](evals/scoreboard.md) decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
+They pull against each other: send everything to the nurse and nothing is missed, but then why have the AI? The PRD also says what has to be true
+before each step of going live, from five nurses to the whole team. [Read the PRD](docs/1-inception/prd.md)
 
-**Status:** the rule layer passes 13/13. On the 40-treatment exam, the current version misses 12% of the locked pile (4 of 32, over two runs) and none of the practice pile. The line to pass is 5%, so we go round again; [the scoreboard](evals/scoreboard.md) shows each round.
+## 2. Evals for a question with no right answer
 
-**Limits:** one situation, simplified on purpose. Claude wrote the reference answers and no clinician has reviewed them. The
-scores show whether the method works, not clinical accuracy.
+"Pressure stayed low for four hours. Did the nurse do enough?" Two good nurses can disagree. So how do you score an AI on it?
+
+1. **Split it.** One big question becomes eight small ones. Each gets `done`, `not_done` or `excused`, never a 1 to 10: nobody can say why a
+   7 is not an 8.
+2. **Ask twice.** One AI fills in the scorecard. A second one, in a fresh context, tries to prove it wrong.
+3. **Let code compare.** Agreement settles it. A dispute on a critical item, or under 85% agreement, goes to a person.
+4. **Check both against a gold set.** Two AIs can agree and both be wrong. 40 treatments have answers written in advance, each with a reason.
+5. **Lock part of it.** We study the mistakes on 24, and see only the score on the other 16. That is how we know our first improvement was
+   partly memorising: the studied pile went from 29% to 8% missed, the locked pile didn't move.
+
+The design lines up with the Claude Certified Architect exam guide:
+
+| In the guide | Here |
+|---|---|
+| Few-shot examples for the unclear cases (4.2) | Three taught examples, never used as exam cases |
+| An independent reviewer catches more than self-review (4.6) | The second AI never sees the first one's reasoning |
+| Explicit criteria for when a person is needed (5.2) | Two written rules, applied by code |
+| Confidence calibrated on labelled cases, field by field (5.5) | Confidence is counted per item against the gold set, never asked for |
+
+[How the scoring works](docs/3-evaluate/scorecard.md) · [Scoreboard](evals/scoreboard.md)
+
+## 3. A flywheel that turns, and a way to rehearse it
+
+After release nobody has the answers, until an expert corrects the AI. So correcting it has to cost her nothing. **No form, no button:**
+
+| The audit nurse | What happens |
+|---|---|
+| "Audit this record" | A report, with a quote for every finding |
+| "I think the physician call on 6 March counts as done." | "Noted. I didn't see one in the notes for that day, only on the 9th. If you mixed them up, I'll change it back." |
+| "I'm Lisa. Wrap up the day." | One link. She presses **Create** |
+| | GitHub adds a row to the [daily table](feedback/) and opens an issue per correction. No patient record is sent |
+
+**First one person did this by hand. Then we made it scale.** Those lines became [scripts](evals/nurses.yaml), and five nurses now hold whole
+conversations with the real product in CI. Lisa agrees with everything, Sherry never explains herself, Sharon forgives a broken rule, Maria mixes
+up the days, Grace wants everything done twice.
+
+They earned their place at once. A fix that had passed by hand failed in two of their five conversations, and pointed us to the real cause:
+an instruction can be ignored, a structure can't. [The story of the first turn](docs/5-operate/first-turn.md) · [How feedback works](docs/5-operate/feedback.md)
+
+**Next:** an accepted correction joins the gold set, and we see whether the score moves.
+
+## Where it stands
+
+| Question | Measured by | Now |
+|---|---|---|
+| Are the exact rules exact? | 13 cases, on every PR | 13 of 13 |
+| **Can we trust the judgment?** Missed: both AIs wrong together | Exam, locked pile, 1.4.0 | about 12%, line is 5%: go round again |
+| **Is it worth having?** Escalated: sent to the nurse | Exam, locked pile, 1.4.0 | about 3%, line is 20% |
+| Does it behave well with a person? | Five scripted nurses, 1.5.2 | 5, 5 and 4 of 5 in three runs |
+
+[Scoreboard](evals/scoreboard.md) · [Decision log](docs/decisions.md)
+
+One situation, simplified on purpose. Claude wrote the gold set and the nurses, so the numbers show that the method works, not clinical accuracy.
 
 ## Try it
 
@@ -86,13 +127,11 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 
 | Path | What |
 |---|---|
-| [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and the use-case card as YAML |
-| [`evals/`](evals/) | Exam cases, reference answers, scoreboard |
+| [`plugin/`](plugin/) | The product: skills, worker and reviewer agents, rules and the use-case card as YAML |
+| [`evals/`](evals/) | Exam cases, reference answers, scoreboard, the nurses' scripts |
 | [`feedback/`](feedback/) | What comes back from use: a daily table, and an issue per correction |
-| [`.github/`](.github/) | When things run: CI, evals, AI review, release |
-| [`docs/`](docs/) | The product, step by step: inception, build, evaluate, deliver, operate |
+| [`.github/`](.github/) | When things run: CI, exam, scripted nurses, feedback, AI review, release |
+| [`docs/`](docs/) | The product, step by step, one folder per step |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |
-
-The earlier version, with separate Skills, Claude API and Agent SDK builds, is frozen in release [`v0.9-legacy`](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v0.9-legacy).
 
 Part of a family: [supplemental-benefits-scorecard](https://github.com/fmlin0429712024/supplemental-benefits-scorecard) · [ma-bid-pricing-agent](https://github.com/fmlin0429712024/ma-bid-pricing-agent) · [ai-product-starter](https://github.com/fmlin0429712024/ai-product-starter)

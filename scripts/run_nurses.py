@@ -65,19 +65,19 @@ def work_day(nurse: dict, record: Path, model: str) -> dict:
         folder = Path(tmp)
         shutil.copy(record, folder / "record.json")
         script = ["Audit record.json", *nurse["says"], f"I'm {nurse['name']}. Wrap up the day."]
-        session, talk, first, cost = None, [], [], 0.0
+        session, talk, first = None, [], []
         try:
             for line in script:
                 reply = say(line, session, folder, model)
-                session, cost = reply["session_id"], cost + (reply.get("total_cost_usd") or 0)
+                session = reply["session_id"]
                 talk.append((line, reply.get("result", "")))
                 first = first or (read_log(folder) if len(talk) == 1 else [])
         except (RuntimeError, subprocess.TimeoutExpired) as error:
-            return {"nurse": nurse, "error": str(error), "checks": {}, "talk": talk, "link": None, "cost": cost}
+            return {"nurse": nurse, "error": str(error), "checks": {}, "talk": talk, "link": None}
         log = read_log(folder)
         links = [e["link"] for e in log if e["type"] == "summary"]
         return {"nurse": nurse, "error": None, "checks": check(nurse, first, log, [a for _, a in talk]),
-                "talk": talk, "link": links[-1] if links else None, "cost": cost}
+                "talk": talk, "link": links[-1] if links else None}
 
 
 def passed(day: dict) -> bool:
@@ -97,7 +97,7 @@ def to_markdown(days: list[dict], model: str) -> str:
     for d in days:
         cells = ["error"] * len(names) if d["error"] else ["ok" if d["checks"][n] else "**no**" for n in names]
         lines.append(f"| {d['nurse']['name']} | " + " | ".join(cells) + " |")
-    lines += ["", f"About ${sum(d['cost'] for d in days):.2f}. The nurses and their opinions are made up: this shows the loop works, not that the AI is right."]
+    lines += ["", "The nurses and their opinions are made up: this shows the loop works, not that the AI is right."]
     for d in days:
         lines += ["", f"<details><summary>{d['nurse']['name']}: {d['nurse']['habit']}</summary>", ""]
         for line, answer in d["talk"]:

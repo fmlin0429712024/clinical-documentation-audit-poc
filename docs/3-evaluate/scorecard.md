@@ -13,6 +13,19 @@ believe that result.
 
 Simplified on purpose: one situation, eight items, two rules, two numbers.
 
+The whole audit in one picture. This page is about the lower half.
+
+```mermaid
+flowchart LR
+  R["Treatment log"] --> C["Rules in code"] --> F["Rule findings<br/>settled"]
+  R --> W["Worker<br/>fills in the scorecard"]
+  W --> V["Reviewer<br/>challenges it"]
+  V --> S{"Do they agree?<br/>checked by code"}
+  S -->|"yes, all fine"| P["Pass"]
+  S -->|"yes, a problem"| G["Finding"]
+  S -->|"no: a critical item,<br/>or under 85%"| N["Audit nurse reads<br/>the whole log"]
+```
+
 ## Who is who
 
 | Role | Does |
@@ -136,6 +149,7 @@ fine and half have a finding.
 | Dispute | One AI says the item is fine, the other says it is a problem |
 | Finding | A problem both AIs see. The normal output of an audit |
 | Escalation | Sending a treatment to the audit nurse |
+| Gold set | The 40 exam treatments together with their answers. The usual name for it; "the exam" in these pages is the same thing |
 | Answer key | Marks written in advance, each with a reason. Also called reference answers, or the gold standard |
 | Scoreboard | Missed and escalated, over all exam treatments, run after run |
 | Overfitting | Doing well on the cases we studied and badly on new ones. The locked pile shows it |
