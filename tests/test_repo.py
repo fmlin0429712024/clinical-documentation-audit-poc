@@ -181,10 +181,14 @@ def test_only_the_plugin_ships(tmp_path):
     assert all((ROOT / "plugin" / n).is_file() for n in shipped)
 
 
-def test_plugin_command_runs_from_any_folder(tmp_path):
-    record = ROOT / "data/synthetic-record.json"
-    done = subprocess.run([ROOT / "plugin/bin/cdi-audit", "check", record], cwd=tmp_path, capture_output=True, text=True, check=True)
+def test_script_runs_from_any_folder(tmp_path):
+    cmd = ["python3", ROOT / "plugin/scripts/cdi_audit.py", "check", ROOT / "data/synthetic-record.json"]
+    done = subprocess.run(cmd, cwd=tmp_path, capture_output=True, text=True, check=True)
     assert sum(r["result"] == "finding" for r in json.loads(done.stdout)) == 2
+
+
+def test_the_claude_app_will_accept_the_plugin():
+    assert not (ROOT / "plugin/bin").exists(), "the app refuses uploaded plugins that ship a bin/ folder"
 
 
 def test_skill_frontmatter_and_paths():

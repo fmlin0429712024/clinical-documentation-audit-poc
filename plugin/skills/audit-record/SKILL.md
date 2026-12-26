@@ -8,16 +8,17 @@ description: Entry point. Audit one synthetic hemodialysis record end to end - r
 **Input:** path to a record JSON (demo: `data/synthetic-record.json`).
 **Output:** one report with three parts: findings, scorecards, audit nurse queue.
 
-Run each `cdi-audit` command below exactly as written, one per call: no path, no `python3`, no loops.
+Run each command below exactly as written, one per call, with no loops. If it says PyYAML is missing, run `pip install pyyaml` once.
 
 1. **Rules.** Run the `deterministic-rule-audit` skill. If it could not run, stop here and say why.
-2. **Evidence.** Run `cdi-audit evidence <record>`. It prints the treatments that need judgment, and which card to use.
+2. **Evidence.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/cdi_audit.py evidence <record>`. It prints the treatments that need judgment, and which card to use.
 3. **Judge.** For each one, run the `judge-documentation` skill with the treatment and
    `${CLAUDE_PLUGIN_ROOT}/rules/use-cases/<card>.yaml`. Keep its JSON sheet.
 4. **Challenge.** Give the treatment, the card and the worker's sheet to the `audit-reviewer` agent.
    Do not pass on your own reasoning: the reviewer has to start fresh.
 5. **Score.** For each treatment, run this with every item on the card, worker's status first:
-   `cdi-audit score <card name> <item>=<worker>/<reviewer> ...`, for example `cdi-audit score hypotension response=done/done ...`
+   `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/cdi_audit.py score <card name> <item>=<worker>/<reviewer> ...`
+   For example, the end of the line is `score hypotension response=done/done physician=excused/excused ...`
    Its result is final. If it can't run, say so and use `nurse`.
    - `pass`: both agree nothing is wrong.
    - `finding`: both agree something is wrong. That is settled, however serious it is.

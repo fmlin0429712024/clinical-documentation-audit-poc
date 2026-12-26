@@ -1,3 +1,0 @@
-#!/bin/sh
-# Claude Code puts a plugin's bin/ on the PATH. One short name means one permission rule: Bash(cdi-audit *)
-exec python3 "$(dirname "$0")/../scripts/cdi_audit.py" "$@"

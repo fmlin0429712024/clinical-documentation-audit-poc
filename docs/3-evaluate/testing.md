@@ -27,7 +27,7 @@ Then: `Audit data/synthetic-record.json`. Play the user. When it is done, `/expo
 
 ## 2. Headless
 ```bash
-claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku --allowedTools "Bash(cdi-audit *)" > log2.txt
+claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku --allowedTools "Bash(python3 *cdi_audit.py*)" > log2.txt
 python3 scripts/run_evals.py judge --record | tee log3.txt
 ```
 The first line tests the whole audit. The second scores worker and reviewer on every case. Silence while they run is normal.
@@ -39,8 +39,10 @@ Add the label `run-judgment-eval` to the PR. The scores arrive as a comment. Nee
 - **Save every run to a numbered log.** `log1` by hand, `log2` headless, `log3` scores. An assistant can read the file;
   nothing gets lost in copy and paste. Git ignores them.
 - **Permissions are the main headless trap.** Nobody is there to click "allow". List what it needs in `--allowedTools`.
-- **Give a script one short command name** (`plugin/bin/`). A model writes a path differently each time, and the
-  permission rule matches only some of them.
+- **Write the permission rule loosely enough.** A model writes a path with quotes, without, or relative. One rule with
+  wildcards covers all three: `Bash(python3 *cdi_audit.py*)`.
+- **Install it the way a customer would.** v1.4.0 passed every check here and was refused by the Claude app: a plugin
+  uploaded there may not have a `bin/` folder. The command-line validator does not say so.
 - **Don't reach for `--dangerously-skip-permissions`** on your own machine. The allow list also documents what the plugin needs.
 - **No temporary files.** Pass plain arguments; a headless run may not be allowed to write.
 - **If a tool is refused, the skill must stop**, not work the answer out by itself.
