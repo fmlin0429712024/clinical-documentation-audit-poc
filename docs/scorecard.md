@@ -83,7 +83,19 @@ asked for. A model that says "90% sure" is often wrong. An item that matched 23 
 **The story over time** is on the [scoreboard](../evals/scoreboard.md), one row per recorded run. Escalated should fall while missed
 stays near zero. If missed rises while escalated falls, the two AIs are only learning to make the same mistakes.
 
-**Three piles, so the score can be trusted:**
+**The card and the answer key are different things.** Same eight items, different jobs:
+
+| | Use-case card | Answer key |
+|---|---|---|
+| Says | How to judge any low blood pressure | How this one treatment was judged, and why |
+| How many | One | One per exam treatment |
+| Starts from | The method | The facts of the day: was this patient safe, and does the log show it? |
+| Who reads it | Worker and reviewer | Only the scoring code. No AI ever sees it, the reviewer included |
+
+When the two do not fit together, the card may be unclear or the key may be wrong. Either way we learned something.
+
+**Three piles, so the score can be trusted.** In machine learning these are the development set and the held-out test set.
+Nothing is trained here: the model stays the same, and what improves is the card.
 
 | Pile | Used for |
 |---|---|
