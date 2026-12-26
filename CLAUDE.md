@@ -31,6 +31,9 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 - `.github/` = when things run
 - `evals/` = cases, reference answers, baseline. Never shipped
 
+## Testing
+Three steps: by hand, headless, CI. Follow `docs/testing.md`, and add to its last section when a run teaches something new.
+
 ## Commands
 `pip install pytest pyyaml ruff`
 - `ruff check . && python -m pytest -q`
