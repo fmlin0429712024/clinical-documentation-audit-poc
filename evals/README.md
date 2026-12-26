@@ -3,7 +3,7 @@
 | Layer | File | Graded by | Runs |
 |---|---|---|---|
 | 1. Rules | `rules.yaml` | code | every PR; a drop below `baseline.json` blocks the merge |
-| 2. Judgment | `gold/judgment.yaml` | code, against reference answers | label `run-judgment-eval` on a PR (costs money) |
+| 2. Judgment | `gold/judgment.yaml` | code, against reference answers | `run_evals.py judge` on your machine, or label `run-judgment-eval` on a PR (costs money) |
 
 The records never change, so the answers are written **once** and every later version is scored against them.
 

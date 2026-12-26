@@ -32,6 +32,7 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 `pip install pytest pyyaml ruff`
 - `ruff check . && python -m pytest -q`
 - `python scripts/run_evals.py rules --gate`
+- `python3 scripts/run_evals.py judge` (layer 2 on your Claude login)
 - `python plugin/scripts/cdi_audit.py check data/synthetic-record.json`
 - `python scripts/build_plugin.py`
 - `claude --plugin-dir ./plugin`, then "Audit data/synthetic-record.json"

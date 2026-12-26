@@ -2,13 +2,16 @@
 """Run the evals. Plumbing only: prompts live in plugin/, cases in evals/.
 
   run_evals.py rules [--gate] [--held-out] [--record]   layer 1, free
-  run_evals.py judge [--runs N] [--model M]             layer 2, calls the Claude API
+  run_evals.py judge [--via claude|api] [--runs N]      layer 2, calls a model
 """
 import argparse
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -53,16 +56,8 @@ def body(path: Path) -> str:
     return path.read_text().split("---", 2)[2].strip()
 
 
-def ask(system: str, content: dict, model: str) -> dict:
-    """One fresh context per call, so the reviewer never shares the worker's. Bad output = empty sheet."""
-    req = urllib.request.Request(
-        "https://api.anthropic.com/v1/messages",
-        data=json.dumps({"model": model, "max_tokens": 4000, "system": system, "messages": [
-            {"role": "user", "content": json.dumps(content, ensure_ascii=False)}]}).encode(),
-        headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01",
-                 "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        text = "".join(b.get("text", "") for b in json.load(r)["content"])
+def parse(text: str) -> dict:
+    """Bad output = empty sheet, which scores as wrong and escalates."""
     try:
         sheet = json.loads(text[text.index("{"):text.rindex("}") + 1])
         return sheet if isinstance(sheet, dict) else {}
@@ -70,11 +65,45 @@ def ask(system: str, content: dict, model: str) -> dict:
         return {}
 
 
-def run_judge(cases: list[dict], runs: int, model: str, answers_by: str, ask=ask) -> dict:
+# Two ways to reach the model, same prompts, one fresh context per call. A failed call stops the run:
+# an outage must never be scored as a wrong answer.
+def ask_api(system: str, content: dict, model: str) -> dict:
+    """CI: the Claude API, paid with ANTHROPIC_API_KEY."""
+    req = urllib.request.Request(
+        "https://api.anthropic.com/v1/messages",
+        data=json.dumps({"model": model, "max_tokens": 4000, "system": system, "messages": [
+            {"role": "user", "content": json.dumps(content, ensure_ascii=False)}]}).encode(),
+        headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01",
+                 "content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return parse("".join(b.get("text", "") for b in json.load(r)["content"]))
+
+
+def ask_claude(system: str, content: dict, model: str) -> dict:
+    """Your machine: headless Claude Code, on your own login. No tools and an empty folder, so it can't see the answers."""
+    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}  # use the login, not a paid key
+    with tempfile.TemporaryDirectory() as empty:
+        done = subprocess.run(
+            ["claude", "-p", "--model", model, "--system-prompt", system, "--tools", "", "--safe-mode",
+             "--no-session-persistence", "--output-format", "json"],
+            input=json.dumps(content, ensure_ascii=False), capture_output=True, text=True, timeout=300,
+            cwd=empty, env=env, check=False)
+    try:
+        reply = json.loads(done.stdout)
+    except ValueError:
+        reply = {}
+    if done.returncode or reply.get("is_error") or "result" not in reply:
+        raise SystemExit(f"claude -p failed: {reply.get('result') or done.stderr or done.stdout}")
+    return parse(reply["result"])
+
+
+def run_judge(cases: list[dict], runs: int, model: str, answers_by: str, ask) -> dict:
     worker_prompt = body(ROOT / "plugin/skills/judge-documentation/SKILL.md")
     reviewer_prompt = body(ROOT / "plugin/agents/audit-reviewer.md")
-    cards, rows = cdi_audit.load_cards(), []
-    for case in cases * runs:
+    cards = cdi_audit.load_cards()
+
+    def judge(case: dict) -> list[dict]:
+        rows = []
         notes = {k: case[k] for k in ("treatment", "nursing_note", "next_treatment") if k in case}
         packet = {"notes": notes, "card": cards[case["use_case"]]}
         worker = ask(worker_prompt, packet, model)
@@ -91,6 +120,10 @@ def run_judge(cases: list[dict], runs: int, model: str, answers_by: str, ask=ask
                          "worker": w, "reviewer": r, "case_escalated": routed["route"] != "agreed",
                          # The nurse sees the whole case once any point is disputed.
                          "silent_miss": not w and routed["route"] == "agreed"})
+        return rows
+
+    with ThreadPoolExecutor(4) as pool:
+        rows = [row for case_rows in pool.map(judge, cases * runs) for row in case_rows]
     return summarize(rows, runs, model, answers_by)
 
 
@@ -105,10 +138,15 @@ def summarize(rows, runs, model, answers_by) -> dict:
                 "reviewer_accuracy": round(sum(r["reviewer"] for r in rs) / n, 3),
                 "silent_miss_rate": round(sum(r["silent_miss"] for r in rs) / n, 3),
                 "escalation_rate": round(sum(flags) / len(flags), 3)}
+
+    def misses(test) -> list[str]:
+        return sorted({f"{r['case']}.{r['point']}" for r in rows if test(r)})
     return {"answers_by": answers_by, "model": model, "runs": runs, "overall": score(rows),
             "by_use_case": {u: score([r for r in rows if r["use_case"] == u])
                             for u in sorted({r["use_case"] for r in rows})},
-            "silent_misses": sorted({f"{r['case']}.{r['point']}" for r in rows if r["silent_miss"]})}
+            "worker_misses": misses(lambda r: not r["worker"]),
+            "reviewer_misses": misses(lambda r: not r["reviewer"]),
+            "silent_misses": misses(lambda r: r["silent_miss"])}
 
 
 def to_markdown(s: dict) -> str:
@@ -119,7 +157,10 @@ def to_markdown(s: dict) -> str:
     for name, v in {"all": s["overall"], **s["by_use_case"]}.items():
         lines.append(f"| {name} | {v['points']} | {v['worker_accuracy']:.0%} | {v['reviewer_accuracy']:.0%} "
                      f"| {v['silent_miss_rate']:.0%} | {v['escalation_rate']:.0%} |")
-    return "\n".join(lines + ["", "Silent misses: " + (", ".join(s["silent_misses"]) or "none")])
+    lines.append("")
+    for kind in ("silent", "worker", "reviewer"):
+        lines.append(f"- {kind.capitalize()} misses: " + (", ".join(s[f"{kind}_misses"]) or "none"))
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -128,12 +169,14 @@ def main() -> None:
     p.add_argument("--gate", action="store_true")
     p.add_argument("--held-out", action="store_true")
     p.add_argument("--record", action="store_true", help="write evals/baseline.json")
+    p.add_argument("--via", choices=["claude", "api"], default="claude", help="claude = your login, api = paid key")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--model", default="claude-haiku-5-5")
     a = p.parse_args()
     if a.layer == "judge":
         gold = yaml.safe_load((ROOT / "evals/gold/judgment.yaml").read_text())
-        summary = run_judge(gold["cases"], a.runs, a.model, gold["answers_by"])
+        summary = run_judge(gold["cases"], a.runs, a.model, gold["answers_by"],
+                            ask={"claude": ask_claude, "api": ask_api}[a.via])
         (ROOT / "evals/results/judgment-latest.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(to_markdown(summary))
         return

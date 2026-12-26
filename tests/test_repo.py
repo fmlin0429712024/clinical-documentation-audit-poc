@@ -1,6 +1,7 @@
 """Checks the wiring. What the rules should say is tested in evals/rules.yaml, not here."""
 import json
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -77,6 +78,24 @@ def test_report_says_when_no_clinician_reviewed_the_answers():
         return run_evals.to_markdown(run_evals.run_judge([case], 1, "fake", by, ask=lambda *a: sheet(case)))
     assert "not reviewed by a clinician" in report("claude")
     assert "not reviewed" not in report("nurse")
+
+
+def test_headless_call_is_isolated_and_an_outage_is_not_a_wrong_answer(monkeypatch):
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen.update(cmd=cmd, files=list(Path(kw["cwd"]).iterdir()), env=kw["env"])
+        return subprocess.CompletedProcess(cmd, 0, json.dumps({"result": 'Here: {"points": {}}'}), "")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "paid")
+    monkeypatch.setattr(run_evals.subprocess, "run", fake_run)
+    assert run_evals.ask_claude("s", {}, "haiku") == {"points": {}}
+    assert seen["files"] == [] and "ANTHROPIC_API_KEY" not in seen["env"]
+    assert seen["cmd"][seen["cmd"].index("--tools") + 1] == ""
+
+    down = subprocess.CompletedProcess([], 1, json.dumps({"is_error": True, "result": "limit reached"}), "")
+    monkeypatch.setattr(run_evals.subprocess, "run", lambda *a, **k: down)
+    with pytest.raises(SystemExit, match="limit reached"):
+        run_evals.ask_claude("s", {}, "haiku")
 
 
 def test_only_the_plugin_ships(tmp_path):

@@ -23,7 +23,7 @@ jobs:
       - name: Run worker and reviewer on the gold set
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # repository SECRET, never a variable
-        run: python scripts/run_evals.py judge --runs 3 --model claude-haiku-5-5 > scores.md
+        run: python scripts/run_evals.py judge --via api --runs 3 --model claude-haiku-5-5 > scores.md
       - name: Post the scores as a PR comment
         env:
           GH_TOKEN: ${{ github.token }}
