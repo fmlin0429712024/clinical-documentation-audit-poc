@@ -17,7 +17,7 @@ jobs:
       - run: pip install -q pyyaml
       - name: Scoreboard, including held-out cases
         run: python scripts/run_evals.py rules --gate --held-out
-      - run: python scripts/build_plugin.py
-      - name: Attach to the release
+      - run: python scripts/build_plugin.py && cp data/synthetic-record.json dist/testing-synthetic-record.json
+      - name: Attach the plugin and the record to try it on
         env: {GH_TOKEN: "${{ github.token }}"}
-        run: gh release upload "${{ github.event.release.tag_name }}" dist/cdi-audit-*.zip --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/cdi-audit-*.zip dist/testing-synthetic-record.json --clobber

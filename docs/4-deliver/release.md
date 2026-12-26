@@ -5,7 +5,9 @@ where they are.
 
 1. Check the [scoreboard](../../evals/scoreboard.md) for the version in [`plugin.json`](../../plugin/.claude-plugin/plugin.json).
 2. A human publishes a GitHub release with that version as its tag, for example `v1.4.0`.
-3. CI runs every rule case, held-out ones included, then builds the zip and attaches it.
+3. CI runs every rule case, held-out ones included, then attaches the two files a customer needs: the plugin zip and
+   `testing-synthetic-record.json`, which also shows the format a record has to have.
+4. Say in the notes to ignore "Source code": GitHub adds it to every release, and it is this whole repo, not the plugin.
 
 **Pre-release or release?** While a hypothesis is short of its pass line, it is a **pre-release**: fine to try, not to rely on.
 
