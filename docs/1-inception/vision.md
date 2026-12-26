@@ -20,6 +20,8 @@ The result is an issue someone can act on, not a comment someone has to interpre
 
 **Free to speak, strict to file.** What she says has no format. What we file always has one.
 
+**Quiet by default.** It works out her reasoning by itself, and asks only when the question is worth her time.
+
 ## The road
 
 | Stage | The AI | The expert audit nurse |

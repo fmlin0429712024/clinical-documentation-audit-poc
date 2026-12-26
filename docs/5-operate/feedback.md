@@ -13,12 +13,25 @@ Success is the value it brings them, not downloads.
 She audits, reads the result, and changes a mark when she disagrees, or just says what she thinks. No form, no button, no "report
 an issue". A changed mark is the strongest signal, because it is an answer. Her words explain it.
 
+The assistant behaves like a good junior colleague: it watches, works out her reasoning by itself, and keeps its own notes.
+
 | Moment | What happens |
 |---|---|
-| She agrees | Nothing. Silence is recorded as agreement only if she opened the result |
-| She changes an ordinary item | It is noted |
-| She changes a **critical** item | One question, once: "What made you change it? One sentence is enough." She may skip it |
-| She audits the same record again | It is noted. It usually means the case was hard |
+| She opens a result and moves on | Noted: seen, not changed. Not proof that she agrees |
+| She changes a mark | Noted. The assistant looks for the reason in the record and in what she already said |
+| She audits the same record again | Noted. It usually means the case was hard |
+
+## When it may ask
+**Quiet by default.** A question has to be worth her time. All three must be true:
+1. She changed a **critical** item.
+2. The assistant could not find the reason by itself.
+3. It has not asked yet today.
+
+It never asks a bare "why?". It shows that it did its homework, and she can answer in a word or ignore it:
+
+> You marked the 6 March physician call as done. I can't find a call in the notes. Did I miss it, or do you know about it another way?
+
+If she ignores it, it doesn't ask again. The reason is filed as "unknown", or as the assistant's guess, clearly marked as a guess.
 
 ## How her words become an issue
 On her side, where the record is, AI puts three things next to each other: what she said, what happened in the treatment, and what
@@ -30,6 +43,7 @@ our card and nearest exam cases say. Then it sorts:
 | The card says nothing about this situation | Add it to the card |
 | She disagrees with the card or an exam answer | People decide. The standard may be wrong, or she may be |
 | Two nurses disagree with each other | People decide, then the card says which |
+| The reason is only a guess | Wait until it happens again, or ask a person. No change based on a guess |
 | A remark with nothing to fix | Count it. No issue |
 
 **AI drafts, it doesn't rule.** One nurse's view is evidence, not yet the standard. It becomes an exam answer only when a person
@@ -59,7 +73,8 @@ flowchart LR
   E --> C["Better card"] --> V["Next version"] --> A
 ```
 
-An issue always shows the AI's mark, her mark and her reason. The AI may tidy her words, never add to them. Her exact words stay in
+An issue always shows the AI's mark, her mark and her reason. The AI may tidy her words, never add to them, and a guess is always
+marked as a guess. Her exact words stay in
 the log on her side, so the summary can be checked against them.
 Issues from use carry the label `customer`. Our own work keeps its own labels, so the two never mix.
 
@@ -76,9 +91,9 @@ same record twice. They use new fictional treatments, and their corrections beco
 This proves that the loop is connected. It does not prove that the AI is right, because we wrote the nurses too.
 
 ## Order of work
-1. The local log, and the one question on a critical change.
+1. The local log. It only watches and notes, and asks nothing.
 2. The daily summary: compare, sort, and open an issue if there is something to fix.
-3. Ten scripted nurses in CI, and a one-page dashboard.
+3. Ten scripted nurses in CI, and a one-page dashboard. It also shows how often we asked and how often she ignored it.
 4. A correction becomes an exam case, through a normal pull request, and we measure whether the number moved.
 
 ## Before real records
