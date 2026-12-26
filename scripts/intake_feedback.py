@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugin/scripts"))
 import cdi_audit
 import cdi_feedback
 
-COLUMNS = ["date", "nurse", "audits", "changed", "corrections", "plugin", "report"]
+COLUMNS = ["date", "nurse", "records_audited", "records_changed", "marks_changed", "plugin", "report"]
 SHAPES = {"nurse": cdi_feedback.NURSE, "report": r"[0-9a-f]{6}", "date": r"\d{4}-\d{2}-\d{2}", "plugin": r"\d+\.\d+\.\d+"}
 
 
@@ -59,14 +59,13 @@ def correction_issue(c: dict, s: dict, source: str) -> tuple[str, str]:
 
 def add_row(table: Path, s: dict) -> bool:
     """False if this report is already in the table."""
-    rows = list(csv.DictReader(table.open())) if table.exists() else []
-    if any(r["report"] == s["report"] for r in rows):
+    rows = list(csv.reader(table.open()))[1:] if table.exists() else []
+    if any(r[-1] == s["report"] for r in rows):
         return False
     table.parent.mkdir(parents=True, exist_ok=True)
     with table.open("w", newline="") as f:
-        out = csv.DictWriter(f, COLUMNS, lineterminator="\n")
-        out.writeheader()
-        out.writerows([*rows, {**{k: s[k] for k in COLUMNS}, "corrections": len(s["corrections"])}])
+        new = [s["date"], s["nurse"], s["audits"], s["changed"], len(s["corrections"]), s["plugin"], s["report"]]
+        csv.writer(f, lineterminator="\n").writerows([COLUMNS, *rows, new])
     return True
 
 
