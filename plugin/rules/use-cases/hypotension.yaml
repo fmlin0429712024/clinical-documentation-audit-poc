@@ -10,7 +10,6 @@ principles:
   - Judge what the nurse did, not how the patient did. Pressure can stay low after everything right was done.
   - Judge what is written. Silence is not_done, not a guess.
   - A brief dip is not an event. Back above 90 within 15 minutes of the first action counts as recovered.
-  - Count each lapse once. If nobody called the physician, that is `physician`; do not mark `orders` down for it too.
   - The examples of actions below are not a complete list. Any sensible action the log names counts.
   - Do not judge the timing of the readings. Code checks that.
 
@@ -39,6 +38,7 @@ items:
     done: When the first action was not enough, something more was done. Following the physician's order counts, including an order to wait.
     excused: The pressure recovered after the first action.
   orders:
+    only_if: physician   # code marks this excused unless the physician was reached, so one lapse is never counted twice
     done: What the physician ordered was carried out.
     excused: There was no order to carry out, because the physician gave none or was never reached.
   cause:

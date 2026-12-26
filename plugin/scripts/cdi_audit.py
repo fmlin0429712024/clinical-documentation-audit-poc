@@ -84,6 +84,12 @@ def verdict(status) -> str | None:
     return {"done": "ok", "excused": "ok", "not_done": "problem"}.get(status)
 
 
+def settle(card: dict, sheet: dict) -> dict:
+    """An item with `only_if` applies only when that other item is done. Otherwise there is nothing to judge: excused."""
+    return {i: "excused" if spec.get("only_if") and sheet.get(spec["only_if"]) != "done" else sheet.get(i)
+            for i, spec in card["items"].items()}
+
+
 def score(card_name: str, worker: dict, reviewer: dict) -> dict:
     """The scorecard. worker and reviewer map each item to a status.
 
@@ -95,6 +101,7 @@ def score(card_name: str, worker: dict, reviewer: dict) -> dict:
     if card is None:
         return {"result": "nurse", "agreement": 0.0, "disputed": ["unknown card"], "problems": []}
     items = card["items"]
+    worker, reviewer = settle(card, worker), settle(card, reviewer)
     pairs = {i: (verdict(worker.get(i)), verdict(reviewer.get(i))) for i in items}
     disputed = [i for i, (w, r) in pairs.items() if w is None or w != r]
     problems = [i for i, pair in pairs.items() if pair == ("problem", "problem")]
