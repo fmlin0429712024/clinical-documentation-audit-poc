@@ -3,7 +3,8 @@
 
   cdi_audit.py check RECORD.json     every deterministic rule against the whole record
   cdi_audit.py evidence RECORD.json  the note sets the judgment skill reads, already paired up
-  cdi_audit.py route PAIR.json       {"worker": ..., "reviewer": ...} -> agreed | escalate_to_nurse
+  cdi_audit.py route CARD POINT=WORKER/REVIEWER ...    -> agreed | escalate_to_nurse
+      e.g. route refusal recognized=documented/documented risks=evidence_gap/documented ...
 """
 import json
 import sys
@@ -81,12 +82,26 @@ def route(worker: dict, reviewer: dict) -> dict:
     return {"route": "escalate_to_nurse" if differ else "agreed", "disagree_on": differ}
 
 
+def route_args(card: str, pairs: list[str]) -> dict:
+    """Plain arguments, so a headless run needs no temporary file. Anything unreadable escalates."""
+    worker, reviewer = {}, {}
+    for pair in pairs:
+        point, _, statuses = pair.partition("=")
+        worker[point], _, reviewer[point] = statuses.partition("/")
+
+    def sheet(points: dict) -> dict:
+        return {"use_case": card, "points": {p: {"status": s} for p, s in points.items()}}
+    return route(sheet(worker), sheet(reviewer))
+
+
 def main(argv: list[str]) -> None:
-    if len(argv) != 2 or argv[0] not in {"check", "evidence", "route"}:
+    if len(argv) >= 2 and argv[0] == "route":
+        out = route_args(argv[1], argv[2:])
+    elif len(argv) == 2 and argv[0] in {"check", "evidence"}:
+        record = json.loads(Path(argv[1]).read_text())
+        out = check_record(record) if argv[0] == "check" else evidence_sets(record)
+    else:
         raise SystemExit(__doc__)
-    data = json.loads(Path(argv[1]).read_text())
-    out = {"check": check_record, "evidence": evidence_sets,
-           "route": lambda d: route(d["worker"], d["reviewer"])}[argv[0]](data)
     print(json.dumps(out, indent=2, ensure_ascii=False))
 
 

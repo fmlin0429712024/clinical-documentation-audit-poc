@@ -4,7 +4,7 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 
 | Date | Hypothesis / eval | Measured | Decision | Why |
 |---|---|---|---|---|
-| - | - | Nothing measured on judgment yet | - | - |
+| 2026-12-25 | First live audits, by hand, demo record (6 events, 24 points) | Opus: worker 24/24, reviewer 24/24. Haiku: worker 24/24, reviewer 23/24, 1 case escalated | continue | One run each, and the 6 easier cases. The miss was caught and escalated; its rule ("monitored" is not a finding) went onto the reviewer's list |
 
 ## Design decisions in the rebuild (2026-12-25)
 

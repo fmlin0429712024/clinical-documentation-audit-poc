@@ -33,7 +33,7 @@ The records never change, so the answers are written once and every version is s
 
 The key number is the **silent miss**: both models agree and both are wrong, so nobody would notice.
 
-**Status:** the rule layer passes 9/9. The judgment layer is built but **has not been run yet**.
+**Status:** the rule layer passes 9/9. The judgment layer is built but **has no score yet**. Two audits run by hand are in [`docs/decisions.md`](docs/decisions.md).
 
 **Limit:** Claude wrote the judgment answers and no clinician has reviewed them. The scores show whether the method works, not clinical accuracy. In real use a nurse would write them.
 
