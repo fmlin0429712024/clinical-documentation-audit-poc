@@ -12,11 +12,11 @@ body:
     validations: {required: true}
   - type: input
     id: pass
-    attributes: {label: Pass line, description: "At or above this, continue."}
+    attributes: {label: Pass line, description: "Reach this, continue. Say which direction is better."}
     validations: {required: true}
   - type: input
     id: kill
-    attributes: {label: Kill line, description: "At or below this, stop. Between the two lines, pivot."}
+    attributes: {label: Kill line, description: "Reach this, stop. Between the two lines, pivot."}
     validations: {required: true}
   - type: textarea
     id: test
