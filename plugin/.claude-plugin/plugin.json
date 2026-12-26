@@ -1,6 +1,6 @@
 {
   "name": "cdi-audit",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Clinical documentation audit for in-center hemodialysis: rules in code, judgment by two LLM roles, and a scorecard that decides what the nurse reads. Synthetic data only.",
   "author": {"name": "Forest Lin"},
   "repository": "https://github.com/fmlin0429712024/clinical-documentation-audit-poc"

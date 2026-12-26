@@ -10,6 +10,8 @@ principles:
   - Judge what the nurse did, not how the patient did. Pressure can stay low after everything right was done.
   - Judge what is written. Silence is not_done, not a guess.
   - A brief dip is not an event. Back above 90 within 15 minutes of the first action counts as recovered.
+  - Count each lapse once. If nobody called the physician, that is `physician`; do not mark `orders` down for it too.
+  - The examples of actions below are not a complete list. Any sensible action the log names counts.
   - Do not judge the timing of the readings. Code checks that.
 
 # The two auditors must agree on at least this share of the items, or the audit nurse reads the log.
@@ -32,18 +34,18 @@ items:
     excused: The pressure recovered, so there was nothing to decide.
   # ordinary: a dispute lowers the score
   symptoms:
-    done: The log says how the patient felt or looked while the pressure was low.
+    done: The log says how the patient felt or looked while the pressure was low, or as it came back.
   next_step:
-    done: When the first action was not enough, the nurse tried something else.
+    done: When the first action was not enough, something more was done. Following the physician's order counts, including an order to wait.
     excused: The pressure recovered after the first action.
   orders:
     done: What the physician ordered was carried out.
-    excused: The physician gave no order, or was not involved.
+    excused: There was no order to carry out, because the physician gave none or was never reached.
   cause:
-    done: The nurse looked for a likely cause, for example fluid removed too fast, a missed meal or a medication.
+    done: The log names a likely cause, whoever thought of it, for example fluid removed too fast, a missed meal or a medication.
     excused: The pressure recovered.
   handoff:
-    done: The patient, whoever takes them home, or the next team was told what to watch for.
+    done: Someone who takes over (the patient, family, an ambulance crew or the next team) was told what to watch for, what to change, or what happened.
     excused: The pressure recovered.
 
 # Taught examples: how an experienced nurse reasons. Never used as exam cases.
