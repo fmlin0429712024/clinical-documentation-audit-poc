@@ -9,36 +9,72 @@ product, small enough to read in ten minutes, and built with nothing but GitHub 
 
 ## The flywheel
 
-![The product loop, PRD, evals, release, feedback, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/loop.svg)
+![The product loop, PRD, evals, release, feedback, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/flywheel.svg)
 
 **Blue is the product loop (PDLC). Dashed is the engineering loop (SDLC),** inside it. For an AI product the second is not enough: code that
 passes every test can still judge badly. So quality is a number, earned before release and watched after it.
 
-| Step | Here | Read |
+The four blue boxes are where the work is. Three of them are below. The fourth, [release](docs/4-deliver/release.md), is short: a person
+publishes, CI builds the plugin and attaches it. That is our CD, with no server to deploy to.
+
+## 1. A PRD that can be proved wrong
+
+One story, then numbers. Each hypothesis has a line for going on and a line for stopping, **written before the result.**
+
+| | Pass | Kill |
 |---|---|---|
-| **PRD** | Two hypotheses, each with a pass line and a kill line set before the result | [PRD](docs/1-inception/prd.md), [vision](docs/1-inception/vision.md) |
-| **Engineering loop** | Every change goes through an issue, a PR, CI and a person | [how we build](docs/2-build/how-we-build.md) |
-| **Evals** | Two AIs are scored on a gold set: 40 treatments whose answers were written in advance | [how scoring works](docs/3-evaluate/scorecard.md) |
-| **Release** | A person publishes a version; CI builds the plugin and attaches it. That is our CD: delivery, with no server to deploy to | [how we release](docs/4-deliver/release.md) |
-| **Feedback** | Nurses disagree in their own words, AI turns that into an issue, people decide | [how it works](docs/5-operate/feedback.md), [what the first turn found](docs/5-operate/first-turn.md) |
+| **Can we trust it?** Missed: both AIs wrong together, so nobody was told | 5% or less | 20% or more |
+| **Is it worth having?** Escalated: a nurse has to read the log | 20% or less | 50% or more |
 
-## Three things worth stealing
+They pull against each other: send everything to the nurse and nothing is missed, but then why have the AI? The PRD also says what has to be true
+before each step of going live, from five nurses to the whole team. [Read the PRD](docs/1-inception/prd.md)
 
-1. **Feedback without a form.** The nurse just works. When she changes a mark or says "that one's wrong", the assistant notes it and mentions a
-   fact she may have missed. At the end of the day one click sends a summary: a row in a [table](feedback/), an issue per
-   correction, no patient record.
-2. **Five nurses who never get tired.** Lisa agrees with everything, Sherry never explains herself, Maria mixes up the days. In CI each holds a
-   whole [scripted conversation](evals/nurses.yaml) with the real product. They found what trying it by hand had missed.
-3. **Evals we can't cheat.** 16 of the 40 treatments in the gold set are locked: we see the score, never the mistakes. That is how we know our own
-   first improvement was partly memorising.
+## 2. Evals for a question with no right answer
 
-## The idea
+"Pressure stayed low for four hours. Did the nurse do enough?" Two good nurses can disagree. So how do you score an AI on it?
 
-**Some questions have one right answer. Some don't. They need different machinery.**
+1. **Split it.** One big question becomes eight small ones. Each gets `done`, `not_done` or `excused`, never a 1 to 10: nobody can say why a
+   7 is not an 8.
+2. **Ask twice.** One AI fills in the scorecard. A second one, in a fresh context, tries to prove it wrong.
+3. **Let code compare.** Agreement settles it. A dispute on a critical item, or under 85% agreement, goes to a person.
+4. **Check both against a gold set.** Two AIs can agree and both be wrong. 40 treatments have answers written in advance, each with a reason.
+5. **Lock part of it.** We study the mistakes on 24, and see only the score on the other 16. That is how we know our first improvement was
+   partly memorising: the studied pile went from 29% to 8% missed, the locked pile didn't move.
 
-- **One right answer.** Was there a reading every 15 minutes while blood pressure was low? Code decides. Nobody checks it again.
-- **No single right answer.** Pressure stayed low for four hours. Was the nurse's response good enough? One AI fills in a
-  scorecard, a second one challenges it. Where they agree, it is settled. Where they disagree, an audit nurse decides.
+The design lines up with the Claude Certified Architect exam guide:
+
+| In the guide | Here |
+|---|---|
+| Few-shot examples for the unclear cases (4.2) | Three taught examples, never used as exam cases |
+| An independent reviewer catches more than self-review (4.6) | The second AI never sees the first one's reasoning |
+| Explicit criteria for when a person is needed (5.2) | Two written rules, applied by code |
+| Confidence calibrated on labelled cases, field by field (5.5) | Confidence is counted per item against the gold set, never asked for |
+
+[How the scoring works](docs/3-evaluate/scorecard.md) · [Scoreboard](evals/scoreboard.md)
+
+## 3. A flywheel that turns, and a way to rehearse it
+
+After release nobody has the answers, until an expert corrects the AI. So correcting it has to cost her nothing. **No form, no button:**
+
+| The audit nurse | What happens |
+|---|---|
+| "Audit this record" | A report, with a quote for every finding |
+| "I think the physician call on 6 March counts as done." | "Noted. I didn't see one in the notes for that day, only on the 9th. If you mixed them up, I'll change it back." |
+| "I'm Lisa. Wrap up the day." | One link. She presses **Create** |
+| | GitHub adds a row to the [daily table](feedback/) and opens an issue per correction. No patient record is sent |
+
+**First one person did this by hand. Then we made it scale.** Those lines became [scripts](evals/nurses.yaml), and five nurses now hold whole
+conversations with the real product in CI. Lisa agrees with everything, Sherry never explains herself, Sharon forgives a broken rule, Maria mixes
+up the days, Grace wants everything done twice.
+
+They earned their place at once. A fix that had passed by hand failed in two of their five conversations, and pointed us to the real cause:
+an instruction can be ignored, a structure can't. [The story of the first turn](docs/5-operate/first-turn.md) · [How feedback works](docs/5-operate/feedback.md)
+
+**Next:** an accepted correction joins the gold set, and we see whether the score moves.
+
+## The audit itself
+
+Some questions have one right answer, and code decides them. The rest go through the two AIs.
 
 ```mermaid
 flowchart LR
@@ -51,12 +87,6 @@ flowchart LR
   S -->|"no: a critical item,<br/>or under 85%"| N["Audit nurse reads<br/>the whole log"]
 ```
 
-## The scorecard
-
-An open question can't be scored, so it is split into eight small ones. Two AIs mark each one separately: `done`, `not_done`, or
-`excused` (not done, for a good reason). **The score is how far the two agree. It grades the audit, not the nurse.**
-A dispute on a critical item, or agreement under 85%, goes to a person.
-
 | Example from the demo record | Rules in code | Scorecard |
 |---|---|---|
 | Low for minutes, one quick action | clean | Should pass |
@@ -64,8 +94,6 @@ A dispute on a critical item, or agreement under 85%, goes to a person.
 | Low for hours, physician reached, one 40-minute gap in the readings | gap found | Should pass |
 
 The middle row is why both halves are needed: every box was ticked, and nobody helped the patient.
-
-[How the scoring works, and how it maps to the Claude Certified Architect exam guide](docs/3-evaluate/scorecard.md)
 
 ## Where it stands
 
@@ -99,7 +127,7 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 
 | Path | What |
 |---|---|
-| [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and the use-case card as YAML |
+| [`plugin/`](plugin/) | The product: skills, worker and reviewer agents, rules and the use-case card as YAML |
 | [`evals/`](evals/) | Exam cases, reference answers, scoreboard, the nurses' scripts |
 | [`feedback/`](feedback/) | What comes back from use: a daily table, and an issue per correction |
 | [`.github/`](.github/) | When things run: CI, exam, scripted nurses, feedback, AI review, release |
