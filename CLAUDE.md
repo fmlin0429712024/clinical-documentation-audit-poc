@@ -13,6 +13,7 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 - **One issue = one PR.** A human merges and releases. AI never does, and never pushes to `main`.
 - **Small and textbook.** Every manual trigger is in `docs/2-build/how-we-build.md`.
 - **Start from the PRD** (`docs/1-inception/prd.md`): each hypothesis has a pass line and a kill line.
+- **Show the road, not a perfect score.** The vision is `docs/1-inception/vision.md`. One situation, kept simple.
 - **Docs follow the product loop.** Five numbered folders in `docs/`, one per step. A new page goes into its step, or it isn't needed.
 - **Measure, then decide.** Compare versions over at least 3 runs. A change in `plugin/` comes with its eval cases. A dropped score is a failing test.
 - **Workflows decide when, skills decide how.** No prompt text in workflows or scripts.

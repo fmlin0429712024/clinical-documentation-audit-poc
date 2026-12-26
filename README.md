@@ -4,7 +4,20 @@
 
 A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is measured on every change.
 
-**Follow it step by step:** [1 Inception](docs/1-inception/prd.md) · [2 Build](docs/2-build/how-we-build.md) · [3 Evaluate](docs/3-evaluate/scorecard.md) · [4 Deliver](docs/4-deliver/release.md) · [5 Operate](docs/5-operate/feedback.md)
+## Where this is going
+
+**Expert nurses move from reading every record to reading only the exceptions. The system gets there by learning from their
+everyday corrections, collected by AI while they work.**
+
+No feedback form. The nurse changes a mark or says what she thinks; AI compares it with the case and our standard, and turns it
+into an issue someone can act on. This part is designed, not built yet. [The full vision](docs/1-inception/vision.md)
+
+**Why it is worth doing:** expert time goes to the hard cases, every record gets the same check, and every finding shows its evidence.
+
+**Follow it in three beats:**
+**Bet** ([PRD](docs/1-inception/prd.md)) → **Build** ([how we build](docs/2-build/how-we-build.md), [the exam](docs/3-evaluate/scorecard.md), [release](docs/4-deliver/release.md)) → **Learn** ([feedback](docs/5-operate/feedback.md)), and round again.
+
+This is a demo of the method. One situation, low blood pressure, stands in for many.
 
 ## The idea
 
@@ -50,7 +63,7 @@ The middle row is why both halves are needed: every box was ticked, and nobody h
 
 [Two numbers](evals/scoreboard.md) decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
 
-**Status:** the rule layer passes 13/13. On the 40-treatment exam, the current version misses 12% of the locked pile (4 of 32, over two runs) and none of the practice pile. The line to pass is 5%, so it is not there yet; [the scoreboard](evals/scoreboard.md) shows each round.
+**Status:** the rule layer passes 13/13. On the 40-treatment exam, the current version misses 12% of the locked pile (4 of 32, over two runs) and none of the practice pile. The line to pass is 5%, so we go round again; [the scoreboard](evals/scoreboard.md) shows each round.
 
 **Limits:** one situation, simplified on purpose. Claude wrote the reference answers and no clinician has reviewed them. The
 scores show whether the method works, not clinical accuracy.
