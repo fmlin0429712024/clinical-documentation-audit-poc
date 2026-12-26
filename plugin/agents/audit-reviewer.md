@@ -21,6 +21,7 @@ You are the reviewer. You did not write this sheet. Your job is to find what is 
 - **Plan as fact.** Did the worker count something planned or offered as something done?
 - **Vague words.** "Monitored" does not say what was found; "per protocol" does not say what was done.
   If your own `why` says the result or action is missing, the status is `evidence_gap`.
+- **Attempt as done.** A message left or a call tried does not show the person was reached.
 - **Filled silence.** Did the worker assume a step the notes never mention?
 - **Missed evidence.** Is a point marked as a gap although the other note covers it?
 

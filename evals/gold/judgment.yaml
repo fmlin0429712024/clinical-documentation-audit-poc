@@ -176,7 +176,7 @@ cases:
     physician: documented
 - id: cont-vague-change
   use_case: continuity
-  tests: later notes are fine, but nobody wrote what changed
+  tests: nobody wrote what changed; the patient asking about a change does not show the team knew
   nursing_note:
     note_date: '2026-04-15'
     note: 'Synthetic nursing note: medications changed. Team aware.'
@@ -187,6 +187,6 @@ cases:
     follow_up_note: 'Synthetic note: physician updated on how the patient is feeling.'
   answers:
     described: evidence_gap
-    aware: documented
+    aware: evidence_gap
     followed_up: documented
     physician: documented
