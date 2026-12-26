@@ -33,7 +33,13 @@ python3 scripts/run_evals.py judge --record | tee log3.txt
 The first line tests the whole audit. The second scores worker and reviewer on every case. Silence while they run is normal.
 
 ## 3. CI
-Add the label `run-judgment-eval` to the PR. The scores arrive as a comment. Needs the `ANTHROPIC_API_KEY` secret.
+| Label on the PR | Asks | Answer |
+|---|---|---|
+| `run-judgment-eval` | Does it judge well? | Scores on the forty exam treatments |
+| `run-nurses` | Does it behave well with a person? | Five scripted conversations, start to finish |
+
+The result arrives as a comment. Both need the `ANTHROPIC_API_KEY` secret and cost money, so neither starts by itself.
+To try a nurse on your own login first: `python3 scripts/run_nurses.py --nurse Sherry | tee log4.txt`
 
 ## What we learned the hard way
 - **Save every run to a numbered log.** `log1` by hand, `log2` headless, `log3` scores. An assistant can read the file;
@@ -41,6 +47,8 @@ Add the label `run-judgment-eval` to the PR. The scores arrive as a comment. Nee
 - **Permissions are the main headless trap.** Nobody is there to click "allow". List what it needs in `--allowedTools`.
 - **Write the permission rule loosely enough.** A model writes a path with quotes, without, or relative. One rule with
   wildcards covers all three: `Bash(python3 *cdi_audit.py*)`.
+- **Test from another folder.** Headless Claude may only read the folder it runs in. From the repo everything worked; from a
+  nurse's own folder it could run the plugin's script but not read its card. `--add-dir <plugin>` lets it.
 - **Install it the way a customer would.** v1.4.0 passed every check here and was refused by the Claude app: a plugin
   uploaded there may not have a `bin/` folder. The command-line validator does not say so.
 - **Don't reach for `--dangerously-skip-permissions`** on your own machine. The allow list also documents what the plugin needs.

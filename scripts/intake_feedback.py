@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A daily summary arrives as an issue. Add one row to the table, and open one issue per correction.
+"""Daily summaries arrive as issues. For each open one: add a row to the table, and open one issue per correction.
 
-  ISSUE_BODY=... ISSUE_NUMBER=... intake_feedback.py path/to/daily.csv
+  intake_feedback.py path/to/daily.csv     prints the numbers of the summaries it has counted
 
 Run by .github/workflows/feedback.yml. The text comes from outside, so nothing in it is trusted before it is checked.
 """
@@ -69,19 +69,36 @@ def add_row(table: Path, s: dict) -> bool:
     return True
 
 
-def gh(*args: str) -> None:
-    subprocess.run(["gh", *args], check=True)
+def gh(*args: str) -> str:
+    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+
+
+def may_report(issue: dict) -> bool:
+    """Anyone can open an issue here. Only people who work on this repo, and its own scripted nurses, feed the table."""
+    return issue["author_association"] in {"OWNER", "MEMBER", "COLLABORATOR"} or simulated(issue)
+
+
+def simulated(issue: dict) -> bool:
+    return issue["user"]["login"] == "github-actions[bot]"
 
 
 def main(table: str) -> None:
-    s, source = parse(os.environ["ISSUE_BODY"]), os.environ["ISSUE_NUMBER"]
-    if not add_row(Path(table), s):
-        print("already counted")
-        return
-    gh("label", "create", "customer", "--force", "--color", "0E8A16", "--description", "From real use")
-    for c in s["corrections"]:
-        title, text = correction_issue(c, s, source)
-        gh("issue", "create", "--title", title, "--body", text, "--label", "customer")
+    issues = json.loads(gh("api", f"repos/{os.environ['GH_REPO']}/issues?state=open&per_page=100"))
+    waiting = [i for i in issues if i["title"].startswith("Daily audit summary:") and "pull_request" not in i and may_report(i)]
+    gh("label", "create", "customer", "--force", "--color", "0E8A16", "--description", "From use")
+    gh("label", "create", "simulated", "--force", "--color", "C5DEF5", "--description", "From a scripted nurse in CI")
+    for issue in reversed(waiting):   # oldest first
+        try:
+            s = parse(issue["body"] or "")
+        except (ValueError, KeyError, TypeError) as error:
+            print(f"#{issue['number']} left open: {error}", file=sys.stderr)
+            continue
+        if add_row(Path(table), s):
+            for c in s["corrections"]:
+                title, text = correction_issue(c, s, str(issue["number"]))
+                gh("issue", "create", "--title", title, "--body", text, "--label", "customer",
+                   *(["--label", "simulated"] if simulated(issue) else []))
+        print(issue["number"])
 
 
 if __name__ == "__main__":

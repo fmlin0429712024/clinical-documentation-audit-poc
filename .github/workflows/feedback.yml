@@ -1,9 +1,11 @@
-# A daily summary comes in as an issue -> one row in the table, one issue per correction, summary closed.
+# Every open daily summary -> one row in the table, one issue per correction, summary closed.
+# It always takes all of them, because GitHub drops waiting runs when several summaries arrive together.
 # The table lives on its own branch, `feedback-data`, because nothing is pushed to main without a PR.
 name: Feedback
 on:
   issues:
     types: [opened]
+  workflow_dispatch:   # started by the scripted nurses
 
 permissions:
   contents: write
@@ -13,17 +15,12 @@ concurrency: feedback   # one at a time, so two summaries never write the table 
 
 jobs:
   intake:
-    # Anyone can open an issue here. Only people who work on this repo can feed the table.
-    if: >-
-      startsWith(github.event.issue.title, 'Daily audit summary:') &&
-      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'Daily audit summary:')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      ISSUE_BODY: ${{ github.event.issue.body }}
-      ISSUE_NUMBER: ${{ github.event.issue.number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,15 +30,18 @@ jobs:
         run: |
           if git fetch origin feedback-data; then git worktree add table -B feedback-data origin/feedback-data
           else git worktree add --orphan -b feedback-data table; fi
-      - name: Add the row, open the issues
-        run: python scripts/intake_feedback.py table/feedback/daily.csv
+      - name: Read the summaries
+        run: python scripts/intake_feedback.py table/feedback/daily.csv > counted.txt
       - name: Save the table
         working-directory: table
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add feedback/daily.csv
-          git diff --cached --quiet || git commit -m "Daily summary from #$ISSUE_NUMBER"
+          git add feedback
+          git diff --cached --quiet || git commit -m "Daily summaries"
           git push origin feedback-data
-      - name: Close the summary
-        run: gh issue close "$ISSUE_NUMBER" --comment "Counted. [The table](https://github.com/$GH_REPO/blob/feedback-data/feedback/daily.csv)"
+      - name: Close them
+        run: |
+          while read -r n; do
+            gh issue close "$n" --comment "Counted. [The table](https://github.com/$GH_REPO/blob/feedback-data/feedback/daily.csv)"
+          done < counted.txt
