@@ -15,3 +15,4 @@ Add a row with `python3 scripts/run_evals.py judge --record`. How the scoring wo
 | 2026-12-25 | 1.1.0 | claude-haiku-5-5 | 8 x 3 | 8% | - | 4% | - | claude |
 | 2026-12-25 | 1.2.0 | claude-haiku-5-5 | 40 x 1 | 29% | 19% | 12% | 0% | claude |
 | 2026-12-25 | 1.3.0 | claude-haiku-5-5 | 40 x 1 | 8% | 19% | 0% | 0% | claude |
+| 2026-12-25 | 1.4.0 | claude-haiku-5-5 | 40 x 1 | 0% | 6% | 0% | 6% | claude |

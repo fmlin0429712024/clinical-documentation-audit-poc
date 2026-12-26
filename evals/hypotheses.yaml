@@ -5,10 +5,10 @@ hypotheses:
     metric: "missed: share of treatments where both were wrong together, on the locked pile"
     pass: "<= 0.05"
     kill: ">= 0.20"
-    status: "testing: 0.19 on 1.3.0, 2026-12-25"
+    status: "testing: 0.06 on 1.4.0, 2026-12-25"
   - id: H2-value
     statement: The audit nurse only has to read a small share of the judged treatments.
     metric: "escalated: share of treatments sent to her, on the locked pile"
     pass: "<= 0.20"
     kill: ">= 0.50"
-    status: "testing: 0.00 on 1.3.0, 2026-12-25"
+    status: "testing: 0.06 on 1.4.0, 2026-12-25"
