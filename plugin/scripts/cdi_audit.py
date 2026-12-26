@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The part of the audit that has one right answer. No LLM. Needs PyYAML.
 
-  cdi_audit.py check RECORD.json     every deterministic rule against the whole record
-  cdi_audit.py evidence RECORD.json  the note sets the judgment skill reads, already paired up
-  cdi_audit.py route CARD POINT=WORKER/REVIEWER ...    -> agreed | escalate_to_nurse
+  cdi-audit check RECORD.json     every deterministic rule against the whole record
+  cdi-audit evidence RECORD.json  the note sets the judgment skill reads, already paired up
+  cdi-audit route CARD POINT=WORKER/REVIEWER ...    -> agreed | escalate_to_nurse
       e.g. route refusal recognized=documented/documented risks=evidence_gap/documented ...
 """
 import json
