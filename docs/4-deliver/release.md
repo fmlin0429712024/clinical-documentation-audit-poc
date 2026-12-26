@@ -15,4 +15,5 @@ where they are.
 
 **Before publishing,** install the zip in the app as a customer would. Our own checks don't catch everything the app refuses.
 
-**State:** v1.4.0 went out on 2026-12-25, but only installs in Claude Code: the app refused it. v1.4.1 fixes that.
+**State:** v1.4.0 went out on 2026-12-25, but only installs in Claude Code: the app refused it. v1.4.1 fixes that:
+on 2026-12-26 it was installed in the app as a customer would, and audited the demo record with every expected result.

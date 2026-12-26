@@ -57,7 +57,8 @@ scores show whether the method works, not clinical accuracy.
 
 ## Try it
 
-Download the plugin from [the latest pre-release](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v1.4.0), or run it from a clone:
+Download the zip from [releases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases) and upload it under Plugins in the Claude app. Then attach
+[the fictional record](data/synthetic-record.json) and ask: "Audit this record". Or run it from a clone:
 
 ```bash
 pip install pyyaml
