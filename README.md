@@ -2,22 +2,33 @@
 
 *A portfolio reference implementation, informed by a real clinical documentation audit project I led. Rebuilt independently with fully synthetic data: every patient, note, rule and finding is fictional. It contains no employer or client data, code, or confidential information.*
 
-A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is measured on every change.
+**An AI product whose quality is measured before release, corrected by experts after it, and rehearsed by five scripted nurses in between.**
 
-## Where this is going
+It audits dialysis notes and ships as a Claude plugin. But the audit is only the example. What this repo shows is the whole life of an AI
+product, small enough to read in ten minutes, and built with nothing but GitHub and Claude.
 
-**Expert nurses move from reading every record to reading only the exceptions. The system gets there by learning from their
-everyday corrections, collected by AI while they work.**
+## The whole loop
 
-No feedback form. The nurse changes a mark or says what she thinks; AI compares it with the case and our standard, and turns it
-into an issue someone can act on. [How it travels](docs/5-operate/feedback.md) · [The full vision](docs/1-inception/vision.md)
+![The product loop, bet, exam, deliver, feedback, rule, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/loop.svg)
 
-**Why it is worth doing:** expert time goes to the hard cases, every record gets the same check, and every finding shows its evidence.
+**Blue is the product loop (PDLC). Dashed is the engineering loop (SDLC),** inside it. For an AI product the second is not enough. Code that passes every test can still judge badly, so quality is a number that
+has to be earned before release and watched after it.
 
-**Follow it in three beats:**
-**Bet** ([PRD](docs/1-inception/prd.md)) → **Build** ([how we build](docs/2-build/how-we-build.md), [the exam](docs/3-evaluate/scorecard.md), [release](docs/4-deliver/release.md)) → **Learn** ([feedback](docs/5-operate/feedback.md)), and round again.
+| Beat | Here | Read |
+|---|---|---|
+| **Bet** | Two bets, each with a pass line and a kill line set before the result | [PRD](docs/1-inception/prd.md), [vision](docs/1-inception/vision.md) |
+| **Build** | Every change through issue, PR, CI and a person. Then an exam, then a release | [how we build](docs/2-build/how-we-build.md), [the exam](docs/3-evaluate/scorecard.md), [release](docs/4-deliver/release.md) |
+| **Learn** | Nurses disagree in their own words. AI turns that into an issue; people decide | [feedback](docs/5-operate/feedback.md), [what the first turn found](docs/5-operate/first-turn.md) |
 
-This is a demo of the method. One situation, low blood pressure, stands in for many.
+## Three things worth stealing
+
+1. **Feedback without a form.** The nurse just works. When she changes a mark or says "that one's wrong", the assistant notes it and mentions a
+   fact she may have missed. At the end of the day one click sends a summary: a row in a [table](feedback/), an issue per
+   correction, no patient record.
+2. **Five nurses who never get tired.** Lisa agrees with everything, Sherry never explains herself, Maria mixes up the days. In CI each holds a
+   whole [scripted conversation](evals/nurses.yaml) with the real product, for under 40 cents a run. They found what trying it by hand had missed.
+3. **An exam we can't cheat.** 16 of the 40 exam treatments are locked: we see the score, never the mistakes. That is how we know our own
+   first improvement was partly memorising.
 
 ## The idea
 
@@ -54,19 +65,19 @@ The middle row is why both halves are needed: every box was ticked, and nobody h
 
 [How the scoring works, and how it maps to the Claude Certified Architect exam guide](docs/3-evaluate/scorecard.md)
 
-## How it is measured
+## Where it stands
 
-| Layer | What it checks | When |
+| Question | Measured by | Now |
 |---|---|---|
-| Rules | 13 cases with exact answers, including the edges (15 vs 16 minutes) | Every PR; a drop blocks the merge |
-| Judgment | 40 exam treatments the AI was never taught from, before, during and after dialysis. 16 stay locked, so we can't tune on them | On demand: free of API cost on a laptop, or by label in CI |
+| Are the exact rules exact? | 13 cases, on every PR | 13 of 13 |
+| **Can we trust the judgment?** Missed: both AIs wrong together | Exam, locked pile, 1.4.0 | about 12%, line is 5%: go round again |
+| **Is it worth having?** Escalated: sent to the nurse | Exam, locked pile, 1.4.0 | about 3%, line is 20% |
+| Does it behave well with a person? | Five scripted nurses, 1.5.2 | 5, 5 and 4 of 5 in three runs |
 
-[Two numbers](evals/scoreboard.md) decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
+The judging instructions have not changed since 1.4.0. [Scoreboard](evals/scoreboard.md) · [Decision log](docs/decisions.md)
 
-**Status:** the rule layer passes 13/13. On the 40-treatment exam, the current version misses 12% of the locked pile (4 of 32, over two runs) and none of the practice pile. The line to pass is 5%, so we go round again; [the scoreboard](evals/scoreboard.md) shows each round.
-
-**Limits:** one situation, simplified on purpose. Claude wrote the reference answers and no clinician has reviewed them. The
-scores show whether the method works, not clinical accuracy.
+**Limits:** one situation, simplified on purpose. Claude wrote the reference answers and the nurses. The numbers show that the method works,
+not clinical accuracy.
 
 ## Try it
 
@@ -87,10 +98,10 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 | Path | What |
 |---|---|
 | [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and the use-case card as YAML |
-| [`evals/`](evals/) | Exam cases, reference answers, scoreboard |
+| [`evals/`](evals/) | Exam cases, reference answers, scoreboard, the nurses' scripts |
 | [`feedback/`](feedback/) | What comes back from use: a daily table, and an issue per correction |
-| [`.github/`](.github/) | When things run: CI, evals, AI review, release |
-| [`docs/`](docs/) | The product, step by step: inception, build, evaluate, deliver, operate |
+| [`.github/`](.github/) | When things run: CI, exam, scripted nurses, feedback, AI review, release |
+| [`docs/`](docs/) | The product, step by step: bet, build, learn |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |
 
 The earlier version, with separate Skills, Claude API and Agent SDK builds, is frozen in release [`v0.9-legacy`](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v0.9-legacy).

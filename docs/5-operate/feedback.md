@@ -1,6 +1,6 @@
 # Feedback after release
 
-**Built by hand first:** one person, one click a day. Not automatic yet; see the order of work below.
+**Working,** by hand and with five scripted nurses. What it found the first day: [the first turn](first-turn.md).
 
 Before release we wrote the cases, so we know the answers. After release nobody does, until the expert rules. This page is how
 her rulings come back to us.
@@ -126,9 +126,9 @@ This proves that the loop is connected. It does not prove that the AI is right, 
 
 | | Step | State |
 |---|---|---|
-| 1 | By hand: log, copilot's voice, daily summary, table, issues | works: tried twice in the app on 2026-12-26, with 1.5.0 and 1.5.1 |
-| 2 | Scripted nurses in CI, sending the same summaries with no clicks | built |
-| 3 | A correction becomes an exam case by PR, and we measure whether the number moved | later |
+| 1 | By hand: log, copilot's voice, daily summary, table, issues | works |
+| 2 | Scripted nurses in CI, sending the same summaries with no clicks | works |
+| 3 | A correction becomes an exam case by PR, and we measure whether the number moved | next |
 
 **By hand first, then never again.** Going through it once or twice as a customer shows what no script can: whether the app accepts the
 plugin, and whether the assistant is pleasant to work with. After that, CI does the walking.
