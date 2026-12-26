@@ -26,8 +26,6 @@ both halves: code for what has one right answer, and judgment for the rest.
 | **How each log is judged** | Depends on who reads it, and when | The same eight questions, every time |
 | **What a finding says** | Depends on who writes it | A quote and a reason, so it can be acted on or disputed |
 
-The AI never makes a clinical, coding, billing or payment decision.
-
 **The hard part isn't building this. It is knowing whether to trust it, and making it better once it is in use.** That is what the rest of this page is
 about.
 
@@ -107,10 +105,9 @@ an instruction can be ignored, a structure can't. [The story of the first turn](
 | **Is it worth having?** Escalated: sent to the nurse | Exam, locked pile, 1.4.0 | about 3%, line is 20% |
 | Does it behave well with a person? | Five scripted nurses, 1.5.2 | 5, 5 and 4 of 5 in three runs |
 
-The judging instructions have not changed since 1.4.0. [Scoreboard](evals/scoreboard.md) · [Decision log](docs/decisions.md)
+[Scoreboard](evals/scoreboard.md) · [Decision log](docs/decisions.md)
 
-**Limits:** one situation, simplified on purpose. Claude wrote the reference answers and the nurses. The numbers show that the method works,
-not clinical accuracy.
+One situation, simplified on purpose. Claude wrote the gold set and the nurses, so the numbers show that the method works, not clinical accuracy.
 
 ## Try it
 
@@ -136,7 +133,5 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 | [`.github/`](.github/) | When things run: CI, exam, scripted nurses, feedback, AI review, release |
 | [`docs/`](docs/) | The product, step by step, one folder per step |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |
-
-The earlier version, with separate Skills, Claude API and Agent SDK builds, is frozen in release [`v0.9-legacy`](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v0.9-legacy).
 
 Part of a family: [supplemental-benefits-scorecard](https://github.com/fmlin0429712024/supplemental-benefits-scorecard) · [ma-bid-pricing-agent](https://github.com/fmlin0429712024/ma-bid-pricing-agent) · [ai-product-starter](https://github.com/fmlin0429712024/ai-product-starter)
