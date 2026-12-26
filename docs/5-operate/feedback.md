@@ -59,7 +59,8 @@ One line per audit, in a log on her side, as soon as the audit is done. Not when
 | | What kind of problem it is, and a short reason with nothing that identifies a patient |
 | | How many audits, how many changed |
 
-A quiet day is sent too. "30 audits, none changed" is good news, and it is data.
+A quiet day is sent too: "30 audits, none changed". That is a good sign, not proof. She may have agreed, or been in a hurry, so
+now and then a second nurse reads a few of the unchanged ones.
 
 ## What happens to it here
 
