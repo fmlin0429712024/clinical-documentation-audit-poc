@@ -9,15 +9,15 @@ product, small enough to read in ten minutes, and built with nothing but GitHub 
 
 ## The whole loop
 
-![The product loop, bet, exam, deliver, feedback, rule, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/loop.svg)
+![The product loop, PRD, evals, release, feedback, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/loop.svg)
 
-**Blue is the product loop (PDLC). Dashed is the engineering loop (SDLC),** inside it. For an AI product the second is not enough. Code that passes every test can still judge badly, so quality is a number that
-has to be earned before release and watched after it.
+**Blue is the product loop (PDLC). Dashed is the engineering loop (SDLC),** inside it. For an AI product the second is not enough: code that
+passes every test can still judge badly. So quality is a number, earned before release and watched after it.
 
 | Beat | Here | Read |
 |---|---|---|
 | **Bet** | Two bets, each with a pass line and a kill line set before the result | [PRD](docs/1-inception/prd.md), [vision](docs/1-inception/vision.md) |
-| **Build** | Every change through issue, PR, CI and a person. Then an exam, then a release | [how we build](docs/2-build/how-we-build.md), [the exam](docs/3-evaluate/scorecard.md), [release](docs/4-deliver/release.md) |
+| **Build** | Every change through issue, PR, CI and a person. Then evals, then a release | [how we build](docs/2-build/how-we-build.md), [evals](docs/3-evaluate/scorecard.md), [release](docs/4-deliver/release.md) |
 | **Learn** | Nurses disagree in their own words. AI turns that into an issue; people decide | [feedback](docs/5-operate/feedback.md), [what the first turn found](docs/5-operate/first-turn.md) |
 
 ## Three things worth stealing
@@ -26,8 +26,8 @@ has to be earned before release and watched after it.
    fact she may have missed. At the end of the day one click sends a summary: a row in a [table](feedback/), an issue per
    correction, no patient record.
 2. **Five nurses who never get tired.** Lisa agrees with everything, Sherry never explains herself, Maria mixes up the days. In CI each holds a
-   whole [scripted conversation](evals/nurses.yaml) with the real product, for under 40 cents a run. They found what trying it by hand had missed.
-3. **An exam we can't cheat.** 16 of the 40 exam treatments are locked: we see the score, never the mistakes. That is how we know our own
+   whole [scripted conversation](evals/nurses.yaml) with the real product. They found what trying it by hand had missed.
+3. **Evals we can't cheat.** 16 of the 40 exam treatments are locked: we see the score, never the mistakes. That is how we know our own
    first improvement was partly memorising.
 
 ## The idea
@@ -35,7 +35,7 @@ has to be earned before release and watched after it.
 **Some questions have one right answer. Some don't. They need different machinery.**
 
 - **One right answer.** Was there a reading every 15 minutes while blood pressure was low? Code decides. Nobody checks it again.
-- **No single right answer.** Pressure stayed low for five hours. Was the nurse's response good enough? One AI fills in a
+- **No single right answer.** Pressure stayed low for four hours. Was the nurse's response good enough? One AI fills in a
   scorecard, a second one challenges it. Where they agree, it is settled. Where they disagree, an audit nurse decides.
 
 ```mermaid

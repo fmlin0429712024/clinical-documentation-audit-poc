@@ -30,7 +30,7 @@ def assistant(monkeypatch, does):
         monkeypatch.chdir(folder)
         monkeypatch.setattr(cdi_feedback, "LOG", folder / "log")
         does(turn, line)
-        return {"session_id": "s1", "result": "Report. Noted for today's summary." if turn == 0 else "Noted.", "total_cost_usd": 0.01}
+        return {"session_id": "s1", "result": "Report. Noted for today's summary." if turn == 0 else "Noted."}
     monkeypatch.setattr(run_nurses, "say", say)
 
 
