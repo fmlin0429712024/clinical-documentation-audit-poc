@@ -47,6 +47,8 @@ To try a nurse on your own login first: `python3 scripts/run_nurses.py --nurse S
 - **Permissions are the main headless trap.** Nobody is there to click "allow". List what it needs in `--allowedTools`.
 - **Write the permission rule loosely enough.** A model writes a path with quotes, without, or relative. One rule with
   wildcards covers all three: `Bash(python3 *cdi_audit.py*)`.
+- **Test from another folder.** Headless Claude may only read the folder it runs in. From the repo everything worked; from a
+  nurse's own folder it could run the plugin's script but not read its card. `--add-dir <plugin>` lets it.
 - **Install it the way a customer would.** v1.4.0 passed every check here and was refused by the Claude app: a plugin
   uploaded there may not have a `bin/` folder. The command-line validator does not say so.
 - **Don't reach for `--dangerously-skip-permissions`** on your own machine. The allow list also documents what the plugin needs.

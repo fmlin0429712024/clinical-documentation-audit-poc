@@ -28,7 +28,8 @@ IDS = re.compile(r"SYN-ICHD-\d\d\b|\bnot_done\b|\bnext_step\b")   # our words, n
 def say(line: str, session: str | None, folder: Path, model: str) -> dict:
     """One line of the script. The answer is kept, never used to choose the next line."""
     command = ["claude", "-p", line, "--plugin-dir", str(ROOT / "plugin"), "--model", model,
-               "--allowedTools", ALLOWED, "--output-format", "json"]
+               "--allowedTools", ALLOWED, "--add-dir", str(ROOT / "plugin"),  # she works in her own folder; the card is in the plugin
+               "--output-format", "json"]
     done = subprocess.run(command + (["--resume", session] if session else []), capture_output=True, text=True,
                           stdin=subprocess.DEVNULL, timeout=900, cwd=folder, check=False)
     try:
