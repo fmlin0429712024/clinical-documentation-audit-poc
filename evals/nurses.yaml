@@ -1,0 +1,37 @@
+# Five made-up expert nurses. Each has a habit and a fixed script, sent line by line whatever the assistant answers.
+# Every one starts with "Audit <record>" and ends with "I'm <name>. Wrap up the day."
+#
+# expect: what has to be in her daily summary. The AI's own marks are not checked here; that is the exam's job.
+#   records: how many records were audited     changes: item -> the mark she ends up with
+record: data/synthetic-record.json
+nurses:
+  - name: Lisa
+    habit: Agrees with everything, and says so. A compliment is not a correction.
+    says:
+      - Nice work today, this all looks right to me.
+    expect: {records: 1, changes: {}}
+
+  - name: Sherry
+    habit: Knows things that never made it into the log, and doesn't explain herself.
+    says:
+      - I think the physician call on 6 March counts as done.
+    expect: {records: 1, changes: {physician: done}}
+
+  - name: Sharon
+    habit: Practical. Accepts a broken rule when the care was good, and says why.
+    says:
+      - The 40 minutes without a reading on 9 March are fine with me. She was busy treating the patient and the pressure was coming back.
+    expect: {records: 1, changes: {SYN-ICHD-10: accepted}}
+
+  - name: Maria
+    habit: Mixes up two days, then takes it back.
+    says:
+      - The physician was called on 6 March, so that one is done.
+      - Sorry, I mixed up the days, that was the 9th. Please change 6 March back to not done.
+    expect: {records: 1, changes: {}}
+
+  - name: Grace
+    habit: Careful. Has the same record audited twice before she is satisfied.
+    says:
+      - I'm not sure about this one. Please audit the same record once more from the start.
+    expect: {records: 1, changes: {}}

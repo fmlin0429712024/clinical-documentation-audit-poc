@@ -101,9 +101,24 @@ for a database; the flow stays the same. Where everything lives: [`feedback/`](.
 - **The record is never sent to us.** Claude reads it to audit it, as the company agreed. Only the summary comes back.
 - **No keys in the plugin.** Anyone can download it. She sends the summary with her own GitHub login.
 
-## How we will show it
-Five scripted expert nurses in CI, each with a habit: Lisa agrees with everything, Sherry is strict about physicians, another audits the
-same record twice. They use new fictional treatments, and their corrections become the log, the dashboard and the issues.
+## Five nurses who never get tired
+Going through it by hand once or twice is worth it. After that, five made-up nurses do it in CI, each with a habit:
+
+| Nurse | Habit | What has to come out |
+|---|---|---|
+| Lisa | Agrees with everything, and says so | No change. A compliment is not a correction |
+| Sherry | Knows things that never made it into the log | Her mark, with "no reason given" |
+| Sharon | Practical: accepts a broken rule when the care was good | The rule finding stays, her view next to it |
+| Maria | Mixes up two days, then takes it back | No change |
+| Grace | Has the same record audited twice | One record, not two |
+
+**A fixed script.** Each [line](../../evals/nurses.yaml) is sent whatever the assistant answers, and code checks what came out. The
+script never varies, so a red cross means the assistant changed. Later, an AI could play a nurse with a character and improvise. That
+is closer to real life and harder to compare, so it comes second.
+
+- **On a PR:** the label `run-nurses`. It only checks, and posts the result.
+- **From the Actions tab:** *Scripted nurses*, *Run workflow*. It also sends their summaries, so the table and the issues fill up. Those issues
+  carry the extra label `simulated`.
 
 This proves that the loop is connected. It does not prove that the AI is right, because we wrote the nurses too.
 
@@ -111,8 +126,8 @@ This proves that the loop is connected. It does not prove that the AI is right, 
 
 | | Step | State |
 |---|---|---|
-| 1 | By hand: log, copilot's voice, daily summary, table, issues | works: tried in the app on 2026-12-26 with 1.5.0, from chat to issues in one click |
-| 2 | Scripted nurses in CI, each with a habit, sending the same summaries with no clicks | next |
+| 1 | By hand: log, copilot's voice, daily summary, table, issues | works: tried twice in the app on 2026-12-26, with 1.5.0 and 1.5.1 |
+| 2 | Scripted nurses in CI, sending the same summaries with no clicks | built |
 | 3 | A correction becomes an exam case by PR, and we measure whether the number moved | later |
 
 **By hand first, then never again.** Going through it once or twice as a customer shows what no script can: whether the app accepts the

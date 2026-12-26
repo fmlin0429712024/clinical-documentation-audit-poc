@@ -1,0 +1,46 @@
+# Five scripted nurses use the plugin, nobody clicking. Costs API money, so it never starts by itself:
+#   on a PR: add the label "run-nurses". Checks only; the result is a comment.
+#   from the Actions tab: Run workflow. Also sends their summaries, so the table and the issues fill up.
+name: Scripted nurses
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write   # to post the result
+  issues: write          # to open the daily summaries
+  actions: write         # to start the feedback workflow
+
+jobs:
+  nurses:
+    # Never for PRs from forks: strangers can't spend the key.
+    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'run-nurses' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pyyaml && npm install -g --silent @anthropic-ai/claude-code
+      - name: Five working days
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # repository SECRET, never a variable
+          SEND: ${{ github.event_name == 'workflow_dispatch' && '--send' || '' }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::Add the ANTHROPIC_API_KEY repository secret first"; exit 1; }
+          python scripts/run_nurses.py $SEND > nurses.md
+      - name: Show the result
+        if: always()
+        run: |
+          [ -s nurses.md ] || exit 0
+          cat nurses.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${{ github.event.pull_request.number }}" ]; then gh pr comment "${{ github.event.pull_request.number }}" --body-file nurses.md; fi
+      - name: Count the summaries
+        # Issues opened by a workflow don't start other workflows, so start this one by hand.
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: gh workflow run feedback.yml

@@ -102,3 +102,27 @@ def test_someone_elses_text_cannot_format_or_mention():
     c = {"case": 1, "item": "physician", "ai": "done", "nurse": "not_done", "kind": "unknown", "reason": "`x`\n@everyone # hi"}
     s = {"nurse": "Lisa", "plugin": "1.5.0"}
     assert "**Reason:** `x @everyone # hi`" in intake_feedback.correction_issue(c, s, "1")[1]
+
+
+def issue(number, login="fmlin", association="OWNER", title="Daily audit summary: Lisa, 2026-12-26", **summary):
+    s = {"report": f"{number:06x}", "date": "2026-12-26", "nurse": "Lisa", "plugin": "1.5.1", "audits": 1, "changed": 0,
+         "corrections": [], **summary}
+    return {"number": number, "title": title, "body": cdi_feedback.body(s), "author_association": association, "user": {"login": login}}
+
+
+def test_one_run_takes_every_waiting_summary_and_ignores_strangers(tmp_path, monkeypatch, capsys):
+    change = [{"case": 1, "item": "physician", "ai": "not_done", "nurse": "done", "kind": "unknown", "reason": "x"}]
+    waiting = [issue(5, "stranger", "NONE"), issue(4, "github-actions[bot]", "NONE", changed=1, corrections=change),
+               {**issue(3), "body": "nonsense"}, issue(2), issue(1, title="A normal issue")]
+    calls = []
+
+    def gh(*args):
+        calls.append(args)
+        return json.dumps(waiting) if args[0] == "api" else ""
+    monkeypatch.setattr(intake_feedback, "gh", gh)
+    monkeypatch.setenv("GH_REPO", "o/r")
+    intake_feedback.main(str(tmp_path / "daily.csv"))
+    assert capsys.readouterr().out.split() == ["2", "4"]
+    opened = [c for c in calls if c[:2] == ("issue", "create")]
+    assert len(opened) == 1 and "simulated" in opened[0]
+    assert len((tmp_path / "daily.csv").read_text().splitlines()) == 3

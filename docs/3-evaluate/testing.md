@@ -33,7 +33,13 @@ python3 scripts/run_evals.py judge --record | tee log3.txt
 The first line tests the whole audit. The second scores worker and reviewer on every case. Silence while they run is normal.
 
 ## 3. CI
-Add the label `run-judgment-eval` to the PR. The scores arrive as a comment. Needs the `ANTHROPIC_API_KEY` secret.
+| Label on the PR | Asks | Answer |
+|---|---|---|
+| `run-judgment-eval` | Does it judge well? | Scores on the forty exam treatments |
+| `run-nurses` | Does it behave well with a person? | Five scripted conversations, start to finish |
+
+The result arrives as a comment. Both need the `ANTHROPIC_API_KEY` secret and cost money, so neither starts by itself.
+To try a nurse on your own login first: `python3 scripts/run_nurses.py --nurse Sherry | tee log4.txt`
 
 ## What we learned the hard way
 - **Save every run to a numbered log.** `log1` by hand, `log2` headless, `log3` scores. An assistant can read the file;
