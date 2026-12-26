@@ -52,7 +52,7 @@ The lines were set before the result. H1 is not there yet, so we adjust and go r
 | Who knows the answer | We do. We wrote the cases | Nobody, until the expert nurse rules |
 | Its job | A gate: may this version ship? | A watch: is it still good, and what did we not think of? |
 | How often | Every version, for ever | Every day |
-| Where | [Scoreboard](../../evals/scoreboard.md), [how scoring works](../3-evaluate/scorecard.md) | [Feedback](../5-operate/feedback.md), not built yet |
+| Where | [Scoreboard](../../evals/scoreboard.md), [how scoring works](../3-evaluate/scorecard.md) | [Feedback](../5-operate/feedback.md) |
 
 Her corrections become new exam cases, so the exam gets harder as the product gets better. The gate stays: a new prompt or model can
 break what worked yesterday.
