@@ -72,7 +72,7 @@ Every need can be followed to the thing that meets it and the number that checks
 | H2. Save the audit nurse's time | [#34](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/34) | [the two escalation rules](../3-evaluate/scorecard.md) | *Escalated* on the [scoreboard](../../evals/scoreboard.md) |
 
 ## Decision after round one
-**Continue, not ready to rely on:** in a pilot, the audit nurse would still read every result (level 1 of the [vision](vision.md)). H1 is between the lines, H2 is inside its pass line. It went out as pre-release v1.4.0. Next: connect the
+**Continue, not ready to rely on:** in a pilot, the audit nurse would still read every result (stage 1 of the [vision](vision.md)). H1 is between the lines, H2 is inside its pass line. It went out as pre-release v1.4.0. Next: connect the
 audit nurse's rulings, then come back to H1.
 
 ---

@@ -1,30 +1,42 @@
 # Vision
 
-**An audit assistant that earns its independence, one question at a time, by learning from the experts who correct it.**
+**Expert nurses move from reading every record to reading only the exceptions. The system gets there by learning from their
+everyday corrections, collected by AI while they work.**
 
-Self-driving did not start by letting go of the wheel. A person drove, the system watched, and every correction became data.
-Expert audit work can go the same way.
+## The idea: let AI collect the feedback
+Most tools collect feedback with a form: a rating, a comment box, a list of reasons. That has two problems. It is extra work for a
+busy nurse, and whoever wrote the form had to guess in advance what could go wrong.
+
+Here she just works. She changes a mark, or says what she thinks in her own words. AI then does the tidying:
+
+| Step | Question it answers |
+|---|---|
+| 1. Listen | What did she change, and what did she say? |
+| 2. Add the context | What happened in this treatment? |
+| 3. Compare | What do our card and the nearest exam cases say about a situation like this? |
+| 4. Sort | Is there something to fix, and where? |
+
+The result is an issue someone can act on, not a comment someone has to interpret. How it works: [feedback](../5-operate/feedback.md).
+
+**Free to speak, strict to file.** What she says has no format. What we file always has one.
 
 ## The road
 
-| Level | The AI | The expert audit nurse | Moves up when |
-|---|---|---|---|
-| 0. By hand | - | Reads everything | We have measured how long it takes and how often two experts agree |
-| **1. Assist** | Audits first and gives its reasons | **Reads every audit and corrects it** | An item matches her rulings often enough, on enough real cases |
-| 2. Share | Settles the items it has earned | Reads disputes, the items not yet earned, and a random sample | The sample keeps confirming it |
-| 3. Mostly alone | Settles routine cases | Reads disputes and anything new | - |
+| Stage | The AI | The expert audit nurse |
+|---|---|---|
+| **1. Assist** | Audits first and gives its reasons | Reads every audit and corrects it |
+| 2. Exceptions | Settles the items that have proved themselves | Reads disputes, unproven items, and a random sample |
 
 - **One item at a time.** "Did anyone act?" may be ready long before "was the reason good enough?"
-- **It can go back down.** If the sample starts to disagree, the item returns to the nurse.
-- **Some things never move.** A person makes every clinical, coding, billing and payment decision.
+- **It can go back.** If the sample starts to disagree, the item returns to the nurse.
+- **People stay responsible.** A person signs off, and makes every clinical, coding, billing and payment decision.
 
-**Where we are: ready to try level 1, nothing more.** The plugin can already route disputes the way level 2 would, but it
-misses about 12% on our exam. It has not earned that yet.
+**Where we are: ready to try stage 1, nothing more.** On our exam it still misses about 12%.
 
-## Why the feedback loop comes before the platform
-A web app, a cloud deployment or a dashboard shows the AI's answers. None of them makes the answers better. Expert corrections do.
-So the first thing to build after the audit itself is the way back: her correction, our exam, a better version.
+## The way back comes before the platform
+A nurse needs a screen to work on. But a screen only shows the AI's answers; her corrections are what improve them. So we build
+the way back first, and let the interface grow around it.
 
-## What this demo shows, and what it doesn't
-It shows the whole road working once, in its simplest form. It does not try to reach a perfect score. One situation and
-fictional records are enough to show how a system would get there.
+## What this demo shows
+An approach, not a finished product: one situation, fictional records, and the whole loop turning once. It should end with one
+number that moved because of a correction. A perfect score is not the goal.
