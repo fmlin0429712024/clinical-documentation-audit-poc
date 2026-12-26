@@ -8,3 +8,4 @@ __pycache__/
 dist/
 evals/results/judgment-latest.json
 log*.txt
+cdi-audit-log/

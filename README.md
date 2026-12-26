@@ -10,7 +10,7 @@ A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is m
 everyday corrections, collected by AI while they work.**
 
 No feedback form. The nurse changes a mark or says what she thinks; AI compares it with the case and our standard, and turns it
-into an issue someone can act on. This part is designed, not built yet. [The full vision](docs/1-inception/vision.md)
+into an issue someone can act on. [How it travels](docs/5-operate/feedback.md) · [The full vision](docs/1-inception/vision.md)
 
 **Why it is worth doing:** expert time goes to the hard cases, every record gets the same check, and every finding shows its evidence.
 
@@ -88,6 +88,7 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 |---|---|
 | [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and the use-case card as YAML |
 | [`evals/`](evals/) | Exam cases, reference answers, scoreboard |
+| [`feedback/`](feedback/) | What comes back from use: a daily table, and an issue per correction |
 | [`.github/`](.github/) | When things run: CI, evals, AI review, release |
 | [`docs/`](docs/) | The product, step by step: inception, build, evaluate, deliver, operate |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |

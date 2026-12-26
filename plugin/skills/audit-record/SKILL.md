@@ -31,5 +31,8 @@ Run each command below exactly as written, one per call, with no loops. If it sa
    - **Audit nurse queue:** every treatment whose result is `nurse`. Give her the whole log in order, then say where to look
      first: each disputed item, and what each side said.
 
+7. **Note it.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/cdi_audit.py log <record>`. Then end with one line: "Noted for today's
+   summary. If you see something differently, just say so." Whenever she does, or asks to wrap up the day, use the `feedback` skill.
+
 Never settle a dispute yourself, and never make a clinical, coding, billing or payment decision.
 Synthetic records only: if a record looks real, stop.

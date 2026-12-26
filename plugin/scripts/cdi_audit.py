@@ -5,6 +5,11 @@
   cdi_audit.py evidence RECORD.json    the treatments with low blood pressure, ready for the judgment skill
   cdi_audit.py score CARD ITEM=WORKER/REVIEWER ...    the scorecard: pass, finding, or nurse
       e.g. score hypotension response=done/done physician=excused/not_done ...
+
+After the audit (cdi_feedback.py):
+  cdi_audit.py log RECORD.json         note that this record was audited
+  cdi_audit.py correct RECORD.json TREATMENT ITEM AI_MARK NURSE_MARK KIND "REASON" "HER WORDS"
+  cdi_audit.py wrapup [NURSE]          today's summary, and a link that opens it as a filled-in GitHub issue
 """
 import json
 import sys
@@ -14,6 +19,8 @@ try:
     import yaml
 except ImportError:
     sys.exit("PyYAML is missing. Run: pip install pyyaml")
+
+import cdi_feedback
 
 RULES = Path(__file__).resolve().parents[1] / "rules"
 STATUSES = {"done", "not_done", "excused"}
@@ -123,12 +130,23 @@ def score_args(card: str, pairs: list[str]) -> dict:
     return score(card, worker, reviewer)
 
 
+def known_items() -> set[str]:
+    return {i for card in load_cards().values() for i in card["items"]} | {r["id"] for r in load_rules()["rules"]}
+
+
 def main(argv: list[str]) -> None:
     if len(argv) >= 2 and argv[0] == "score":
         out = score_args(argv[1], argv[2:])
     elif len(argv) == 2 and argv[0] in {"check", "evidence"}:
         record = json.loads(Path(argv[1]).read_text())
         out = check_record(record) if argv[0] == "check" else evidence_sets(record)
+    elif len(argv) == 2 and argv[0] == "log":
+        out = cdi_feedback.log_audit(argv[1])
+    elif len(argv) == 9 and argv[0] == "correct":
+        out = cdi_feedback.log_correction(*argv[1:], items=known_items())
+    elif len(argv) in {1, 2} and argv[0] == "wrapup":
+        plugin = json.loads((RULES.parent / ".claude-plugin/plugin.json").read_text())
+        out = cdi_feedback.wrap_up(plugin["repository"], plugin["version"], *argv[1:])
     else:
         raise SystemExit(__doc__)
     print(json.dumps(out, indent=2, ensure_ascii=False))

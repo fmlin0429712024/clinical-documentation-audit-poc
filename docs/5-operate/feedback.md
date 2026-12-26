@@ -1,6 +1,6 @@
 # Feedback after release
 
-**Designed, not built yet.**
+**Built by hand first:** one person, one click a day. Not automatic yet; see the order of work below.
 
 Before release we wrote the cases, so we know the answers. After release nobody does, until the expert rules. This page is how
 her rulings come back to us.
@@ -62,54 +62,58 @@ our card and nearest exam cases say. Then it sorts:
 **AI drafts, it doesn't rule.** One nurse's view is evidence, not yet the standard. It becomes an exam answer only when a person
 approves the pull request.
 
-## What is written down
-One line per audit, in a log on her side, as soon as the audit is done. Not when the chat ends: some people keep one open for months.
-
-| Kept on her side | Sent back, once a day |
-|---|---|
-| The record, the chat, her exact words | Per item: what the AI marked, what she changed it to |
-| Which record it was | A random case number that means nothing outside |
-| | What kind of problem it is, and a short reason with nothing that identifies a patient |
-| | How many audits, how many changed |
-
-A quiet day is sent too: "30 audits, none changed". That is a good sign, not proof. She may have agreed, or been in a hurry, so
-now and then a second nurse reads a few of the unchanged ones.
-
-## What happens to it here
+## The way back, in five steps
 
 ```mermaid
 flowchart LR
-  A["Expert corrects a mark"] --> L["Log on her side"]
-  L -->|"once a day,<br/>no patient data"| S["Daily summary"]
-  S -->|"nothing changed"| D["Dashboard<br/>use and agreement"]
-  S -->|"something changed"| I["Issue<br/>label: customer"]
-  I --> E["New exam case"]
-  E --> C["Better card"] --> V["Next version"] --> A
+  A["1. She corrects a mark<br/>in the chat"] --> L["2. Noted in a log<br/>in that chat"]
+  L -->|"3. wrap up the day,<br/>one click"| S["Daily summary<br/>arrives in GitHub"]
+  S --> T["4. One row in the table<br/>every day, quiet ones too"]
+  S -->|"only if she<br/>changed something"| I["5. One issue<br/>per correction"]
+  I --> E["New exam case, by PR"] --> V["Better version"] --> A
 ```
 
-An issue always shows the AI's mark, her mark and her reason. The AI may tidy her words, never add to them, and a guess is always
-marked as a guess. Her exact words stay in
-the log on her side, so the summary can be checked against them.
-Issues from use carry the label `customer`. Our own work keeps its own labels, so the two never mix.
+**GitHub is the only tool.** A CSV file is the database, issues are the to-do list, Actions does the moving. A real client would swap the CSV
+for a database; the flow stays the same. Where everything lives: [`feedback/`](../../feedback/README.md).
+
+| Stays in the chat where she works | Sent, once a day |
+|---|---|
+| The record, its name, the treatment | How many audited, how many changed |
+| Her exact words | Per change: the item, the AI's mark, her mark |
+| | What kind of problem it is, and a short reason without names or dates |
+
+- **What it looks like for her:** she audits, says "that one is wrong, she did call", and at the end "wrap up the day". A link opens the summary
+  as a filled-in issue. She looks it over and presses **Create**.
+- **A quiet day is sent too.** "30 audited, none changed" is a good sign, not proof: she may have been in a hurry. Now and then a second
+  nurse reads a few of the unchanged ones.
+- **One chat per day.** In the Claude app the log lives in that chat's workspace, so a new chat starts empty.
+- **The issue shows the AI's mark, her mark and her reason.** The AI may tidy her words, never add to them, and a guess says it is one.
+- Corrections carry the label `customer`, so they never mix with our own work.
 
 ## Rules we don't bend
 - **Everyone knows.** The company agrees in writing, and every nurse is told on day one what is logged and why. She never has to
   do anything, but it is never hidden from her.
-- **It measures the AI, not her.** No names, no ranking of nurses, no use in reviews.
-- **The record never leaves.**
+- **It measures the AI, not her.** No ranking of nurses, no use in reviews. The nurses in the demo have made-up names; a
+  real team would use numbers.
+- **The record is never sent to us.** Claude reads it to audit it, as the company agreed. Only the summary comes back.
+- **No keys in the plugin.** Anyone can download it. She sends the summary with her own GitHub login.
 
 ## How we will show it
-Ten scripted expert nurses in CI, each with a habit: one agrees with everything, one is strict about physicians, one audits the
+Five scripted expert nurses in CI, each with a habit: Lisa agrees with everything, Sherry is strict about physicians, another audits the
 same record twice. They use new fictional treatments, and their corrections become the log, the dashboard and the issues.
 
 This proves that the loop is connected. It does not prove that the AI is right, because we wrote the nurses too.
 
 ## Order of work
-1. The local log. It only watches and notes, and asks nothing.
-2. The copilot's voice: who it is, and the examples above, in its prompt.
-3. The daily summary: compare, sort, and open an issue if there is something to fix.
-4. Ten scripted nurses in CI, and a one-page dashboard. It also shows how often it spoke and how often she ignored it.
-5. A correction becomes an exam case, through a normal pull request, and we measure whether the number moved.
+
+| | Step | State |
+|---|---|---|
+| 1 | By hand: log, copilot's voice, daily summary, table, issues | built, to be tried in the app |
+| 2 | Scripted nurses in CI, each with a habit, sending the same summaries with no clicks | next |
+| 3 | A correction becomes an exam case by PR, and we measure whether the number moved | later |
+
+**By hand first, then never again.** Going through it once or twice as a customer shows what no script can: whether the app accepts the
+plugin, and whether the assistant is pleasant to work with. After that, CI does the walking.
 
 ## Before real records
 Access controls, a privacy review, clinical governance, versioned policies, an audit trail, and a named owner.
