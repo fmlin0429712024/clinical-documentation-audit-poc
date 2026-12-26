@@ -24,6 +24,9 @@ flowchart LR
 
 After every round we write one line in the [decision log](decisions.md): continue, pivot or kill, with the number behind it.
 
+**Steps 3 and 5 are one evaluation loop.** Before release an exam gives the answers; after release the expert nurse does. Her
+corrections become the next exam.
+
 First pass: every step exists in its simplest form. Depth comes in later rounds.
 
 ## The two bets
