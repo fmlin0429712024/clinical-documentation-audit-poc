@@ -1,139 +1,84 @@
 # PRD: dialysis documentation audit
 
-**How to read it:** nine questions, always in this order. Each answer ends with a number, or says plainly that we don't have one yet.
-If a sentence can't be proved wrong later, it doesn't belong here. Where it is heading: the [vision](vision.md).
+Five parts. The first tells the story. The other four are numbers, and where we don't have one yet, it says so.
 
-*Everything is fictional, and this page was written after the first build, so current scores are filled in. In a real project the
-audit lead signs it before design starts.*
+*Everything here is fictional. This page was written after the first build, so current scores are filled in. In a real project the
+audit lead signs it before design starts. Where it is heading: the [vision](vision.md).*
 
-| | Question | Answer in one line | Number |
-|---|---|---|---|
-| 1 | What is the problem? | Expert nurses read every record by hand | Time per audit: **not measured** |
-| 2 | Who decides what? | AI drafts, the audit nurse decides | 0 clinical, coding or payment decisions by AI |
-| 3 | What is in the first round? | Four rules and one open question | 4 rules, 1 situation |
-| 4 | What do we bet on? | We can trust it, and it saves her reading | Missed 5% or less, escalated 20% or less |
-| 5 | What do we compare with? | Two nurses auditing by hand | **Not measured** |
-| 6 | How do we know it works? | One evaluation loop, before and after release | 40 exam treatments, then real use |
-| 7 | How does it go live? | Four stages, a gate before each | 85% of audits need no correction, before the whole team gets it |
-| 8 | Why this design? | The simplest one that fits the constraints | 2 AI calls per judged treatment |
-| 9 | What could go wrong? | Five risks, each with a signal | See below |
-
-## 1. The problem
-Audit nurses read dialysis logs to check that patients were looked after properly. Most checks are simple: was there a reading, was the
-treatment missed? A few are not: pressure stayed low for hours, did the nurse do enough? Those take the longest, and two good
-auditors can disagree. Reading everything by hand is slow. Letting an AI decide everything is unsafe.
-
-## 2. Who it is for, and who decides
-
-| Role | Gets | Decides |
+| | Part | The number that matters |
 |---|---|---|
-| Audit nurse, an expert inside the company | An audit that is already done, with reasons | Every audit during the pilot. Later, the exceptions |
-| Audit lead | Two numbers per version | The gates in section 7: go on, go back or stop |
-| Treating nurse | A finding with a quote and a reason | Nothing here. Her care is audited; the score is not about her |
+| 1 | The story | - |
+| 2 | The bets | Missed: 5% or less. Escalated: 20% or less |
+| 3 | The proof | 40 exam treatments now, her corrections later |
+| 4 | Going live | 85% of audits need no correction before the whole team gets it |
+| 5 | The risks | Missed is about 12% today |
 
-## 3. Scope of the first round
+## 1. The story
+Expert audit nurses read dialysis logs by hand to check that patients were looked after properly. Most checks are simple: was there a
+reading, was the treatment missed? A few are not: pressure stayed low for hours, did the nurse do enough? Those take the longest, and
+two good auditors can disagree. Doing it all by hand is slow. Letting an AI decide it all is unsafe.
 
-| In | Out |
-|---|---|
-| Four rules with one right answer | Every other rule |
-| One open question: low blood pressure | Treatment refusal, care-plan changes, falls |
-| Fictional records, on a laptop and in CI | Real records, integration with a records system |
+**So the AI audits first, and the audit nurse decides.** She sees its reasons and corrects it. The audit lead reads the numbers below
+and says go on, go back or stop. The AI never makes a clinical, coding, billing or payment decision.
 
-## 4. The two bets
+**First round:** four rules with one right answer, settled by code, and one open question, low blood pressure. Nothing else, and no
+real records.
+
+## 2. The bets
 
 | | Pass | Kill | Why this line | Now (1.4.0, two runs) |
 |---|---|---|---|---|
 | **H1. Can we trust it?** Missed | 5% or less | 20% or more | Nobody will ever look at a missed case. At one in five, reading by hand is safer | about 12%: pivot |
 | **H2. Is it worth having?** Escalated | 20% or less | 50% or more | Above half, she reads nearly as much as before | about 3%: inside the line |
 
-Measured on the locked pile, over at least 3 runs. The lines are our judgment, not an industry benchmark.
-As data: [`hypotheses.yaml`](hypotheses.yaml).
+Measured on the locked pile, over at least 3 runs. The lines are our judgment, not an industry benchmark. Tracked in
+[#33](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/33) and
+[#34](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/34), and as data in [`hypotheses.yaml`](hypotheses.yaml).
 
-## 5. The baseline we still need
-Two numbers, measured **before** anything is switched on, because afterwards the "before" can't be recovered:
+## 3. The proof
+**Compared with what?** Two numbers from before the AI, because afterwards they can't be recovered:
 
-| Baseline | Why it matters |
-|---|---|
-| Minutes per audit by hand | Without it, "it saves time" is an opinion |
-| How often two expert nurses give the same verdict | It is the ceiling. If they agree on 90% of audits, nobody can ask the AI for 99% |
+| Baseline | Why | Now |
+|---|---|---|
+| Minutes per audit by hand | Without it, "it saves time" is an opinion | not measured |
+| How often two expert nurses give the same verdict | It is the ceiling. If they agree on 90%, nobody can ask the AI for 99% | not measured |
 
-**Value = audits per month x minutes saved per audit, minus the cost of running it.** No figure until both sides are measured.
-
-## 6. One evaluation loop, in two places
-Evaluation doesn't end at release. The same eight items and the same two numbers are used on both sides.
+**Measured how?** One evaluation loop, in two places, with the same eight items:
 
 | | Before release: the exam | After release: real use |
 |---|---|---|
-| Cases | Written by us, answers known | New, nobody knows the answer yet |
-| Who gives the answer | The answer key | The expert nurse |
-| Job | A gate: may this version ship? | A watch: is it still good, and what did we not think of? |
-| How often | **Every** version, for ever | Every day |
+| Who knows the answer | We do. We wrote the cases | Nobody, until the expert nurse rules |
+| Its job | A gate: may this version ship? | A watch: is it still good, and what did we not think of? |
+| How often | Every version, for ever | Every day |
+| Where | [Scoreboard](../../evals/scoreboard.md), [how scoring works](../3-evaluate/scorecard.md) | [Feedback](../5-operate/feedback.md), not built yet |
 
-Her corrections become new exam cases, so the exam gets harder as the product gets better. This is one loop, but the gate never goes
-away: a changed prompt or a new model can break what worked yesterday. How the corrections come back: [feedback](../5-operate/feedback.md).
+Her corrections become new exam cases, so the exam gets harder as the product gets better. The gate stays: a new prompt or model can
+break what worked yesterday.
 
-## 7. Going live in stages
+## 4. Going live
 
-| Stage | Who | The nurse reads | Gate to enter |
-|---|---|---|---|
-| **0. Exam** (we are here) | Nobody | - | - |
-| 1. Pilot | 5 core nurses | Every audit | Missed is under the 20% kill line over 3 runs, both baselines are measured, and the safeguards for real records are in place |
-| 2. Whole team | About 50 nurses | Every audit | **85% of audits need no correction**, over at least 200 pilot audits, and she is not slower than by hand |
-| 3. Exceptions | About 50 nurses | Disputes, plus a random sample | **Missed 5% or less and escalated 20% or less**, on audits that a second nurse read without seeing the AI's answer |
-
-- **Why 85% is enough for stage 2 but not for stage 3.** In stages 1 and 2 she still reads everything, so an AI mistake costs her a
-  minute. In stage 3 nobody looks, so a mistake stays.
-- **"No correction" is not proof.** She may have been in a hurry. A second nurse reads a random tenth.
-- **Going back is normal.** Under the gate for two weeks, the team returns to the stage before.
-- **Stop** if half the pilot audits or more need correcting.
-
-*The gates in this section are proposed and not confirmed yet. Team sizes are examples.*
-
-## 8. Constraints that shaped the design
-
-| Constraint | So we chose |
-|---|---|
-| Some answers must be exact and repeatable | Rules in code, with no AI |
-| The order of the steps is always known | A fixed workflow, not a free-running agent |
-| An AI tends to agree with itself | A second AI in a fresh context, looking for mistakes |
-| A nurse's time is the scarce part | Two written rules for when she is needed |
-| Patient records should stay where they are | A plugin on the user's side, not a hosted service. The price: we only see what they send back |
-| Low cost per audit | The small model first: two calls per judged treatment |
-
-## 9. Risks, and how we would notice
-
-| Risk | What we do | The signal |
+| Stage | The nurse reads | Gate to enter |
 |---|---|---|
-| Both AIs are wrong together | The exam counts it as *missed* | Missed above 5%. **It is: about 12%** |
-| We tune to our own exam | A locked pile we never study | Practice improves and locked doesn't. **Seen once** |
-| The exam is too small | More cases before we claim a pass | 16 locked treatments. Even with no misses, it takes about 60 to claim 5% or less |
-| The answer key is wrong | Every answer has a reason | Expert nurses disagree with it. **No clinician has reviewed it yet** |
-| People stop checking | Quotes and disputes in the report, second reader on a random tenth | The second reader finds what the first let through |
+| **Exam** (we are here) | - | - |
+| Pilot, 5 core nurses | Every audit | Missed under 20% over 3 runs, both baselines measured, safeguards for real records in place |
+| Whole team, about 50 | Every audit | **85% of audits need no correction**, over at least 200, and no slower than by hand |
+| Exceptions only | Disputes, plus a random sample | **Missed 5% or less, escalated 20% or less**, checked by a second nurse who has not seen the AI's answer |
 
-## From need to proof
+**Why 85% is enough for the team but not for the last stage:** while she reads everything, an AI mistake costs her a minute. Once nobody
+looks, it stays. Below the gate for two weeks, go back one stage. If half the pilot audits need correcting, stop.
 
-Every need can be followed to the thing that meets it and the number that checks it.
+*The gates are proposed, not confirmed yet. Team sizes are examples.*
 
-| Need | Tracked in | Built in | Proof |
-|---|---|---|---|
-| Exact checks are always exact | [`rules.yaml`](../../evals/rules.yaml) | [`deterministic.yaml`](../../plugin/rules/deterministic.yaml), [`cdi_audit.py`](../../plugin/scripts/cdi_audit.py) | 13 of 13 cases, on every PR |
-| H1. Trust what the AI settles | [#33](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/33) | [use-case card](../../plugin/rules/use-cases/hypotension.yaml), [worker](../../plugin/skills/judge-documentation/SKILL.md), [reviewer](../../plugin/agents/audit-reviewer.md) | *Missed* on the [scoreboard](../../evals/scoreboard.md) |
-| H2. Save the audit nurse's time | [#34](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/34) | [the two escalation rules](../3-evaluate/scorecard.md) | *Escalated* on the [scoreboard](../../evals/scoreboard.md) |
+## 5. The risks
+
+| Risk | How we would notice | Now |
+|---|---|---|
+| Both AIs are wrong together | *Missed* above 5% | about 12% |
+| We tune to our own exam | Practice improves, the locked pile doesn't | seen once |
+| The exam is too small | Even with no misses, it takes about 60 locked treatments to claim 5% or less | 16 |
+| The answer key is wrong | Expert nurses disagree with it | no clinician has reviewed it |
+| People stop checking | A second nurse reads a random tenth and finds what the first let through | not started |
 
 ## Go, or stop?
-**Continue, not ready for a pilot.** Missed is between the lines on two runs, and neither baseline exists. In this demo the next step is to
-connect the loop with scripted nurses. That proves the loop works, not that the AI is good enough. Every decision so far, with its
-number: [decision log](../decisions.md).
-
-## Where the nine questions come from
-Common product practice and Anthropic's advice to [define success criteria](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) first, arranged to cover what the Claude Certified Architect – Professional exam (CCAR-P) asks of an architect. The exam
-does not prescribe a PRD format; this mapping is ours.
-
-| Exam domain | Questions |
-|---|---|
-| Solution design and architecture | 1, 3, 8 |
-| Evaluation, testing and optimization | 4, 5, 6 |
-| Governance, safety and risk | 2, 9 |
-| Stakeholder communication and lifecycle | 2, 5, 7 |
-
-Models and prompting, integration, and developer productivity belong to step 2, [how we build](../2-build/how-we-build.md).
+**Continue, but not ready for a pilot.** Missed is between the lines and there is no baseline. Next, connect the loop with scripted
+nurses. That proves the loop works, not that the AI is good enough. Earlier decisions: [decision log](../decisions.md).
