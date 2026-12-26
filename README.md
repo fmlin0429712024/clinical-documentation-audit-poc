@@ -57,6 +57,8 @@ scores show whether the method works, not clinical accuracy.
 
 ## Try it
 
+Download the plugin from [the latest pre-release](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v1.4.0), or run it from a clone:
+
 ```bash
 pip install pyyaml
 python plugin/scripts/cdi_audit.py check data/synthetic-record.json   # rules only, no AI

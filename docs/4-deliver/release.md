@@ -11,4 +11,4 @@ where they are.
 
 **To use it:** download and unzip, `pip install pyyaml`, then `claude --plugin-dir <folder>`.
 
-**State:** the workflow is built. No release has gone through it yet.
+**State:** [v1.4.0](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v1.4.0) went through it on 2026-12-25, as a pre-release because H1 is short of its pass line.
