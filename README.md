@@ -9,10 +9,12 @@
 A dialysis patient is treated three times a week, for about four hours each time, and every treatment leaves a log. A clinic with 100 patients
 writes about 1,300 of them a month.
 
-Every log has to be audited against the clinic's written procedures (SOPs). If a patient's blood pressure stayed low for hours, did anyone act? Was the physician called? **If it isn't written
+They are audited against the clinic's written procedures (SOPs). If a patient's blood pressure stayed low for hours, did anyone act? Was the physician called? **If it isn't written
 down, nobody can show that it was done.** Patient safety, inspections and payment all depend on it.
 
-Today expert nurses read those logs by hand. It is slow, most of what they read is fine, and two good nurses can still disagree on the hard ones.
+Expert nurses do this by hand, so at any real size they can only check a sample. The rest is never looked at. Simple software could check them
+all, but only for what fits a rule: a time, a number. It can't tell whether a nurse did enough. **What's missing is an expert's judgment on every
+log,** and that is what AI could add, if it can be trusted to think like one.
 
 ![A treatment log goes to the AI, which audits it, and then to an audit nurse, who decides](docs/images/audit.svg)
 
@@ -22,7 +24,8 @@ both halves: code for what has one right answer, and judgment for the rest.
 
 | | Before | With this |
 |---|---|---|
-| **What the expert reads** | Every log | Every audit at first. Later, only the disputes and a sample |
+| **What gets audited** | A sample | Every log |
+| **What the expert reads** | Whatever is in the sample | Every result during a small pilot. Later, only the disputes and a random check |
 | **How each log is judged** | Depends on who reads it, and when | The same eight questions, every time |
 | **What a finding says** | Depends on who writes it | A quote and a reason, so it can be acted on or disputed |
 

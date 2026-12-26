@@ -17,14 +17,14 @@ gates are examples: a real audit lead would set her own. What carries over to an
 ## 1. The story
 Expert audit nurses read dialysis logs by hand to check that patients were looked after properly. Most checks are simple: was there a
 reading, was the treatment missed? A few are not: pressure stayed low for hours, did the nurse do enough? Those take the longest, and
-two good auditors can disagree. Doing it all by hand is slow. Letting an AI decide it all is unsafe.
+two good auditors can disagree. By hand, only a sample ever gets checked. Letting an AI decide it all is unsafe.
 
 **So the AI audits first, and the audit nurse decides.** She sees its reasons and corrects it. The audit lead reads the numbers below
 and says go on, go back or stop. The AI never makes a clinical, coding, billing or payment decision.
 
 **Why it is worth doing**
 - **Expert time goes where it matters:** the hard cases, not the hundredth routine log.
-- **The same check for every record,** whoever is on duty and however long the day was.
+- **Every record is checked, not a sample,** and in the same way, whoever is on duty and however long the day was.
 - **Every finding shows its evidence:** a quote and a reason, so the team can act on it or dispute it.
 
 **First round:** four rules with one right answer, settled by code, and one open question, low blood pressure.
