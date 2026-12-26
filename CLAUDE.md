@@ -15,6 +15,9 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 - **Workflows decide when, skills decide how.** No prompt text in workflows or scripts.
 - **Name the pattern** behind a design choice, in `docs/decisions.md`.
 
+- **The method is the point, not the clinical detail.** Settle domain questions with common sense, write the reason
+  in the case, and move on. Never lean on a client's real rules or judgment.
+
 ## Guardrails
 - Synthetic data only. Never add real patient, provider or client data.
 - Never name a real employer or client. The README opens with the same italic disclaimer as the sibling repos.
