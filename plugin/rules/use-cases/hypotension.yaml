@@ -3,7 +3,7 @@
 name: hypotension
 situation: >
   Blood pressure drops below 90 during a dialysis treatment. It may recover in minutes or stay low for hours.
-  Read the whole log first, then judge whether the nurse's response, as written, was good enough.
+  Read the whole log first, then judge whether the treating nurse's response, as written, was good enough.
 
 principles:
   - Judge what the nurse did, not how the patient did. Pressure can stay low after everything right was done.
@@ -13,7 +13,7 @@ principles:
 
 # Each item gets one status: done, not_done, or excused (not done, for a reason this card accepts).
 items:
-  # critical: any not_done sends the record to the nurse
+  # critical: one dispute between worker and reviewer sends the treatment to the audit nurse
   response:
     critical: true
     done: The nurse acted on the first low reading, for example tilted the chair, slowed fluid removal or gave saline.
@@ -26,7 +26,7 @@ items:
     critical: true
     done: The log gives a reason for continuing the treatment, or for stopping it.
     excused: The pressure recovered, so there was nothing to decide.
-  # ordinary: two or more not_done send the record to the nurse
+  # ordinary: it takes two disputes
   symptoms:
     done: The log says how the patient felt or looked while the pressure was low.
   next_step:
@@ -48,7 +48,7 @@ examples:
     log: "0:40 118/70. 0:55 69/40, tilted chair back, patient says she is fine. 0:58 104/62. Steady after that."
     reasoning: >
       69 looks alarming, but it was back within three minutes of one simple action. response and symptoms are done.
-      physician, decision, next_step, orders, cause and handoff are excused. Nothing for the nurse to review.
+      physician, decision, next_step, orders, cause and handoff are excused. No findings.
   - title: Low all afternoon, handled well
     log: >
       1:00 82/48, dizzy, fluid removal slowed. 1:15 80/46, saline given. 1:20 Dr. reached, wants the target weight

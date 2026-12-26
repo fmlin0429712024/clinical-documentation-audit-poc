@@ -10,16 +10,17 @@ A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is m
 
 - **One right answer.** Was there a reading every 15 minutes while blood pressure was low? Code decides. Nobody checks it again.
 - **No single right answer.** Pressure stayed low for five hours. Was the nurse's response good enough? One AI fills in a
-  scorecard, a second one challenges it, and the score decides whether a nurse needs to read the log.
+  scorecard, a second one challenges it. Where they agree, it is settled. Where they disagree, an audit nurse decides.
 
 ```mermaid
 flowchart LR
   R["Treatment log"] --> C["Rules in code"] --> F["Rule findings<br/>settled"]
   R --> W["Worker<br/>fills in the scorecard"]
   W --> V["Reviewer<br/>challenges it"]
-  V --> S{"Score<br/>by code"}
-  S -->|fine| P["Pass"]
-  S -->|"1 critical problem,<br/>or 2 ordinary"| N["Nurse reads<br/>the whole log"]
+  V --> S{"Do they agree?<br/>checked by code"}
+  S -->|"yes, all fine"| P["Pass"]
+  S -->|"yes, a problem"| G["Finding"]
+  S -->|"no: 1 critical item,<br/>or 2 ordinary"| N["Audit nurse reads<br/>the whole log"]
 ```
 
 ## The scorecard
@@ -30,7 +31,7 @@ An open question can't be scored, so it is split into eight small ones. Each get
 | Example from the demo record | Rules in code | Scorecard |
 |---|---|---|
 | Low for minutes, one quick action | clean | Should pass |
-| Low for four hours, a reading every 15 minutes, notes say only "monitoring" | **clean** | **Should go to the nurse** |
+| Low for four hours, a reading every 15 minutes, notes say only "monitoring" | **clean** | **Should be a finding** |
 | Low for hours, physician reached, one 40-minute gap in the readings | gap found | Should pass |
 
 The middle row is why both halves are needed: every box was ticked, and nobody helped the patient.
@@ -44,7 +45,7 @@ The middle row is why both halves are needed: every box was ticked, and nobody h
 | Rules | 13 cases with exact answers, including the edges (15 vs 16 minutes) | Every PR; a drop blocks the merge |
 | Judgment | 8 exam treatments the AI was never taught from, with written answers and reasons | On demand: free of API cost on a laptop, or by label in CI |
 
-Two numbers decide: how many treatments that needed the nurse were **missed**, and how many were **sent for nothing**.
+Two numbers decide: how often both AIs were wrong together, so it was **missed**, and how often they disagreed, so it was **escalated**.
 
 **Status:** the rule layer passes 13/13. The scorecard version **has no score yet**; an earlier version is in [`docs/decisions.md`](docs/decisions.md).
 

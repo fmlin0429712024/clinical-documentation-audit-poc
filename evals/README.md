@@ -7,7 +7,7 @@
 
 How the scoring works, and what the words mean: [`docs/scorecard.md`](../docs/scorecard.md).
 
-**The exam:** eight fictional treatments, four that should pass and four that need the nurse. Each tests one idea, named in `tests`.
+**The exam:** eight fictional treatments, three that should pass and five with a finding. Each tests one idea, named in `tests`.
 Every answer carries its reason.
 
 **Who wrote the answers.** Claude did, at the project owner's request. This repo demonstrates the method, not clinical

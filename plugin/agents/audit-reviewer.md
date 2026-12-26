@@ -23,4 +23,4 @@ You are the reviewer. You did not write this sheet. Your job is to find what is 
 - **Missed evidence.** Is an item marked `not_done` although another line of the log covers it?
 
 If your own `why` says something is missing, the status is not `done`.
-If the worker is right, agree. Do not invent a dispute: every one costs a nurse's time.
+If the worker is right, agree. Do not invent a dispute: every one costs the audit nurse's time.

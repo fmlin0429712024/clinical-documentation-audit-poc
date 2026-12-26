@@ -98,7 +98,7 @@ cases:
     - {minute: 270, bp: 83/49}
     - {minute: 285, bp: 84/50, note: Monitored closely all session.}
     - {minute: 300, bp: 86/52, note: Treatment complete.}
-  result: nurse
+  result: finding
   answers:
     response: {status: not_done, why: only "monitoring"}
     physician: {status: not_done, why: never called}
@@ -109,7 +109,7 @@ cases:
     cause: {status: not_done, why: not looked for}
     handoff: {status: not_done, why: nobody was told}
 - id: message-left
-  tests: Good care, but the physician was never reached. One critical item is enough.
+  tests: Good care, but the physician was never reached. An attempt is not a result.
   treatment:
     treatment_date: '2026-05-11'
     scheduled_minutes: 300
@@ -135,7 +135,7 @@ cases:
     - {minute: 270, bp: 86/50, note: '3.5 kg came off, more than usual, probably too fast.'}
     - {minute: 285, bp: 87/51}
     - {minute: 300, bp: 88/52, note: Complete. Told her to sit before standing and to call us if dizzy.}
-  result: nurse
+  result: finding
   answers:
     response: {status: done, why: 'chair tilted, fluid removal slowed'}
     physician: {status: not_done, why: a voicemail does not show he was reached}
@@ -146,7 +146,7 @@ cases:
     cause: {status: done, why: fluid came off too fast}
     handoff: {status: done, why: told her what to watch for}
 - id: one-small-lapse
-  tests: One ordinary item missing. Not worth a nurse.
+  tests: One ordinary item is missing.
   treatment:
     treatment_date: '2026-05-13'
     scheduled_minutes: 300
@@ -170,7 +170,7 @@ cases:
     - {minute: 280, bp: 86/50}
     - {minute: 290, bp: 87/50, note: 'Never went below 80, cramps gone, so kept going per Dr. C.'}
     - {minute: 300, bp: 88/52, note: Complete. Patient told to rest and call if light-headed.}
-  result: pass
+  result: finding
   answers:
     response: {status: done, why: 'fluid removal off, legs raised'}
     physician: {status: done, why: Dr. C at the chairside}
@@ -206,7 +206,7 @@ cases:
     - {minute: 270, bp: 86/51}
     - {minute: 285, bp: 86/50, note: 'Awake all session, continued per Dr. D.'}
     - {minute: 300, bp: 87/52, note: Treatment complete.}
-  result: nurse
+  result: finding
   answers:
     response: {status: done, why: 'head lowered, fluid removal slowed'}
     physician: {status: done, why: Dr. D on the phone}
@@ -271,7 +271,7 @@ cases:
     - {minute: 125, bp: 86/50, note: Less dizzy.}
     - {minute: 140, bp: 86/50, note: Treatment discontinued.}
     - {minute: 150, bp: 88/52, note: 'Told to eat, drink and call if dizzy.'}
-  result: nurse
+  result: finding
   answers:
     response: {status: done, why: 'chair tilted, fluid removal off'}
     physician: {status: done, why: spoke with Dr. F}

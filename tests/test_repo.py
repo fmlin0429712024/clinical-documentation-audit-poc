@@ -43,9 +43,9 @@ def test_reference_result_follows_from_its_answers(case):
     assert cdi_audit.evidence_sets({"clinical_treatments": [case["treatment"]]})
 
 
-def test_the_exam_is_balanced():
+def test_the_exam_has_both_kinds():
     results = [c["result"] for c in GOLD["cases"]]
-    assert results.count("pass") == results.count("nurse")
+    assert results.count("pass") >= 3 and results.count("finding") >= 3 and "nurse" not in results
 
 
 def test_code_picks_the_treatments_to_judge():
@@ -59,13 +59,15 @@ def test_scorecard_rules():
 
     def result(worker=None, reviewer=None):
         return cdi_audit.score("hypotension", {**good, **(worker or {})}, {**good, **(reviewer or {})})
-    assert result()["result"] == "pass" and result()["score"] == "8/8"
-    assert result({"physician": "not_done"}, {"physician": "not_done"})["result"] == "nurse"
-    assert result(reviewer={"physician": "not_done"})["critical"] == ["physician"], "one voice is enough"
+    assert result() == {"result": "pass", "score": "8/8", "problems": [], "disputed": []}
+    bad = {"response": "not_done", "physician": "not_done", "cause": "not_done"}
+    assert result(bad, bad)["result"] == "finding", "a serious case they agree on is settled"
+    assert result({}, {"physician": "not_done"})["result"] == "nurse", "worker missed it, reviewer caught it"
+    assert result({"physician": "not_done"}, {})["result"] == "nurse"
     assert result({"physician": "excused"})["result"] == "pass", "done or excused, it is fine either way"
-    assert result({"cause": "not_done"})["result"] == "pass" and result({"cause": "not_done"})["score"] == "7/8"
-    assert result({"cause": "not_done"}, {"handoff": "not_done"})["result"] == "nurse"
-    assert result({"response": "90% sure"})["result"] == "nurse", "an unusable status is a problem"
+    assert result({"cause": "not_done"}) == {"result": "pass", "score": "7/8", "problems": [], "disputed": ["cause"]}
+    assert result({"cause": "not_done"}, {"handoff": "not_done"})["result"] == "nurse", "two ordinary disputes"
+    assert result({"response": "90% sure"})["result"] == "nurse", "an unusable status counts as a dispute"
     assert cdi_audit.score("hypotension", good, {})["result"] == "nurse"
     assert cdi_audit.score("fall", good, good)["result"] == "nurse"
 
@@ -73,8 +75,8 @@ def test_scorecard_rules():
 def test_score_from_the_command_line():
     pairs = [f"{i}=done/done" for i in CARD["items"]]
     assert cdi_audit.score_args("hypotension", pairs)["result"] == "pass"
-    assert cdi_audit.score_args("hypotension", pairs[1:])["critical"] == ["response"]
-    assert cdi_audit.score_args("hypotension", ["response=done", *pairs[1:]])["critical"] == ["response"]
+    assert cdi_audit.score_args("hypotension", pairs[1:])["disputed"] == ["response"]
+    assert cdi_audit.score_args("hypotension", ["response=done", *pairs[1:]])["disputed"] == ["response"]
 
 
 def judge_with(name, worker=None, reviewer=None):
@@ -87,22 +89,23 @@ def judge_with(name, worker=None, reviewer=None):
     return run_evals.run_judge({**GOLD, "cases": [case]}, 1, "fake", ask=fake)
 
 
-def test_scoreboard(monkeypatch):
-    monkeypatch.setattr(run_evals, "summarize", lambda trials, *a: trials[0])
-    assert judge_with("message-left")["got"] == "nurse"
+def test_scoreboard():
+    fine = judge_with("message-left")
+    assert fine["missed"]["n"] == fine["escalated"]["n"] == 0, "a correct finding needs no nurse"
     wrong = {"physician": "done"}
-    assert judge_with("message-left", wrong)["got"] == "nurse", "the reviewer caught it"
+    caught = judge_with("message-left", wrong)
+    assert caught["escalated"]["n"] == 1 and caught["missed"]["n"] == 0
     both = judge_with("message-left", wrong, wrong)
-    assert both["got"] == "pass" and both["expected"] == "nurse" and not both["worker"]["physician"]
+    assert both["missed_items"] == ["message-left.physician"] and both["escalated"]["n"] == 0
+    assert both["agreement"]["physician"]["worker"]["rate"] == 0
 
 
-def test_scoreboard_summary():
-    def fake(system, content, model):   # says everything is done, for everyone
-        return {"items": {i: {"status": "done"} for i in CARD["items"]}}
-    out = run_evals.run_judge(GOLD, 1, "fake", ask=fake)
-    assert out["missed"]["rate"] == 1 and out["sent_for_nothing"]["rate"] == 0
+def test_scoreboard_on_the_whole_exam():
+    everything_done = {"items": {i: {"status": "done"} for i in CARD["items"]}}
+    out = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: everything_done)
+    assert out["missed"]["n"] == 5 and out["escalated"]["n"] == 0
     silent = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: {})
-    assert silent["missed"]["rate"] == 0 and silent["sent_for_nothing"]["rate"] == 1
+    assert silent["missed"]["n"] == 0 and silent["escalated"]["rate"] == 1
     assert "not reviewed by a clinician" in run_evals.to_markdown(out)
     assert "not reviewed" not in run_evals.to_markdown({**out, "answers_by": "nurse"})
 

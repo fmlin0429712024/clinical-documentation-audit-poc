@@ -3,7 +3,7 @@
 
   cdi-audit check RECORD.json       every deterministic rule against the whole record
   cdi-audit evidence RECORD.json    the treatments with low blood pressure, ready for the judgment skill
-  cdi-audit score CARD ITEM=WORKER/REVIEWER ...    the scorecard: pass, or to the nurse
+  cdi-audit score CARD ITEM=WORKER/REVIEWER ...    the scorecard: pass, finding, or nurse
       e.g. score hypotension response=done/done physician=excused/not_done ...
 """
 import json
@@ -14,7 +14,7 @@ import yaml
 
 RULES = Path(__file__).resolve().parents[1] / "rules"
 STATUSES = {"done", "not_done", "excused"}
-ORDINARY_LIMIT = 2  # this many ordinary problems send the record to the nurse
+ORDINARY_LIMIT = 2  # this many disputed ordinary items send the treatment to the audit nurse
 
 
 def load_rules() -> dict:
@@ -80,25 +80,30 @@ def evidence_sets(record: dict) -> list[dict]:
             if any(systolic(e) < low for e in readings(t))]
 
 
+def verdict(status) -> str | None:
+    """done and excused both mean the item is fine. None = no usable status."""
+    return {"done": "ok", "excused": "ok", "not_done": "problem"}.get(status)
+
+
 def score(card_name: str, worker: dict, reviewer: dict) -> dict:
     """The scorecard. worker and reviewer map each item to a status.
 
-    An item is a problem when either of them says not_done, or gives no usable status.
-    One critical problem, or ORDINARY_LIMIT ordinary ones, sends the whole record to the nurse.
+    Two separate questions. Did they agree? If not, the audit nurse decides: one disputed critical item, or
+    ORDINARY_LIMIT disputed ordinary ones. If they did, the case is settled: a finding, or a pass.
+    How serious the case is does not matter here. Two auditors who agree on a bad case need no help.
     """
     card = load_cards().get(card_name)
     if card is None:
-        return {"result": "nurse", "score": None, "critical": ["unknown card"], "ordinary": [], "disputed": []}
-
-    def problem(item: str) -> bool:
-        return any(s.get(item) not in STATUSES or s[item] == "not_done" for s in (worker, reviewer))
-    problems = [i for i in card["items"] if problem(i)]
-    critical = [i for i in problems if card["items"][i].get("critical")]
-    ordinary = [i for i in problems if i not in critical]
-    total = len(card["items"])
-    return {"result": "nurse" if critical or len(ordinary) >= ORDINARY_LIMIT else "pass",
-            "score": f"{total - len(problems)}/{total}", "critical": critical, "ordinary": ordinary,
-            "disputed": [i for i in card["items"] if worker.get(i) != reviewer.get(i)]}
+        return {"result": "nurse", "score": None, "disputed": ["unknown card"], "problems": []}
+    items = card["items"]
+    pairs = {i: (verdict(worker.get(i)), verdict(reviewer.get(i))) for i in items}
+    disputed = [i for i, (w, r) in pairs.items() if w is None or w != r]
+    problems = [i for i, pair in pairs.items() if pair == ("problem", "problem")]
+    critical = [i for i in disputed if items[i].get("critical")]
+    escalate = critical or len(disputed) >= ORDINARY_LIMIT
+    return {"result": "nurse" if escalate else "finding" if problems else "pass",
+            "score": f"{len(items) - len(problems) - len(disputed)}/{len(items)}",
+            "problems": problems, "disputed": disputed}
 
 
 def score_args(card: str, pairs: list[str]) -> dict:

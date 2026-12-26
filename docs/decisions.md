@@ -4,7 +4,7 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 
 | Date | Hypothesis / eval | Measured | Decision | Why |
 |---|---|---|---|---|
-| 2026-12-25 | First version, 3 situations, 12 cases x 3 runs, Haiku | Worker 140/144, reviewer 143/144, silent miss 1/144, escalated 3/36 | **pivot** | The numbers were good, but any single dispute went to the nurse, and the answers had no reasons. Replaced by the scorecard below; the two scores cannot be compared |
+| 2026-12-25 | First version, 3 situations, 12 cases x 3 runs, Haiku | Worker 140/144, reviewer 143/144, silent miss 1/144, escalated 3/36 | **pivot** | The numbers were good, but any single dispute went to the nurse, however small, and the answers had no reasons. Replaced by the scorecard below; the two scores cannot be compared |
 | 2026-12-25 | First live audits, by hand, demo record (6 events, 24 points) | Opus: worker 24/24, reviewer 24/24. Haiku: worker 24/24, reviewer 23/24, 1 case escalated | continue | One run each, and the 6 easier cases. The miss was caught and escalated; its rule ("monitored" is not a finding) went onto the reviewer's list |
 | 2026-12-25 | First scored run, 12 cases x 1 run, Haiku | Worker 46/48, reviewer 45/48, silent miss 1/48 (2%), escalated 1/12 (8%) | continue | Inside both proposed lines, but one run only. Misses: `refusal-offered-only`, `cont-vague-change` |
 
@@ -26,8 +26,9 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 |---|---|---|
 | One situation, polished | One example that explains itself beats three that don't. The others are parked in `docs/parked/` | - |
 | Three marks, no points | Nobody can say why a 7 is not an 8. `excused` holds the judgment | Rubric grading |
-| Critical and ordinary items | One critical problem decides. One ordinary slip does not deserve a nurse | Explicit escalation criteria (CCAR-F 5.2) |
-| Two ordinary problems, not 10% | With five ordinary items, 10% would mean every single slip goes to the nurse | - |
+| Critical and ordinary items | One critical dispute decides. One ordinary dispute does not deserve a nurse | Explicit escalation criteria (CCAR-F 5.2) |
+| Escalate on disputes, not on bad cases | A problem both agree on is a finding, however serious. The nurse is for what the AI cannot settle | Human in the loop |
+| Two ordinary disputes, not 10% | With five ordinary items, 10% would send her every single one | - |
 | The nurse gets the whole log | No item can be judged out of context | Structured handoff |
 | Confidence is counted, not asked for | Agreement with the reference, item by item | Calibration on labelled cases (CCAR-F 5.5) |
 | Taught examples and exam cases are separate | Otherwise the score only shows memory | Held-out evaluation |

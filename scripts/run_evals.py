@@ -112,11 +112,15 @@ def run_judge(gold: dict, runs: int, model: str, ask) -> dict:
         sheet = ask(worker_prompt, packet, model)
         worker = statuses(sheet)
         reviewer = statuses(ask(reviewer_prompt, {**packet, "worker_sheet": sheet}, model))
-        got = cdi_audit.score(gold["card"], worker, reviewer)["result"]
+        scored = cdi_audit.score(gold["card"], worker, reviewer)
         answers = statuses({"items": case["answers"]})
-        return {"case": case["id"], "expected": case["result"], "got": got,
-                "worker": {i: worker.get(i) == a for i, a in answers.items()},
-                "reviewer": {i: reviewer.get(i) == a for i, a in answers.items()}}
+        # Both agreed, nobody was told, and both were wrong.
+        unseen = [] if scored["result"] == "nurse" else [
+            i for i, a in answers.items() if i not in scored["disputed"]
+            and cdi_audit.verdict(worker.get(i)) != cdi_audit.verdict(a)]
+        return {"case": case["id"], "expected": case["result"], "got": scored["result"], "unseen": unseen,
+                "worker": {i: cdi_audit.verdict(worker.get(i)) == cdi_audit.verdict(a) for i, a in answers.items()},
+                "reviewer": {i: cdi_audit.verdict(reviewer.get(i)) == cdi_audit.verdict(a) for i, a in answers.items()}}
 
     with ThreadPoolExecutor(4) as pool:
         trials = list(pool.map(judge, gold["cases"] * runs))
@@ -128,15 +132,14 @@ def summarize(trials, card, runs, model, answers_by) -> dict:
     def rate(hits):
         hits = list(hits)
         return {"n": sum(hits), "of": len(hits), "rate": round(sum(hits) / len(hits), 3)}
-    bad = [t for t in trials if t["expected"] == "nurse"]
-    good = [t for t in trials if t["expected"] == "pass"]
     return {"answers_by": answers_by, "model": model, "runs": runs,
-            "missed": rate(t["got"] == "pass" for t in bad),
-            "sent_for_nothing": rate(t["got"] == "nurse" for t in good),
+            "missed": rate(bool(t["unseen"]) for t in trials),
+            "escalated": rate(t["got"] == "nurse" for t in trials),
             "agreement": {i: {"critical": bool(card["items"][i].get("critical")),
                               **{who: rate(t[who][i] for t in trials) for who in ("worker", "reviewer")}}
                           for i in card["items"]},
-            "wrong_results": sorted({f"{t['case']}: got {t['got']}" for t in trials if t["got"] != t["expected"]}),
+            "missed_items": sorted({f"{t['case']}.{i}" for t in trials for i in t["unseen"]}),
+            "escalated_cases": sorted({t["case"] for t in trials if t["got"] == "nurse"}),
             "wrong_items": {who: sorted({f"{t['case']}.{i}" for t in trials for i, ok in t[who].items() if not ok})
                             for who in ("worker", "reviewer")}}
 
@@ -148,14 +151,15 @@ def to_markdown(s: dict) -> str:
     if s["answers_by"] != "nurse":
         lines += [f"Reference answers written by {s['answers_by']}, not reviewed by a clinician.", ""]
     lines += ["| The two numbers | Result | Should be |", "|---|--:|---|",
-              f"| **Missed**: needed the nurse, but passed | {show(s['missed'])} | close to 0 |",
-              f"| **Sent for nothing**: fine, but sent to the nurse | {show(s['sent_for_nothing'])} | low |", "",
+              f"| **Missed**: both were wrong together, so nobody was told | {show(s['missed'])} | close to 0 |",
+              f"| **Escalated**: they disagreed, so the audit nurse decides | {show(s['escalated'])} | low |", "",
               "Agreement with the reference, item by item. This is the measured confidence:", "",
               "| Item | Weight | Worker | Reviewer |", "|---|---|--:|--:|"]
     for item, v in s["agreement"].items():
         weight = "critical" if v["critical"] else "ordinary"
         lines.append(f"| {item} | {weight} | {show(v['worker'])} | {show(v['reviewer'])} |")
-    lines += ["", "- Wrong results: " + (", ".join(s["wrong_results"]) or "none")]
+    lines += ["", "- Missed: " + (", ".join(s["missed_items"]) or "none"),
+              "- Escalated: " + (", ".join(s["escalated_cases"]) or "none")]
     lines += [f"- {who.capitalize()} items to look at: " + (", ".join(v) or "none") for who, v in s["wrong_items"].items()]
     return "\n".join(lines)
 
