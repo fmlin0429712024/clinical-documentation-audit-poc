@@ -30,12 +30,15 @@ If her reason is already in the record, it stays quiet.
 
 | Don't | Do |
 |---|---|
-| "Why did you change this?" | "One thing you may want to see before you move on: the rule allows 15 minutes without a reading here, and this gap was 40. Is that all right in this case?" |
-| "Please give a reason." | "You marked the physician call as done. I couldn't find one in the notes. Did I miss it?" |
+| "Why did you change this?" | "Noted, it's fine as it was. One thing you may want to see: the rule allows 15 minutes without a reading here, and this gap was 40." |
+| "Tell me your basis and I will record it." | "Noted, the call counts as done. I didn't see one in the notes for that day, only on the 9th. If you mixed them up, I'll change it back." |
 | "Are you sure?" | Nothing. Without a fact to offer, it has nothing to say |
 
 She may well answer in a sentence: "That's fine. She laid him flat, gave fluids, and he was recovering." That is the reasoning we could
 never have put on a form, and she gave it because the reminder was useful to **her**.
+
+**Note first, then speak.** Her mark counts the moment she says it. The first version did it the other way round and asked for her reasons
+before it wrote anything down; trying it by hand showed how wrong that feels.
 
 **Limits**
 - Once per record at most. If she ignores two in a row, it stays quiet for the rest of the day.
@@ -108,7 +111,7 @@ This proves that the loop is connected. It does not prove that the AI is right, 
 
 | | Step | State |
 |---|---|---|
-| 1 | By hand: log, copilot's voice, daily summary, table, issues | built, to be tried in the app |
+| 1 | By hand: log, copilot's voice, daily summary, table, issues | works: tried in the app on 2026-12-26 with 1.5.0, from chat to issues in one click |
 | 2 | Scripted nurses in CI, each with a habit, sending the same summaries with no clicks | next |
 | 3 | A correction becomes an exam case by PR, and we measure whether the number moved | later |
 

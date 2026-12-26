@@ -39,7 +39,7 @@ def test_a_correction_travels_from_her_chat_to_an_issue(record, tmp_path):
     assert intake_feedback.add_row(table, s)
     assert not intake_feedback.add_row(table, s), "the same summary counts once"
     header, row = table.read_text().splitlines()
-    assert header.startswith("date,nurse,audits,changed") and ",Lisa,1,1,1,1.5.0," in row
+    assert header.startswith("date,nurse,records_audited,records_changed,marks_changed") and ",Lisa,1,1,1,1.5.0," in row
     title, text = intake_feedback.correction_issue(s["corrections"][0], s, "7")
     assert title == "Lisa corrected physician: AI said not_done, she said done"
     assert "She called" in text

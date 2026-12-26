@@ -12,6 +12,15 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 | 2026-12-25 | First live audits, by hand, demo record (6 events, 24 points) | Opus: worker 24/24, reviewer 24/24. Haiku: worker 24/24, reviewer 23/24, 1 case escalated | continue | One run each, and the 6 easier cases. The miss was caught and escalated; its rule ("monitored" is not a finding) went onto the reviewer's list |
 | 2026-12-25 | First scored run, 12 cases x 1 run, Haiku | Worker 46/48, reviewer 45/48, silent miss 1/48 (2%), escalated 1/12 (8%) | continue | Inside both proposed lines, but one run only. Misses: `refusal-offered-only`, `cont-vague-change` |
 
+## Rulings on what the experts changed
+
+A correction is evidence, not yet the standard. Someone decides, and merging the PR is the decision. The nurses are fictional.
+
+| Date | What she changed | Ruling | Why | What we did |
+|---|---|---|---|---|
+| 2026-12-26 | [#51](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/51) Lisa: the physician was called, it just wasn't written down | **The card stays** | We audit what is written, or nobody can check it. The card already says so: silence is `not_done` | The assistant now points out that the nurse who was there can add a late entry |
+| 2026-12-26 | [#50](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/50) Lisa: a 40-minute gap in the readings was fine, she was busy treating | **The rule stays** | The gap is a fact, and her judgment of the care is recorded next to it. One case is not a pattern | Nothing yet. If other nurses say the same, we decide whether the rule needs an exception |
+
 ## Design decisions in the rebuild (2026-12-25)
 
 | Decision | Why | Pattern |

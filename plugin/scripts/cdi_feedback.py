@@ -90,7 +90,7 @@ def summary(log: list[dict], report: str, version: str, nurse: str) -> dict:
 
 
 def body(s: dict) -> str:
-    lines = [f"**{s['nurse']}: {s['audits']} audited, {s['changed']} changed.** Plugin {s['plugin']}.", ""]
+    lines = [f"**{s['nurse']}: {s['audits']} audited, {s['changed']} with changes, {len(s['corrections'])} marks changed.** Plugin {s['plugin']}.", ""]
     if s["corrections"]:
         lines += ["| Case | Item | AI | Nurse | Kind | Reason |", "|---|---|---|---|---|---|"]
         lines += [f"| {c['case']} | {c['item']} | {c['ai']} | {c['nurse']} | {c['kind']} | {c['reason'].replace('|', '/')} |"
