@@ -28,7 +28,7 @@ One line per round. Newest first. A round ends when a hypothesis or an eval run 
 
 | Decision | Why | Pattern |
 |---|---|---|
-| One situation, polished | One example that explains itself beats three that don't. The others are parked in `docs/parked/` | - |
+| One situation, polished | One example that explains itself beats three that don't. The others are in the git history, before the PDLC layout | - |
 | Three marks, no points | Nobody can say why a 7 is not an 8. `excused` holds the judgment | Rubric grading |
 | Critical and ordinary items | One critical dispute decides, whatever the score | Explicit escalation criteria (CCAR-F 5.2) |
 | Escalate on disputes, not on bad cases | A problem both agree on is a finding, however serious. The nurse is for what the AI cannot settle | Human in the loop |

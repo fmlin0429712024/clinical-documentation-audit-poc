@@ -7,12 +7,13 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 - **One right answer -> code.** `plugin/scripts/cdi_audit.py` + `plugin/rules/deterministic.yaml`. No LLM.
 - **No right answer -> judgment.** Worker (`judge-documentation`) -> independent reviewer (`audit-reviewer`) -> code fills in
   the scorecard -> pass, finding, or (when the two disagree) the audit nurse reads the whole log. One situation for now: low blood pressure,
-  `plugin/rules/use-cases/hypotension.yaml`. How scoring works: `docs/scorecard.md`.
+  `plugin/rules/use-cases/hypotension.yaml`. How scoring works: `docs/3-evaluate/scorecard.md`.
 
 ## House rules (same as the sibling repos)
 - **One issue = one PR.** A human merges and releases. AI never does, and never pushes to `main`.
-- **Small and textbook.** Every manual trigger is in `docs/switches.md`.
-- **Start from the brief and a hypothesis** (`docs/brief.md`) with a pass line and a kill line (`evals/hypotheses.yaml`). The loop is in `docs/pdlc.md`.
+- **Small and textbook.** Every manual trigger is in `docs/2-build/how-we-build.md`.
+- **Start from the PRD** (`docs/1-inception/prd.md`): each hypothesis has a pass line and a kill line.
+- **Docs follow the product loop.** Five numbered folders in `docs/`, one per step. A new page goes into its step, or it isn't needed.
 - **Measure, then decide.** Compare versions over at least 3 runs. A change in `plugin/` comes with its eval cases. A dropped score is a failing test.
 - **Workflows decide when, skills decide how.** No prompt text in workflows or scripts.
 - **Name the pattern** behind a design choice, in `docs/decisions.md`.
@@ -33,7 +34,7 @@ Portfolio showcase: a governed audit of hemodialysis notes, shipped as a Claude 
 - `evals/` = cases, reference answers, baseline. Never shipped
 
 ## Testing
-Three steps: by hand, headless, CI. Follow `docs/testing.md`, and add to its last section when a run teaches something new.
+Three steps: by hand, headless, CI. Follow `docs/3-evaluate/testing.md`, and add to its last section when a run teaches something new.
 
 ## Commands
 `pip install pytest pyyaml ruff`

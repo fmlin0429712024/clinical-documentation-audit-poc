@@ -195,3 +195,10 @@ def test_skill_frontmatter_and_paths():
         assert meta["name"] == (f.parent.name if f.name == "SKILL.md" else f.stem) and meta["description"]
         for path in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", f.read_text()):
             assert (ROOT / "plugin" / path).exists(), f"{f}: {path}"
+
+
+def test_every_link_between_pages_works():
+    for page in [p for p in ROOT.rglob("*.md") if not {"dist", ".git"} & set(p.parts)]:
+        for link in re.findall(r"\]\(([^)#\s]+)", page.read_text()):
+            if not link.startswith(("http", "mailto")):
+                assert (page.parent / link).exists(), f"{page.relative_to(ROOT)}: {link}"

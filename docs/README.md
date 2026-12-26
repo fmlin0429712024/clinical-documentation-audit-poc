@@ -1,0 +1,36 @@
+# The product, step by step
+
+Each folder is one step of the product development life cycle (PDLC). SDLC asks *is it built right?* and lives in step 2.
+PDLC asks *is it worth building, and is it working?* and is the whole loop.
+
+```mermaid
+flowchart LR
+  A["1 Inception<br/>problem, pass line, kill line"] --> B["2 Build<br/>issue, PR, CI"]
+  B --> C["3 Evaluate<br/>scoreboard"]
+  C -- not yet --> B
+  C --> D["4 Deliver<br/>versioned plugin"]
+  D --> E["5 Operate<br/>audit nurse's rulings"]
+  E -- "continue or pivot" --> A
+  E -- kill --> F["Retire"]
+```
+
+| Step | Question | Open this | State |
+|---|---|---|---|
+| **1. Inception** | Is it worth building, and what would change our mind? | [PRD](1-inception/prd.md) | done |
+| **2. Build** | Is each change built right? | [How we build](2-build/how-we-build.md) | done |
+| **3. Evaluate** | Is it good enough? | [How scoring works](3-evaluate/scorecard.md), [how to run it](3-evaluate/testing.md), [scoreboard](../evals/scoreboard.md) | first round done |
+| **4. Deliver** | Can someone else install it? | [How we release](4-deliver/release.md) | ready, **never used yet** |
+| **5. Operate** | What happens on cases we never wrote? | [Feedback after release](5-operate/feedback.md) | **not built yet** |
+
+After every round we write one line in the [decision log](decisions.md): continue, pivot or kill, with the number behind it.
+
+First pass: every step exists in its simplest form. Depth comes in later rounds.
+
+## The two bets
+
+| | Pass | Kill | Now (plugin 1.4.0, two runs) |
+|---|---|---|---|
+| **H1. Can we trust it?** Missed | 5% or less | 20% or more | about 12%: pivot |
+| **H2. Is it worth having?** Escalated | 20% or less | 50% or more | about 3%: inside the pass line |
+
+They are read together. Sending everything to the nurse would pass the first and kill the second.

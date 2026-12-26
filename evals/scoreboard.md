@@ -8,7 +8,7 @@ mean something together: if the two AIs simply grow more alike, **escalated** fa
 - **Practice / locked**: we study our mistakes on the practice pile. The locked pile is only ever scored, so it shows whether
   the AI learned the idea or memorised the cases.
 
-Add a row with `python3 scripts/run_evals.py judge --record`. How the scoring works: [`docs/scorecard.md`](../docs/scorecard.md).
+Add a row with `python3 scripts/run_evals.py judge --record`. How the scoring works: [`docs/3-evaluate/scorecard.md`](../docs/3-evaluate/scorecard.md).
 
 | Date | Plugin | Model | Treatments x runs | Missed, practice | Missed, locked | Escalated, practice | Escalated, locked | Answers by |
 |---|---|---|--:|--:|--:|--:|--:|---|

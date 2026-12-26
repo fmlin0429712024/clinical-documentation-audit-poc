@@ -4,6 +4,8 @@
 
 A governed AI audit of dialysis notes. It ships as a Claude Code plugin and is measured on every change.
 
+**Follow it step by step:** [1 Inception](docs/1-inception/prd.md) · [2 Build](docs/2-build/how-we-build.md) · [3 Evaluate](docs/3-evaluate/scorecard.md) · [4 Deliver](docs/4-deliver/release.md) · [5 Operate](docs/5-operate/feedback.md)
+
 ## The idea
 
 **Some questions have one right answer. Some don't. They need different machinery.**
@@ -37,7 +39,7 @@ A dispute on a critical item, or agreement under 85%, goes to a person.
 
 The middle row is why both halves are needed: every box was ticked, and nobody helped the patient.
 
-[How the scoring works, and how it maps to the Claude Certified Architect exam guide](docs/scorecard.md)
+[How the scoring works, and how it maps to the Claude Certified Architect exam guide](docs/3-evaluate/scorecard.md)
 
 ## How it is measured
 
@@ -69,14 +71,10 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 | Path | What |
 |---|---|
 | [`plugin/`](plugin/) | The product: skills, reviewer agent, rules and the use-case card as YAML |
-| [`evals/`](evals/) | Cases, reference answers, hypotheses, baseline |
+| [`evals/`](evals/) | Exam cases, reference answers, scoreboard |
 | [`.github/`](.github/) | When things run: CI, evals, AI review, release |
-| [`docs/brief.md`](docs/brief.md) | The problem, who decides what, the scope, and the lines for success |
-| [`docs/pdlc.md`](docs/pdlc.md) | The whole product loop on one page, from hypothesis to retirement, and what is still missing |
-| [`docs/scorecard.md`](docs/scorecard.md) | How an open question gets a score, and what the words mean |
+| [`docs/`](docs/) | The product, step by step: inception, build, evaluate, deliver, operate |
 | [`docs/decisions.md`](docs/decisions.md) | What was measured and decided, and the pattern behind each design choice |
-| [`docs/switches.md`](docs/switches.md) | Every manual trigger and its cost |
-| [`docs/safety-and-governance.md`](docs/safety-and-governance.md) | What real use would require first |
 
 The earlier version, with separate Skills, Claude API and Agent SDK builds, is frozen in release [`v0.9-legacy`](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases/tag/v0.9-legacy).
 
