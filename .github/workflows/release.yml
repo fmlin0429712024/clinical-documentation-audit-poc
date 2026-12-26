@@ -18,6 +18,6 @@ jobs:
       - name: Scoreboard, including held-out cases
         run: python scripts/run_evals.py rules --gate --held-out
       - run: python scripts/build_plugin.py
-      - name: Attach to the release
+      - name: Attach the plugin and the record to try it on
         env: {GH_TOKEN: "${{ github.token }}"}
-        run: gh release upload "${{ github.event.release.tag_name }}" dist/cdi-audit-*.zip --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/cdi-audit-*.zip data/synthetic-record.json --clobber
