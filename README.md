@@ -9,8 +9,8 @@
 A dialysis patient is treated three times a week, for about four hours each time, and every treatment leaves a log. A clinic with 100 patients
 writes about 1,300 of them a month.
 
-Someone has to check them. If a patient's blood pressure stayed low for hours, did anyone act? Was the physician called? **If it isn't written
-down, nobody can show that it was done,** and that matters for the patient's safety, for inspections and for payment.
+Every log has to be audited against the clinic's written procedures (SOPs). If a patient's blood pressure stayed low for hours, did anyone act? Was the physician called? **If it isn't written
+down, nobody can show that it was done.** Patient safety, inspections and payment all depend on it.
 
 Today expert nurses read those logs by hand. It is slow, most of what they read is fine, and two good nurses can still disagree on the hard ones.
 
@@ -30,6 +30,8 @@ The AI never makes a clinical, coding, billing or payment decision.
 
 **The hard part isn't building this. It is knowing whether to trust it, and making it better once it is in use.** That is what the rest of this page is
 about.
+
+*Facing a problem like this in your organization? [Let's talk](mailto:fmlin429@gmail.com).*
 
 ## How we know it works, and keep it working
 
