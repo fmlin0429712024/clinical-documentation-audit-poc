@@ -54,7 +54,7 @@ def test_route():
 
 
 def test_route_from_the_command_line():
-    line = "recognized=documented/documented action=documented/documented physician=evidence_gap/evidence_gap".split()
+    line = ["recognized=documented/documented", "action=documented/documented", "physician=evidence_gap/evidence_gap"]
     # The real first disagreement, 2026-02-04: the reviewer accepted "monitored" as a reassessment.
     dispute = cdi_audit.route_args("hypotension", [*line, "reassessed=evidence_gap/documented"])
     assert dispute == {"route": "escalate_to_nurse", "disagree_on": ["reassessed"]}
