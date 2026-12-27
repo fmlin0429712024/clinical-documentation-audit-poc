@@ -26,8 +26,10 @@ The result is an issue someone can act on, not a comment someone has to interpre
 
 | Stage | The AI | The expert audit nurse |
 |---|---|---|
-| **1. Assist** | Audits first and gives its reasons | Reads every audit and corrects it |
-| 2. Exceptions | Settles the items that have proved themselves | Reads disputes, unproven items, and a random sample |
+| **1. Human in the loop** (now) | Audits first and gives its reasons | Reads every audit and corrects it |
+| 2. Human on the loop (later) | Settles the items that have proved themselves. An evaluator AI flags what looks doubtful | Reads what is flagged, unproven items, and a random few of the rest |
+
+How the two stages are measured: [two kinds of evals](../3-evaluate/two-evals.md).
 
 - **One item at a time.** "Did anyone act?" may be ready long before "was the reason good enough?"
 - **It can go back.** If the sample starts to disagree, the item returns to the nurse.

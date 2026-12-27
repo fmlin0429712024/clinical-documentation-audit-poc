@@ -45,9 +45,9 @@ The lines were set before the result. H1 is not there yet, so we adjust and go r
 - **Minutes per audit.** Without it, "it saves time" is an opinion.
 - **How often two expert nurses give the same verdict.** That is the ceiling. If they agree on 90%, nobody can ask the AI for 99%.
 
-**Measured how?** One evaluation loop, in two places, with the same eight items:
+**Measured how?** [Two kinds of evals](../3-evaluate/two-evals.md), with the same eight items:
 
-| | Before release: the exam | After release: real use |
+| | Offline evals, before release | Online evals, after release |
 |---|---|---|
 | Who knows the answer | We do. We wrote the cases | Nobody, until the expert nurse rules |
 | Its job | A gate: may this version ship? | A watch: is it still good, and what did we not think of? |

@@ -25,14 +25,14 @@ flowchart LR
 |---|---|---|---|
 | **1. Inception** | Is it worth building, and what would change our mind? | [Vision](1-inception/vision.md), [PRD](1-inception/prd.md) | done |
 | **2. Build** | Is each change built right? | [How we build](2-build/how-we-build.md) | done |
-| **3. Evaluate** | Is it good enough? | [How scoring works](3-evaluate/scorecard.md), [how to run it](3-evaluate/testing.md), [scoreboard](../evals/scoreboard.md) | first round done |
+| **3. Evaluate** | Is it good enough? | [Two kinds of evals](3-evaluate/two-evals.md), [how scoring works](3-evaluate/scorecard.md), [how to run it](3-evaluate/testing.md), [scoreboard](../evals/scoreboard.md) | first round done |
 | **4. Deliver** | Can someone else install it? | [How we release](4-deliver/release.md) | installed and tried as a customer; see [releases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases) |
 | **5. Operate** | What happens on cases we never wrote? | [Feedback after release](5-operate/feedback.md), [the first turn](5-operate/first-turn.md) | works by hand, and with five scripted nurses in CI |
 
 After every round we write one line in the [decision log](decisions.md): continue, pivot or kill, with the number behind it.
 
-**Steps 3 and 5 are one evaluation loop.** Before release an exam gives the answers; after release the expert nurse does. Her
-corrections become the next exam.
+**Steps 3 and 5 are the [two kinds of evals](3-evaluate/two-evals.md).** Offline, before release, the answers are known. Online, after release, they
+aren't, and the expert's corrections become the next answers.
 
 First pass: every step exists in its simplest form. Depth comes in later rounds.
 

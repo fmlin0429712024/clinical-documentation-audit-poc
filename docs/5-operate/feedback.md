@@ -1,8 +1,8 @@
-# Feedback after release
+# Online evals: feedback after release
 
 **Working,** by hand and with five scripted nurses. What it found the first day: [the first turn](first-turn.md).
 
-Before release we wrote the cases, so we know the answers. After release nobody does, until the expert rules. This page is how
+Our [online evals](../3-evaluate/two-evals.md), with the human in the loop. Before release we wrote the cases, so we know the answers. After release nobody does, until the expert rules. This page is how
 her rulings come back to us.
 
 ## Who uses it
