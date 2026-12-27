@@ -36,7 +36,7 @@ about.
 
 ## How we know it works, and keep it working
 
-![The product loop, PRD, evals, release, feedback, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/flywheel.svg)
+![The product loop, PRD, offline evals, release, online evals, with the engineering loop, issue, PR, CI, merge, inside it](docs/images/flywheel.svg)
 
 **Blue is the product loop (PDLC). Dashed is the engineering loop (SDLC),** inside it. For an AI product the second is not enough: code that
 passes every test can still judge badly. So quality is a number, earned before release and watched after it.
@@ -56,9 +56,23 @@ One story, then numbers. Each hypothesis has a line for going on and a line for 
 They pull against each other: send everything to the nurse and nothing is missed, but then why have the AI? The PRD also says what has to be true
 before each step of going live, from five nurses to the whole team. [Read the PRD](docs/1-inception/prd.md)
 
-## 2. Evals for a question with no right answer
+## 2. Two kinds of evals
 
-"Pressure stayed low for four hours. Did the nurse do enough?" Two good nurses can disagree. So how do you score an AI on it?
+Before release we know the answers, because they were written in advance. In a real project, experts write them with us. After release nobody has them. Same standard, different job:
+
+| | Offline evals | Online evals |
+|---|---|---|
+| **When** | Before release, in place of QA | After release, every day |
+| **Answers** | Known: the gold set | None. The gold set is only a reference |
+| **Decides** | May this version ship? | Where should the expert look, and what do we fix? |
+
+![Offline evals compare the AI with known answers before release. Online evals work without answers after release: today a nurse reads every result, later an evaluator AI picks what she reads](docs/images/two-evals.svg)
+
+[The two kinds, side by side](docs/3-evaluate/two-evals.md)
+
+### Offline: scoring a question two experts could argue about
+
+"Pressure stayed low for four hours. Did the nurse do enough?" How do you score an AI on that?
 
 1. **Split it.** One big question becomes eight small ones. Each gets `done`, `not_done` or `excused`, never a 1 to 10: nobody can say why a
    7 is not an 8.
@@ -79,9 +93,9 @@ The design lines up with the Claude Certified Architect exam guide:
 
 [How the scoring works](docs/3-evaluate/scorecard.md) · [Scoreboard](evals/scoreboard.md)
 
-## 3. A flywheel that turns, and a way to rehearse it
+### Online: an expert corrects it while she works
 
-After release nobody has the answers, until an expert corrects the AI. So correcting it has to cost her nothing. **No form, no button:**
+Today the human is in the loop: she reads every result. Each correction is an answer we didn't have, so giving it has to cost her nothing. **No form, no button:**
 
 | The audit nurse | What happens |
 |---|---|
@@ -90,6 +104,8 @@ After release nobody has the answers, until an expert corrects the AI. So correc
 | "I'm Lisa. Wrap up the day." | One link. She presses **Create** |
 | | GitHub adds a row to the [daily table](feedback/) and opens an issue per correction. No patient record is sent |
 
+## 3. Rehearsing the flywheel
+
 **First one person did this by hand. Then we made it scale.** Those lines became [scripts](evals/nurses.yaml), and five nurses now hold whole
 conversations with the real product in CI. Lisa agrees with everything, Sherry never explains herself, Sharon forgives a broken rule, Maria mixes
 up the days, Grace wants everything done twice.
@@ -97,7 +113,8 @@ up the days, Grace wants everything done twice.
 They earned their place at once. A fix that had passed by hand failed in two of their five conversations, and pointed us to the real cause:
 an instruction can be ignored, a structure can't. [The story of the first turn](docs/5-operate/first-turn.md) · [How feedback works](docs/5-operate/feedback.md)
 
-**Next:** an accepted correction joins the gold set, and we see whether the score moves.
+**Next:** an accepted correction joins the gold set, and we see whether the score moves. **Later:** the human moves from *in* the loop to *on* the loop. An
+evaluator AI checks every result, and she reads only the doubtful ones and a random few of the rest.
 
 ## Where it stands
 

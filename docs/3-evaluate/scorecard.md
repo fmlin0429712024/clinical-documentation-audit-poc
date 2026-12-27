@@ -11,6 +11,8 @@ believe that result.
 | **Scorecard** | one treatment | Do the two AIs agree, or must a person decide? |
 | **Scoreboard** | the whole system | How good are the AIs, and are they getting better? |
 
+This page is the [offline](two-evals.md) half: how one treatment is scored, and how the scores are checked against the gold set.
+
 Simplified on purpose: one situation, eight items, two rules, two numbers.
 
 The whole audit in one picture. This page is about the lower half.
