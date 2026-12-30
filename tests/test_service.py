@@ -66,3 +66,17 @@ def test_schema_offers_only_the_marks_the_card_allows():
     assert set(items) == set(audit.NAMES)
     assert items["symptoms"]["properties"]["status"]["enum"] == ["done", "not_done"]
     assert "excused" in items["physician"]["properties"]["status"]["enum"]
+
+
+def test_the_evals_ask_gemini_the_way_the_service_does(monkeypatch):
+    import types
+
+    import run_evals
+    asked = []
+
+    def connect(model):
+        return lambda system, content, schema: asked.append((model, schema)) or {}
+    monkeypatch.setitem(sys.modules, "gemini", types.SimpleNamespace(connect=connect))
+    card = audit.cdi_audit.load_cards()["hypotension"]
+    run_evals.ask_gemini()("s", {"card": card}, "some-model")
+    assert asked == [("some-model", audit.sheet_schema(card))]
