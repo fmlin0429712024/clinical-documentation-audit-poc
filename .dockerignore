@@ -1,0 +1,7 @@
+# Only what the image copies. No git history, no exam answers, no local keys.
+*
+!plugin
+!service
+!data/batch
+**/__pycache__
+**/.env

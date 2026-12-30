@@ -1,0 +1,89 @@
+{
+  "dataset_notice": "Fully fictional mock data created solely for this public POC. Not derived from any patient, provider, or client system.",
+  "record_id": "SYN-ICHD-0101",
+  "patient": {
+    "synthetic_patient_id": "PT-SYN-3101",
+    "age_band": "60-69",
+    "care_modality": "in-center hemodialysis",
+    "nursing_notes": [
+      {
+        "note_date": "2026-04-01",
+        "note": "Diet reviewed."
+      },
+      {
+        "note_date": "2026-04-03",
+        "note": "Access site clean."
+      },
+      {
+        "note_date": "2026-04-06",
+        "note": "No complaints."
+      }
+    ]
+  },
+  "clinical_treatments": [
+    {
+      "treatment_date": "2026-04-06",
+      "scheduled_minutes": 240,
+      "completed_minutes": 240,
+      "status": "completed",
+      "log": [
+        {
+          "minute": 0,
+          "bp": "128/74"
+        },
+        {
+          "minute": 60,
+          "bp": "122/70"
+        },
+        {
+          "minute": 120,
+          "bp": "118/70"
+        },
+        {
+          "minute": 180,
+          "bp": "121/72"
+        },
+        {
+          "minute": 240,
+          "bp": "124/74",
+          "note": "Complete."
+        }
+      ]
+    },
+    {
+      "treatment_date": "2026-04-08",
+      "scheduled_minutes": 240,
+      "completed_minutes": 240,
+      "status": "completed",
+      "log": [
+        {
+          "minute": 0,
+          "bp": "126/74"
+        },
+        {
+          "minute": 60,
+          "bp": "104/62"
+        },
+        {
+          "minute": 90,
+          "bp": "86/50",
+          "note": "Cramping. Fluid removal slowed, 100 ml saline."
+        },
+        {
+          "minute": 100,
+          "bp": "102/60",
+          "note": "Cramp gone."
+        },
+        {
+          "minute": 150,
+          "bp": "112/66"
+        },
+        {
+          "minute": 240,
+          "bp": "116/70",
+          "note": "Complete."
+        }
+      ]
+    }
+  ]
+}

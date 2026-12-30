@@ -41,7 +41,7 @@ model is asked two questions per treatment and nothing else. The report is writt
 | 0 | Plan | This page | done |
 | 1 | **Local, one command.** The harness asks Gemini about the demo record | The report says the same as in part one | done, 30 December |
 | 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | done, 30 December: go on, as a pre-release |
-| 3 | **Local, in a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | It works at `localhost` | |
+| 3 | **Local, in a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | It works at `localhost` | works in Google Cloud Shell, 30 December. Not yet on the laptop |
 | 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | |
 | 5 | **CD.** The tested image goes to Cloud Run, after a person approves | The page opens at a web address, behind a sign-in | |
 | 6 | **Online evals.** Every audit and correction is logged; one page shows the trend | A correction becomes an issue without anyone sending it | |
@@ -69,6 +69,8 @@ One step, one issue, one PR. **Local comes first on purpose:** after that everyt
 ## Notes along the way
 *One line per thing learned, newest first.*
 
+- **30 December:** the container audits four records in about a minute and calls the nurse for one of them: "Standing orders followed" says that something
+  was done, but not what. We wrote that record to be vague, so it shows the queue at work, not how often it fills.
 - **30 December:** Gemini took the exam, three runs. Missed: none of 72 on the practice pile, 5 of 48 (10%) on the locked one. Haiku was at about 12% on the
   locked pile. That is no real difference with this few cases, but it got there with prompts written for Haiku. Neither is under 5%.
 - **30 December:** its one repeated mistake: the worker takes "managed per protocol" as proof that something was done. The reviewer caught it all three times,
