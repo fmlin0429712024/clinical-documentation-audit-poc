@@ -44,15 +44,20 @@ Code counts and opens the issue. AI may suggest the cause and a fix, from her wo
 2. The fix has to pass the offline evals, old cases and new one together. So a fix can't quietly break something else.
 3. It is deployed. **Then we look at the same item again:** did the disputes stop? If not, the issue is opened again. Without this last look it isn't a loop, only a to-do list.
 
-## What this loop can't see
-Only disputes reach her. When both AIs are wrong in the same way, nobody is called and there is no row. That is the Missed number, about 10% now, and no amount of rulings
-brings it down. Only a random few of the passes, read by a person, can find those. They come next, after this loop turns.
+## What this loop can't see: the second loop, spot checks
+Only disputes reach her. When both AIs are wrong in the same way, nobody is called and there is no row. That is the Missed number, about 10% now, and no amount of rulings on
+disputes brings it down. So some of the audits that went through get a second look:
 
-## And the audits nobody escalated?
-They are all in the log, but without a person there is no answer in them. They can tell us that **something changed**, never **who was right**: this week the AIs disagree
-twice as often, or one item suddenly fails everywhere. That is an alarm, and somebody still has to look.
+| What she also gets | Why | What it can't do |
+|---|---|---|
+| **The borderline ones:** passed, but the two AIs differed on one ordinary item (88%, the pass mark is 85%) | The best chance of finding something for her time | Say how often we are wrong. They were picked because they looked weak |
+| **A random few of the rest,** 100% agreement included | The only honest estimate of Missed. Two AIs that make the same mistake agree completely, so it never looks borderline | Find much. Most of them will be fine |
 
-**Skipped for now.** With a handful of fictional records a trend would mean nothing. The rows are kept, so nothing is lost by waiting.
+**She marks first and sees the AIs' marks afterwards.** Otherwise she tends to agree with what is already there. Her row is the same as for a dispute, plus one field: why
+she got it (dispute, borderline or random). The three are never added up into one number.
+
+**This comes second,** after the loop for disputes has turned once. Everything else stays in the log: it can show that something changed, never who was right, so for now it
+simply waits there in case somebody asks.
 
 ## Where it lives
 
@@ -62,6 +67,7 @@ twice as often, or one item suddenly fails everywhere. That is an alarm, and som
 | Their history | A BigQuery table, filled from the log by itself | 2 |
 | The weekly count, and the issue | A scheduled GitHub workflow that may read that one table | 3 |
 | The first ruling in the gold set, and the look back | By pull request | 4 |
+| Spot checks: borderline and random | The same page, the same row | 5 |
 
 With four demo records there is no pattern to find, so step 3 needs made-up volume: a larger batch of fictional records and a scripted nurse, marked as simulated. That
 shows that the loop turns. It says nothing about how often real nurses would disagree.
@@ -78,4 +84,4 @@ Nothing above is about dialysis. For any work that AI does and an expert checks,
 | **5. What does the pattern tell us to fix?** | Whose side she took: prompt, reviewer or card |
 | **6. How do we know the fix worked?** | It passes the exam, and the disputes stop |
 
-And one to ask every time: **what can this loop not see?**
+And one to ask every time: **what can this loop not see?** Here: mistakes both AIs share. That is what the spot checks are for.
