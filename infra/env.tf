@@ -11,12 +11,11 @@ resource "google_project_iam_member" "asks_gemini" {
   member   = google_service_account.run[each.key].member
 }
 
-# --- the service ---
+# --- the service. Private: nobody is given the right to open it, so only the owner of the project can ---
 resource "google_cloud_run_v2_service" "audit" {
   for_each            = var.envs
   name                = "cdi-audit-${each.key}"
   location            = var.region
-  iap_enabled         = true # a Google sign-in stands in front of every page
   deletion_protection = false
 
   template {
@@ -43,29 +42,6 @@ resource "google_cloud_run_v2_service" "audit" {
     ignore_changes = [template[0].containers[0].image, template[0].revision, client, client_version]
   }
   depends_on = [google_project_service.apis]
-}
-
-# --- who may open it ---
-resource "google_project_service_identity" "iap" {
-  provider   = google-beta
-  service    = "iap.googleapis.com"
-  depends_on = [google_project_service.apis]
-}
-
-resource "google_cloud_run_v2_service_iam_member" "iap_may_call" {
-  for_each = var.envs
-  name     = google_cloud_run_v2_service.audit[each.key].name
-  location = var.region
-  role     = "roles/run.invoker"
-  member   = google_project_service_identity.iap.member
-}
-
-resource "google_iap_web_cloud_run_service_iam_member" "viewer" {
-  for_each               = var.envs
-  location               = var.region
-  cloud_run_service_name = google_cloud_run_v2_service.audit[each.key].name
-  role                   = "roles/iap.httpsResourceAccessor"
-  member                 = var.viewer
 }
 
 # --- GitHub's identity for this environment: a new image for this one service, and nothing else in the project ---
