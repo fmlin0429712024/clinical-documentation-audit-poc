@@ -19,7 +19,7 @@ Google Cloud and no AI in the product. This one has the AI and no cloud.
 | | Part one | Part two |
 |---|---|---|
 | **Who starts it** | A nurse, one record at a time | Records come in and are audited, all of them |
-| **What the nurse reads** | Every result | What the two AIs could not settle, and a random few of the rest |
+| **What the nurse reads** | Every result | What the two AIs could not settle. Later, a random few of the rest too |
 | **Model** | Claude Haiku | Gemini, a Flash model. The evals decide which one |
 | **Harness:** who calls whom, in what order | Claude, following a skill | Our own Python code |
 | **Delivered as** | A zip, uploaded by hand | A container on Cloud Run |
@@ -38,8 +38,8 @@ model is asked two questions per treatment and nothing else. The report is writt
 
 | | Step | Done when | State |
 |---|---|---|---|
-| 0 | Plan | This page | now |
-| 1 | **Local, one command.** The harness asks Gemini about the demo record | The report says the same as in part one | |
+| 0 | Plan | This page | done |
+| 1 | **Local, one command.** The harness asks Gemini about the demo record | The report says the same as in part one | runs, 30 December |
 | 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | |
 | 3 | **Local, in a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | It works at `localhost` | |
 | 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | |
@@ -50,8 +50,10 @@ model is asked two questions per treatment and nothing else. The report is writt
 One step, one issue, one PR. **Local comes first on purpose:** after that everything is automatic, and there is little left to see.
 
 ## Decisions so far
-- **Autopilot has to be earned.** Once nobody reads the passes, a problem both AIs missed stays unseen. Part one still misses about 12%, and the pass line
-  is 5%. Until a version is under it, the nurse reads everything, as in part one. After that, she still gets a random few of the passes, to keep the number honest.
+- **Simple first.** The first version has one rule: the two AIs disagree on something that matters, and it goes to the nurse. Everything else goes through.
+- **The random few come later, and before any real use.** Once nobody reads the passes, a problem both AIs missed stays unseen. Part one still misses about
+  12%, and the pass line is 5%. On fictional records that is fine. With real ones, autopilot would have to be earned.
+- **From hello world to something that looks like production, one step at a time.**
 - **Changing the model is a new version.** Part one's scores are Haiku's. Gemini starts from zero and has to pass before it is deployed.
 - **The comparison isn't quite fair.** Our prompts were improved by studying Haiku's mistakes. A lower first score for Gemini may be the prompt, not the model.
 - **Build it ourselves first, then use the platform.** Otherwise we wouldn't know what the platform does for us.
@@ -66,6 +68,8 @@ One step, one issue, one PR. **Local comes first on purpose:** after that everyt
 ## Notes along the way
 *One line per thing learned, newest first.*
 
+- **30 December:** first real run, Gemini 3.8 Flash in Google Cloud Shell. One pass, one finding, one pass, and the two AIs agreed on all 24 marks. One easy
+  record proves the wiring, not the judgment. That is what step 2 is for.
 - **30 December:** the plugin's conversation doesn't have to be copied to a web page. It belongs to the copilot. An autopilot needs a queue.
 - **30 December:** two ways lead to Gemini, and they are billed differently: a key from Google AI Studio, or a Google Cloud project. We take the second:
   no key to keep, and it is the one that cloud credit applies to.
