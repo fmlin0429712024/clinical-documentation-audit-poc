@@ -1,0 +1,63 @@
+# Part two: from a plugin to the cloud
+
+**A plan and a notebook. In progress, started 30 December 2026.** Part one, everything else in this repo, is done and stays as it is.
+
+## Why
+Part one ships a plugin. It is easy to try, but it leaves no trace: we only see what a nurse chooses to send. A company would run this as a
+service in its own cloud, where every audit and every correction is on record. That is what makes online evals real.
+
+It also joins two of my projects: the [scorecard](https://github.com/fmlin0429712024/supplemental-benefits-scorecard) has the pipeline to
+Google Cloud and no AI in the product. This one has the AI and no cloud.
+
+![The product loop with a cloud deployment: PRD, issue, local run, PR, CI, merge, offline evals, deploy to Cloud Run, online evals](images/flywheel-cloud.svg)
+
+## What changes, and what doesn't
+
+| | Part one | Part two |
+|---|---|---|
+| **Model** | Claude Haiku | Gemini, a Flash model. The evals decide which one |
+| **Harness:** who calls whom, in what order | Claude, following a skill | Our own Python code |
+| **Delivered as** | A zip, uploaded by hand | A container on Cloud Run |
+| **Corrections arrive** | Once a day, by a click | At once, in the log |
+| **Rules, card, scoring, gold set** | - | **The same files.** One standard, two products |
+
+The plugin stays as a second way to use it.
+
+## What runs
+![Inside one container: rules in code, a worker and a reviewer that ask Gemini, a score in code, a log and a report](images/harness.svg)
+
+In part one Claude was the harness: it read the skill and decided the next step, and once it stopped halfway. Here the order is fixed in code, and the
+model is asked two questions per treatment and nothing else. The report is written by code too, so its numbers can't be misremembered.
+
+## The steps
+
+| | Step | Done when | State |
+|---|---|---|---|
+| 0 | Plan | This page | now |
+| 1 | **Local, one command.** The harness asks Gemini about the demo record | The report says the same as in part one | |
+| 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | |
+| 3 | **Local, in a container.** A small web page: load a record, read the report, change a mark | It works at `localhost` | |
+| 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | |
+| 5 | **CD.** The tested image goes to Cloud Run, after a person approves | The page opens at a web address, behind a sign-in | |
+| 6 | **Online evals.** Every audit and correction is logged; one page shows the trend | A correction made on the page becomes an issue | |
+| 7 | **Google's own agent platform** (until April 2026 called Vertex AI). The same audit again, run by the platform | We can say what it does for us, and what we give up | |
+
+One step, one issue, one PR. **Local comes first on purpose:** after that everything is automatic, and there is little left to see.
+
+## Decisions so far
+- **Changing the model is a new version.** Part one's scores are Haiku's. Gemini starts from zero and has to pass before it is deployed.
+- **The comparison isn't quite fair.** Our prompts were improved by studying Haiku's mistakes. A lower first score for Gemini may be the prompt, not the model.
+- **Build it ourselves first, then use the platform.** Otherwise we wouldn't know what the platform does for us.
+- **No keys.** GitHub and Cloud Run sign in to Google with short-lived identities, as in the scorecard project.
+- **Never open to everyone.** Each audit costs model calls, so the page needs a sign-in, a limit on instances and a budget alert.
+
+## Still open
+- **How does a nurse correct it on a web page?** Part one's best idea was that she just says it. A page invites buttons. Can it keep her own words?
+- **Which records may go in?** Fictional ones only. For real ones, the service would run inside the company's own cloud, with everything in
+  [before real records](5-operate/feedback.md#before-real-records).
+
+## Notes along the way
+*One line per thing learned, newest first.*
+
+- **30 December:** two ways lead to Gemini, and they are billed differently: a key from Google AI Studio, or a Google Cloud project. We take the second:
+  no key to keep, and it is the one that cloud credit applies to.
