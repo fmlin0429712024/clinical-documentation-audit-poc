@@ -135,7 +135,26 @@ One situation, simplified on purpose. Claude wrote the gold set and the nurses, 
 only what the AIs could not settle. It runs on Google Cloud Run, with Gemini as the model and our own code as the harness.
 Same rules, same scoring, same gold set, so it takes the same exam. Until it passes, it is a demo on fictional records.
 
-![The product loop with a cloud deployment: PRD, issue, local run, PR, CI, merge, offline evals, deploy to Cloud Run, online evals](docs/images/flywheel-cloud.svg)
+![The product loop with a cloud deployment: PRD, issue, a clean workspace, PR, CI, merge, offline evals, deploy to Cloud Run, online evals](docs/images/flywheel-cloud.svg)
+
+**It starts on GitHub, not on a laptop.** Every step works from a fresh copy: the workspace where we try things, CI, and the image that is deployed.
+
+### The harness, piece by piece
+The model only answers two questions about each treatment. Everything around it is the harness: plain Python in [`service/`](service/). One line per piece,
+each with its proof.
+
+| Piece | Why it is there | Proof |
+|---|---|---|
+| **Fixed order** | In part one the model decided the next step, and once it stopped halfway. Here code calls each step | [test](tests/test_service.py): every treatment gets a worker and a reviewer |
+| **Answers held to a schema** | Free text can leave an item out or invent a mark. The model can only return the items and marks the card allows | [test](tests/test_service.py), and not one unreadable answer in the [exam](docs/part-two.md#notes-along-the-way) |
+| **A second opinion** | An AI that checks its own work tends to agree with itself. The reviewer is a separate call, told to find mistakes | [exam](docs/part-two.md#notes-along-the-way): it caught the worker's one repeated mistake, three times out of three |
+| **A way out to a person** | The two disagree on something that matters: the nurse gets the whole log, and both opinions | [test](tests/test_web.py) |
+| **Retry, then stop** | A busy moment is retried, three tries in all. After that the audit stops: an outage must never look like an answer | [test](tests/test_gemini.py) with Google's own library |
+| **A log of every step** | Who said what, on which model, and what the nurse decided. Without it there are no online evals and no governance | [test](tests/test_web.py) |
+| **One place that knows the model** | Changing it touches one file, and then the exam has to be taken again | [`gemini.py`](service/gemini.py), [scoreboard](evals/scoreboard.md) |
+
+**Next, one at a time:** what each audit costs and how long it takes, a sign-in, a spending limit, and the nurse's decisions flowing back into the exam. Later the same
+audit runs on Google's own agent platform (formerly Vertex AI), and this table gets a column: what the platform does for us.
 
 [The plan, step by step](docs/part-two.md)
 
