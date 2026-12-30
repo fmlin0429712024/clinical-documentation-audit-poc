@@ -48,6 +48,12 @@ Code counts and opens the issue. AI may suggest the cause and a fix, from her wo
 Only disputes reach her. When both AIs are wrong in the same way, nobody is called and there is no row. That is the Missed number, about 10% now, and no amount of rulings
 brings it down. Only a random few of the passes, read by a person, can find those. They come next, after this loop turns.
 
+## And the audits nobody escalated?
+They are all in the log, but without a person there is no answer in them. They can tell us that **something changed**, never **who was right**: this week the AIs disagree
+twice as often, or one item suddenly fails everywhere. That is an alarm, and somebody still has to look.
+
+**Skipped for now.** With a handful of fictional records a trend would mean nothing. The rows are kept, so nothing is lost by waiting.
+
 ## Where it lives
 
 | | Now | Step |
