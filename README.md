@@ -133,7 +133,7 @@ One situation, simplified on purpose. Claude wrote the gold set and the nurses, 
 
 *In progress.* Part one is a copilot: a nurse starts each audit and reads the result. Part two is an autopilot: every record is audited, and she reads
 only what the AIs could not settle. It runs on Google Cloud Run, with Gemini as the model and our own code as the harness.
-Same rules, same scoring, same gold set, so it has to pass the same exam before it goes live.
+Same rules, same scoring, same gold set, so it takes the same exam. Until it passes, it is a demo on fictional records.
 
 ![The product loop with a cloud deployment: PRD, issue, local run, PR, CI, merge, offline evals, deploy to Cloud Run, online evals](docs/images/flywheel-cloud.svg)
 
