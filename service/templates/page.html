@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CDI audit</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1f2328}
+.note{color:#57606a}.card{border:1px solid #d0d7de;border-radius:8px;padding:1rem;margin:1rem 0}
+button{font:inherit;padding:.4rem .9rem;border-radius:6px;border:0;background:#8250df;color:#fff;cursor:pointer}
+input,select{font:inherit;padding:.3rem;border:1px solid #d0d7de;border-radius:6px}input[name=why]{width:55%}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.3rem .5rem;border-bottom:1px solid #d0d7de}
+.item{border-top:1px solid #d0d7de;padding-top:.7rem;margin-top:.7rem}
+</style>
+<h1>Clinical documentation audit</h1>
+<p class="note">Fictional records only. A draft for the audit nurse, not a clinical, coding or payment decision.</p>
+<form method="post" action="/audit" onsubmit="this.b.disabled=true;this.b.textContent='Auditing, about a minute'">
+<button name="b">Audit {{ waiting }} records</button></form>
+{% if results %}
+<h2>For you to decide: {{ queue|length }} of {{ judged|length }}</h2>
+{% for j in queue %}
+<div class="card"><strong>{{ j.record }}, {{ j.date }}</strong>
+{% for i in j.disputed %}{% set d = decisions.get((j.record, j.date, i)) %}
+<div class="item"><strong>{{ names.get(i, i) }}</strong><br>
+First AI: {{ marks.get((j.worker.get(i) or {}).get('status'), 'no answer') }}. {{ (j.worker.get(i) or {}).get('why', '') }}<br>
+Second AI: {{ marks.get((j.reviewer.get(i) or {}).get('status'), 'no answer') }}. {{ (j.reviewer.get(i) or {}).get('why', '') }}
+{% if d %}<br><strong>You: {{ marks[d.mark] }}.</strong> {{ d.why }}{% else %}
+<form method="post" action="/decide"><input type="hidden" name="record" value="{{ j.record }}"><input type="hidden" name="date" value="{{ j.date }}">
+<input type="hidden" name="item" value="{{ i }}"><select name="mark" required><option value="">your mark</option>{% for m, label in marks.items() %}<option value="{{ m }}">{{ label }}</option>{% endfor %}</select>
+<input name="why" maxlength="200" placeholder="Why, in your own words"> <button>Decide</button></form>{% endif %}</div>{% endfor %}
+<details><summary>The whole log</summary><table>{% for e in j.treatment.log %}<tr><td>{{ e.minute }} min</td><td>{{ e.bp }}</td><td>{{ e.note or '' }}</td></tr>{% endfor %}</table></details></div>
+{% else %}<p>Nothing needs you.</p>{% endfor %}
+<h2>Settled without you</h2>
+<table><tr><th>Record</th><th>Treatment</th><th>Result</th></tr>
+{% for r in rules %}<tr><td>{{ r.record }}</td><td>{{ r.where }}</td><td>{{ r.finding }}</td></tr>{% endfor %}
+{% for j in judged if j.result != 'nurse' %}<tr><td>{{ j.record }}</td><td>{{ j.date }}</td><td>Low blood pressure: {% if j.result == 'pass' %}well documented{% else %}missing: {% for i in j.problems %}{{ names.get(i, i)|lower }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td></tr>{% endfor %}
+</table>{% endif %}
+</html>

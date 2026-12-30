@@ -1,0 +1,95 @@
+{
+  "dataset_notice": "Fully fictional mock data created solely for this public POC. Not derived from any patient, provider, or client system.",
+  "record_id": "SYN-ICHD-0102",
+  "patient": {
+    "synthetic_patient_id": "PT-SYN-3102",
+    "age_band": "70-79",
+    "care_modality": "in-center hemodialysis",
+    "nursing_notes": [
+      {
+        "note_date": "2026-04-01",
+        "note": "Weight up since Friday."
+      },
+      {
+        "note_date": "2026-04-03",
+        "note": "Ate well."
+      },
+      {
+        "note_date": "2026-04-05",
+        "note": "Asked about travel."
+      }
+    ]
+  },
+  "clinical_treatments": [
+    {
+      "treatment_date": "2026-04-07",
+      "scheduled_minutes": 240,
+      "completed_minutes": 240,
+      "status": "completed",
+      "log": [
+        {
+          "minute": 0,
+          "bp": "118/68"
+        },
+        {
+          "minute": 60,
+          "bp": "96/58"
+        },
+        {
+          "minute": 75,
+          "bp": "85/49",
+          "note": "Pale. Chair tilted back, 200 ml saline."
+        },
+        {
+          "minute": 90,
+          "bp": "84/48",
+          "note": "Left word at Dr. K's office."
+        },
+        {
+          "minute": 105,
+          "bp": "86/50",
+          "note": "Fluid removal turned down."
+        },
+        {
+          "minute": 120,
+          "bp": "85/50",
+          "note": "Says she feels all right, will carry on."
+        },
+        {
+          "minute": 135,
+          "bp": "87/50"
+        },
+        {
+          "minute": 150,
+          "bp": "86/51",
+          "note": "Probably took too much fluid off early."
+        },
+        {
+          "minute": 165,
+          "bp": "88/52"
+        },
+        {
+          "minute": 180,
+          "bp": "87/51"
+        },
+        {
+          "minute": 195,
+          "bp": "88/52"
+        },
+        {
+          "minute": 210,
+          "bp": "88/50"
+        },
+        {
+          "minute": 225,
+          "bp": "89/52"
+        },
+        {
+          "minute": 240,
+          "bp": "88/52",
+          "note": "Complete. Son told to call if she gets dizzy."
+        }
+      ]
+    }
+  ]
+}
