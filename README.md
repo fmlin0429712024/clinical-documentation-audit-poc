@@ -129,6 +129,16 @@ evaluator AI checks every result, and she reads only the doubtful ones and a ran
 
 One situation, simplified on purpose. Claude wrote the gold set and the nurses, so the numbers show that the method works, not clinical accuracy.
 
+## Part two: from a plugin to the cloud
+
+*In progress.* Part one is a copilot: a nurse starts each audit and reads the result. Part two is an autopilot: every record is audited, and she reads
+only what the AIs could not settle. It runs on Google Cloud Run, with Gemini as the model and our own code as the harness.
+Same rules, same scoring, same gold set, so it has to pass the same exam before it goes live.
+
+![The product loop with a cloud deployment: PRD, issue, local run, PR, CI, merge, offline evals, deploy to Cloud Run, online evals](docs/images/flywheel-cloud.svg)
+
+[The plan, step by step](docs/part-two.md)
+
 ## Try it
 
 Download the zip from [releases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/releases) and upload it under Plugins in the Claude app. Then attach
