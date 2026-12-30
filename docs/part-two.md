@@ -12,7 +12,7 @@ chooses to send. That record is what makes online evals real, and it is part of 
 It also joins two of my projects: the [scorecard](https://github.com/fmlin0429712024/supplemental-benefits-scorecard) has the pipeline to
 Google Cloud and no AI in the product. This one has the AI and no cloud.
 
-![The product loop with a cloud deployment: PRD, issue, local run, PR, CI, merge, offline evals, deploy to Cloud Run, online evals](images/flywheel-cloud.svg)
+![The product loop with a cloud deployment: PRD, issue, a clean workspace, PR, CI, merge, offline evals, deploy to Cloud Run, online evals](images/flywheel-cloud.svg)
 
 ## What changes, and what doesn't
 
@@ -39,17 +39,20 @@ model is asked two questions per treatment and nothing else. The report is writt
 | | Step | Done when | State |
 |---|---|---|---|
 | 0 | Plan | This page | done |
-| 1 | **Local, one command.** The harness asks Gemini about the demo record | The report says the same as in part one | done, 30 December |
+| 1 | **One command.** The harness asks Gemini about the demo record | The report says the same as in part one | done, 30 December |
 | 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | done, 30 December: go on, as a pre-release |
-| 3 | **Local, in a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | It works at `localhost` | works in Google Cloud Shell, 30 December. Not yet on the laptop |
+| 3 | **In a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | The real image runs with Gemini and one record reaches the nurse | done, 30 December, in Google Cloud Shell |
 | 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | |
 | 5 | **CD.** The tested image goes to Cloud Run, after a person approves | The page opens at a web address, behind a sign-in | |
 | 6 | **Online evals.** Every audit and correction is logged; one page shows the trend | A correction becomes an issue without anyone sending it | |
 | 7 | **Google's own agent platform** (until April 2026 called Vertex AI). The same audit again, run by the platform | We can say what it does for us, and what we give up | |
 
-One step, one issue, one PR. **Local comes first on purpose:** after that everything is automatic, and there is little left to see.
+One step, one issue, one PR. **We run it by hand first, on purpose:** after that everything is automatic, and there is little left to see.
 
 ## Decisions so far
+- **It starts on GitHub, not on a laptop.** Every step takes a fresh copy from GitHub: the workspace where we try things, CI, the image. We wrote and ran steps
+  1 to 3 on clean machines in the cloud. A laptop still works for trying things, but nothing depends on what happens to be installed there, and nothing is ever
+  released from it.
 - **Simple first.** The first version has one rule: the two AIs disagree on something that matters, and it goes to the nurse. Everything else goes through.
 - **The random few come later, and before any real use.** Once nobody reads the passes, a problem both AIs missed stays unseen. Part one still misses about
   12%, and the pass line is 5%. On fictional records that is fine. With real ones, autopilot would have to be earned.
@@ -72,7 +75,8 @@ One step, one issue, one PR. **Local comes first on purpose:** after that everyt
 - **30 December:** the container audits four records in about a minute and calls the nurse for one of them: "Standing orders followed" says that something
   was done, but not what. We wrote that record to be vague, so it shows the queue at work, not how often it fills.
 - **30 December:** Gemini took the exam, three runs. Missed: none of 72 on the practice pile, 5 of 48 (10%) on the locked one. Haiku was at about 12% on the
-  locked pile. That is no real difference with this few cases, but it got there with prompts written for Haiku. Neither is under 5%.
+  locked pile. That is no real difference with this few cases, but it got there with prompts written for Haiku. Neither is under 5%. Not one
+  answer was unreadable: the schema works.
 - **30 December:** its one repeated mistake: the worker takes "managed per protocol" as proof that something was done. The reviewer caught it all three times,
   so it went to the nurse. That is what the second AI is for.
 - **30 December:** first real run, Gemini 3.8 Flash in Google Cloud Shell. One pass, one finding, one pass, and the two AIs agreed on all 24 marks. One easy
