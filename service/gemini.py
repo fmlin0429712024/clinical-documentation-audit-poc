@@ -13,7 +13,7 @@ FAILURES = (GoogleAuthError, errors.APIError)  # not signed in, or Google refuse
 RETRY = types.HttpRetryOptions(attempts=3, initial_delay=2, http_status_codes=[429, 500, 502, 503, 504])
 
 
-def connect():
+def connect(model: str = MODEL):
     """Returns ask(system, content, schema) -> dict. The caller never sees that it is Gemini."""
     if not os.environ.get("GOOGLE_CLOUD_PROJECT"):
         sys.exit("Set GOOGLE_CLOUD_PROJECT to your Google Cloud project id.")
@@ -23,7 +23,7 @@ def connect():
 
     def ask(system: str, content: dict, schema: dict) -> dict:
         reply = client.models.generate_content(
-            model=MODEL, contents=json.dumps(content, ensure_ascii=False),
+            model=model, contents=json.dumps(content, ensure_ascii=False),
             config=types.GenerateContentConfig(system_instruction=system, response_mime_type="application/json",
                                                response_json_schema=schema))
         try:
