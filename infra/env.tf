@@ -47,8 +47,9 @@ resource "google_cloud_run_v2_service" "audit" {
 
 # --- who may open it ---
 resource "google_project_service_identity" "iap" {
-  provider = google
-  service  = "iap.googleapis.com"
+  provider   = google-beta
+  service    = "iap.googleapis.com"
+  depends_on = [google_project_service.apis]
 }
 
 resource "google_cloud_run_v2_service_iam_member" "iap_may_call" {
@@ -56,7 +57,7 @@ resource "google_cloud_run_v2_service_iam_member" "iap_may_call" {
   name     = google_cloud_run_v2_service.audit[each.key].name
   location = var.region
   role     = "roles/run.invoker"
-  member   = "serviceAccount:service-${data.google_project.this.number}@gcp-sa-iap.iam.gserviceaccount.com"
+  member   = google_project_service_identity.iap.member
 }
 
 resource "google_iap_web_cloud_run_service_iam_member" "viewer" {
