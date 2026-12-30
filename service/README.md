@@ -15,7 +15,7 @@ export GOOGLE_CLOUD_PROJECT=your-project-id    # the Vertex AI / Agent Platform 
 .venv/bin/python service/web.py               # then open http://localhost:8080
 ```
 
-It audits the three records in [`data/batch/`](../data/batch/). What the two AIs could not settle waits for the nurse, the rest is listed as settled.
+It audits the four records in [`data/batch/`](../data/batch/). What the two AIs could not settle waits for the nurse, the rest is listed as settled.
 
 The same page in a container, the way it will run on Cloud Run:
 

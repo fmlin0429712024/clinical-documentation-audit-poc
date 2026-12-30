@@ -33,10 +33,10 @@ def test_only_the_dispute_reaches_the_nurse(client, capsys):
     assert client.post("/audit").status_code == 303
     page = client.get("/").text
     waiting, settled = page.split("Settled without you")
-    assert "For you to decide: 1 of 2" in waiting and "SYN-ICHD-0102, 2026-04-07" in waiting
+    assert "For you to decide: 1 of 3" in waiting and "SYN-ICHD-0102, 2026-04-07" in waiting
     assert "Physician call" in waiting and "SYN-ICHD-0101" in settled
     assert "<b>quote</b>" not in page   # what the model writes is shown as text, never run
-    assert [e["result"] for e in lines(capsys)] == ["pass", "nurse"]
+    assert [e["result"] for e in lines(capsys)] == ["pass", "nurse", "pass"]
 
 
 def test_her_decision_is_logged_next_to_what_the_ais_said(client, capsys):
