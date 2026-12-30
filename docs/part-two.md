@@ -39,9 +39,9 @@ model is asked two questions per treatment and nothing else. The report is writt
 | | Step | Done when | State |
 |---|---|---|---|
 | 0 | Plan | This page | done |
-| 1 | **Local, one command.** The harness asks Gemini about the demo record | The report says the same as in part one | runs, 30 December |
-| 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | |
-| 3 | **Local, in a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | It works at `localhost` | |
+| 1 | **Local, one command.** The harness asks Gemini about the demo record | The report says the same as in part one | done, 30 December |
+| 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | done, 30 December: go on, as a pre-release |
+| 3 | **Local, in a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | It works at `localhost` | works in Google Cloud Shell, 30 December. Not yet on the laptop |
 | 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | |
 | 5 | **CD.** The tested image goes to Cloud Run, after a person approves | The page opens at a web address, behind a sign-in | |
 | 6 | **Online evals.** Every audit and correction is logged; one page shows the trend | A correction becomes an issue without anyone sending it | |
@@ -54,7 +54,8 @@ One step, one issue, one PR. **Local comes first on purpose:** after that everyt
 - **The random few come later, and before any real use.** Once nobody reads the passes, a problem both AIs missed stays unseen. Part one still misses about
   12%, and the pass line is 5%. On fictional records that is fine. With real ones, autopilot would have to be earned.
 - **From hello world to something that looks like production, one step at a time.**
-- **Changing the model is a new version.** Part one's scores are Haiku's. Gemini starts from zero and has to pass before it is deployed.
+- **Changing the model is a new version.** Part one's scores are Haiku's. Gemini starts from zero. Until it is under the pass line, whatever we deploy is a pre-release:
+  fictional records only, as in [part one](4-deliver/release.md).
 - **The comparison isn't quite fair.** Our prompts were improved by studying Haiku's mistakes. A lower first score for Gemini may be the prompt, not the model.
 - **Build it ourselves first, then use the platform.** Otherwise we wouldn't know what the platform does for us.
 - **No keys.** GitHub and Cloud Run sign in to Google with short-lived identities, as in the scorecard project.
@@ -68,6 +69,12 @@ One step, one issue, one PR. **Local comes first on purpose:** after that everyt
 ## Notes along the way
 *One line per thing learned, newest first.*
 
+- **30 December:** the container audits four records in about a minute and calls the nurse for one of them: "Standing orders followed" says that something
+  was done, but not what. We wrote that record to be vague, so it shows the queue at work, not how often it fills.
+- **30 December:** Gemini took the exam, three runs. Missed: none of 72 on the practice pile, 5 of 48 (10%) on the locked one. Haiku was at about 12% on the
+  locked pile. That is no real difference with this few cases, but it got there with prompts written for Haiku. Neither is under 5%.
+- **30 December:** its one repeated mistake: the worker takes "managed per protocol" as proof that something was done. The reviewer caught it all three times,
+  so it went to the nurse. That is what the second AI is for.
 - **30 December:** first real run, Gemini 3.8 Flash in Google Cloud Shell. One pass, one finding, one pass, and the two AIs agreed on all 24 marks. One easy
   record proves the wiring, not the judgment. That is what step 2 is for.
 - **30 December:** the plugin's conversation doesn't have to be copied to a web page. It belongs to the copilot. An autopilot needs a queue.

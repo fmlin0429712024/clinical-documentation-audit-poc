@@ -2,7 +2,7 @@
 """Run the evals. Plumbing only: prompts live in plugin/, cases in evals/.
 
   run_evals.py rules [--gate] [--held-out] [--record]   layer 1, free
-  run_evals.py judge [--via claude|api] [--runs N] [--record]   layer 2, calls a model
+  run_evals.py judge [--via claude|api|gemini] [--runs N] [--record]   layer 2, calls a model
 """
 import argparse
 import datetime
@@ -67,7 +67,7 @@ def parse(text: str) -> dict:
         return {}
 
 
-# Two ways to reach the model, same prompts, one fresh context per call. A failed call stops the run:
+# Three ways to reach a model, same prompts, one fresh context per call. A failed call stops the run:
 # an outage must never be scored as a wrong answer.
 def ask_api(system: str, content: dict, model: str) -> dict:
     """CI: the Claude API, paid with ANTHROPIC_API_KEY."""
@@ -97,6 +97,19 @@ def ask_claude(system: str, content: dict, model: str) -> dict:
     if done.returncode or reply.get("is_error") or "result" not in reply:
         raise SystemExit(f"claude -p failed: {reply.get('result') or done.stderr or done.stdout}")
     return parse(reply["result"])
+
+
+def ask_gemini():
+    """The service's own connection, so the exam tests what will be deployed: Gemini, held to the card by a schema."""
+    sys.path.insert(0, str(ROOT / "service"))
+    import audit
+    import gemini
+    lines = {}
+
+    def ask(system: str, content: dict, model: str) -> dict:
+        line = lines.setdefault(model, gemini.connect(model))
+        return line(system, content, audit.sheet_schema(content["card"]))
+    return ask
 
 
 def statuses(sheet: dict) -> dict:
@@ -213,13 +226,16 @@ def main() -> None:
     p.add_argument("--gate", action="store_true")
     p.add_argument("--held-out", action="store_true")
     p.add_argument("--record", action="store_true", help="rules: write baseline.json; judge: add a row to scoreboard.md")
-    p.add_argument("--via", choices=["claude", "api"], default="claude", help="claude = your login, api = paid key")
+    p.add_argument("--via", choices=["claude", "api", "gemini"], default="claude",
+                   help="claude = your login, api = paid key, gemini = your Google Cloud project")
     p.add_argument("--runs", type=int, default=1)
-    p.add_argument("--model", default="claude-haiku-5-5")
+    p.add_argument("--model", help="default: claude-haiku-5-5, or gemini-3.8-flash with --via gemini")
     a = p.parse_args()
     if a.layer == "judge":
         gold = yaml.safe_load((ROOT / "evals/gold/judgment.yaml").read_text())
-        summary = run_judge(gold, a.runs, a.model, ask={"claude": ask_claude, "api": ask_api}[a.via])
+        model = a.model or ("gemini-3.8-flash" if a.via == "gemini" else "claude-haiku-5-5")
+        ask = ask_gemini() if a.via == "gemini" else {"claude": ask_claude, "api": ask_api}[a.via]
+        summary = run_judge(gold, a.runs, model, ask)
         (ROOT / "evals/results/judgment-latest.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(to_markdown(summary))
         if a.record:

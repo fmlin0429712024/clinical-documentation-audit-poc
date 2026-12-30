@@ -9,6 +9,12 @@ export GOOGLE_CLOUD_PROJECT=your-project-id    # the Vertex AI / Agent Platform 
 .venv/bin/python service/audit.py data/synthetic-record.json
 ```
 
+To give Gemini the same exam as Haiku (240 calls with three runs):
+
+```bash
+.venv/bin/python scripts/run_evals.py judge --via gemini --runs 3 --record
+```
+
 ## The page
 
 ```bash
