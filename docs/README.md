@@ -1,5 +1,7 @@
 # The product, step by step
 
+This is part one, the plugin. [Part two](part-two.md) takes it to the cloud and is in progress.
+
 **Hypothesis, build, learn.** That is the product development life cycle (PDLC) in three beats.
 
 | Beat | What happens | Folders |
