@@ -43,7 +43,7 @@ model is asked two questions per treatment and nothing else. The report is writt
 | 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | done, 30 December: go on, as a pre-release |
 | 3 | **In a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | The real image runs with Gemini and one record reaches the nurse | done, 30 December, in Google Cloud Shell |
 | 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | done, 30 December |
-| 5 | **CD.** The tested image goes to Cloud Run, after a person approves | The page opens at a web address, behind a sign-in | |
+| 5 | **CD.** A merge goes to dev on Cloud Run by itself. Production, later, waits for a person | The page runs on Cloud Run, and only the owner can open it | [dev is described](../infra/README.md) |
 | 6 | **Online evals.** Every audit and correction is logged; one page shows the trend | A correction becomes an issue without anyone sending it | |
 | 7 | **Google's own agent platform** (until April 2026 called Vertex AI). The same audit again, run by the platform | We can say what it does for us, and what we give up | |
 
@@ -63,6 +63,9 @@ One step, one issue, one PR. **We run it by hand first, on purpose:** after that
 - **Build it ourselves first, then use the platform.** Otherwise we wouldn't know what the platform does for us.
 - **No keys.** GitHub and Cloud Run sign in to Google with short-lived identities, as in the scorecard project.
 - **Never open to everyone.** Each audit costs model calls, so the page needs a sign-in, a limit on instances and a budget alert.
+
+- **Dev and production, in one project.** The same set twice, each with its own identities. We go round and round in dev. Production waits until a version is under
+  the pass line. What is in a set: [`infra/`](../infra/README.md).
 
 ## Still open
 - **How many of the passes should she still read?** 5% is a first guess. Too few and we learn too late, too many and we are back to a copilot.

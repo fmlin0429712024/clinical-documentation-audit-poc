@@ -152,6 +152,7 @@ each with its proof.
 | **Retry, then stop** | A busy moment is retried, three tries in all. After that the audit stops: an outage must never look like an answer | [test](tests/test_gemini.py) with Google's own library |
 | **A log of every step** | Who said what, on which model, and what the nurse decided. Without it there are no online evals and no governance | [test](tests/test_web.py) |
 | **The same image everywhere** | What was tested is what runs. CI builds it, starts it, and checks that the exam answers are not inside | [CI](.github/workflows/ci.yml) |
+| **As few rights as possible** | The service may ask Gemini and nothing else. GitHub may update this one service, from `main` only, without a key | [`infra/`](infra/README.md) |
 | **One place that knows the model** | Changing it touches one file, and then the exam has to be taken again | [`gemini.py`](service/gemini.py), [scoreboard](evals/scoreboard.md) |
 
 **Next, one at a time:** what each audit costs and how long it takes, a sign-in, a spending limit, and the nurse's decisions flowing back into the exam. Later the same
