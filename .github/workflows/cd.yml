@@ -46,7 +46,7 @@ jobs:
         run: |
           TAG=$(git rev-parse --short=12 HEAD)
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
-          docker build -q -f service/Dockerfile -t "$IMAGE:$TAG" .
+          docker build -q -f service/Dockerfile --build-arg VERSION="$TAG" -t "$IMAGE:$TAG" .
           docker push -q "$IMAGE:$TAG"
           # Waits until the new version answers. If it doesn't, this fails and the old version keeps running.
           gcloud run services update "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE:$TAG" --quiet

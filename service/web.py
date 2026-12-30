@@ -21,7 +21,18 @@ decisions: dict[tuple, dict] = {}  # (record, treatment date, item) -> what the 
 
 
 def log(event: str, **fields) -> None:
-    print(json.dumps({"event": event, "at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"), **fields}), flush=True)
+    now = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
+    print(json.dumps({"event": event, "at": now, "version": os.environ.get("VERSION", "local"), **fields}), flush=True)
+
+
+def ruling(case: dict, record: str, item: str, mark: str, why: str) -> dict:
+    """What one ruling leaves behind: three marks, three reasons, and whose side she took. She gives only the first two fields."""
+    worker, reviewer = (case[who].get(item) or {} for who in ("worker", "reviewer"))
+    sides = {worker.get("status"): "worker", reviewer.get("status"): "reviewer"}
+    return {"nurse": mark, "nurse_why": why, "sided_with": sides.get(mark, "neither"),
+            "worker": worker.get("status"), "worker_why": worker.get("why"),
+            "reviewer": reviewer.get("status"), "reviewer_why": reviewer.get("why"),
+            "record": record, "treatment": case["treatment"]["treatment_date"], "situation": case["card"]["name"], "item": item}
 
 
 def connect():
@@ -59,8 +70,7 @@ def decide():
     if case is None or key[2] not in case["card"]["items"] or f.get("mark") not in MARKS:
         abort(400)
     decisions[key] = {"mark": f["mark"], "why": f.get("why", "")[:200]}
-    log("decided", record=key[0], treatment=key[1], item=key[2], nurse=f["mark"], why=decisions[key]["why"],
-        worker=audit.marks({"items": case["worker"]}).get(key[2]), reviewer=audit.marks({"items": case["reviewer"]}).get(key[2]))
+    log("ruled", **ruling(case, key[0], key[2], **decisions[key]))
     return redirect("/", 303)
 
 
