@@ -9,3 +9,6 @@ dist/
 evals/results/judgment-latest.json
 log*.txt
 cdi-audit-log/
+.terraform/
+*.tfstate*
+*.tfplan
