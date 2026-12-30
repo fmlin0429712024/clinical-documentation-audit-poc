@@ -43,7 +43,7 @@ model is asked two questions per treatment and nothing else. The report is writt
 | 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | done, 30 December: go on, as a pre-release |
 | 3 | **In a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | The real image runs with Gemini and one record reaches the nurse | done, 30 December, in Google Cloud Shell |
 | 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | done, 30 December |
-| 5 | **CD.** A merge goes to dev on Cloud Run by itself. Production, later, waits for a person | The page runs on Cloud Run, and only the owner can open it | [dev](../infra/README.md) and [CD](../.github/workflows/cd.yml) are written, first deploy to come |
+| 5 | **CD.** A merge goes to dev on Cloud Run by itself. Production, later, waits for a person | The page runs on Cloud Run, and only the owner can open it | [dev](../infra/README.md) and [CD](../.github/workflows/cd.yml) are ready, first deploy to come |
 | 6 | **Online evals.** Every audit and correction is logged; one page shows the trend | A correction becomes an issue without anyone sending it | |
 | 7 | **Google's own agent platform** (until April 2026 called Vertex AI). The same audit again, run by the platform | We can say what it does for us, and what we give up | |
 
@@ -75,6 +75,7 @@ One step, one issue, one PR. **We run it by hand first, on purpose:** after that
 ## Notes along the way
 *One line per thing learned, newest first.*
 
+- **30 December:** dev exists in Google Cloud: 16 things created, none changed, none deleted. It still shows a placeholder until the first deploy.
 - **30 December:** the container audits four records in about a minute and calls the nurse for one of them: "Standing orders followed" says that something
   was done, but not what. We wrote that record to be vague, so it shows the queue at work, not how often it fills.
 - **30 December:** Gemini took the exam, three runs. Missed: none of 72 on the practice pile, 5 of 48 (10%) on the locked one. Haiku was at about 12% on the
