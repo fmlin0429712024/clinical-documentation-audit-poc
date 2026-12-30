@@ -52,3 +52,13 @@ def test_her_decision_is_logged_next_to_what_the_ais_said(client, capsys):
 def test_a_made_up_decision_is_refused(client):
     client.post("/audit")
     assert client.post("/decide", data={"record": "x", "date": "y", "item": "physician", "mark": "done"}).status_code == 400
+
+
+def test_a_finding_reads_like_a_sentence(monkeypatch):
+    def ask(system, content, schema):
+        items = {i: {"status": "done", "why": "x"} for i in schema["properties"]["items"]["required"]}
+        return {"items": {**items, "physician": {"status": "not_done", "why": "x"}}}
+    monkeypatch.setattr(web, "connect", lambda: (ask, "pretend"))
+    client = web.app.test_client()
+    client.post("/audit")
+    assert "Low blood pressure: physician call missing" in client.get("/").text

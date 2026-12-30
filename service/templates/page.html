@@ -29,6 +29,6 @@ Second AI: {{ marks.get((j.reviewer.get(i) or {}).get('status'), 'no answer') }}
 <h2>Settled without you</h2>
 <table><tr><th>Record</th><th>Treatment</th><th>Result</th></tr>
 {% for r in rules %}<tr><td>{{ r.record }}</td><td>{{ r.where }}</td><td>{{ r.finding }}</td></tr>{% endfor %}
-{% for j in judged if j.result != 'nurse' %}<tr><td>{{ j.record }}</td><td>{{ j.date }}</td><td>Low blood pressure: {% if j.result == 'pass' %}well documented{% else %}missing: {% for i in j.problems %}{{ names.get(i, i)|lower }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td></tr>{% endfor %}
+{% for j in judged if j.result != 'nurse' %}<tr><td>{{ j.record }}</td><td>{{ j.date }}</td><td>Low blood pressure: {% if j.result == 'pass' %}well documented{% else %}{% for i in j.problems %}{{ names.get(i, i)|lower }}{{ ', ' if not loop.last }}{% endfor %} missing{% endif %}</td></tr>{% endfor %}
 </table>{% endif %}
 </html>
