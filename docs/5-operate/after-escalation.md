@@ -45,7 +45,7 @@ Code counts and opens the issue. AI may suggest the cause and a fix, from her wo
 3. It is deployed. **Then we look at the same item again:** did the disputes stop? If not, the issue is opened again. Without this last look it isn't a loop, only a to-do list.
 
 ## What this loop can't see: the second loop, spot checks
-Only disputes reach her. When both AIs are wrong in the same way, nobody is called and there is no row. That is the Missed number, about 10% now, and no amount of rulings on
+Only disputes reach her. When both AIs are wrong in the same way, nobody is called and there is no row. That is the Missed number, about 12% now, and no amount of rulings on
 disputes brings it down. So some of the audits that went through get a second look:
 
 | What she also gets | Why | What it can't do |
@@ -59,15 +59,45 @@ she got it (dispute, borderline or random). The three are never added up into on
 **This comes second,** after the loop for disputes has turned once. Everything else stays in the log: it can show that something changed, never who was right, so for now it
 simply waits there in case somebody asks.
 
-## Where it lives
+## How it runs on Google Cloud
+Nobody sends anything. Each step picks up what the one before left behind.
 
-| | Now | Step |
+| Step | What does it | What it leaves behind | Where |
+|---|---|---|---|
+| Audit | The [harness](../../service/audit.py) on Cloud Run asks Gemini twice per treatment | One line `audited`: every mark and reason from both AIs, the result, the version | Cloud Logging, kept for about 30 days |
+| Rule | The nurse, on the [page](../../service/web.py) | One line `ruled`: three marks, three reasons, whose side she took | Cloud Logging |
+| Keep | A [log sink](../../infra/loop.tf) copies both kinds of lines by itself, within minutes | One row per line, one column per field | BigQuery: `cdi_audit_dev`, and a separate `cdi_audit_prod` |
+| Count | A [GitHub workflow](../../.github/workflows/loop.yml), on Mondays or by hand. Its identity may read that table, and change nothing. Dev only, so far | A table "is it getting better?", and an issue if there is a pattern | GitHub |
+| Fix | A pull request: the prompt or the card, plus a case for the gold set | A new version and its score | GitHub |
+
+**So two things never meet in one place.** The exam answers and the scores are in GitHub and never go online. What happens online is in BigQuery, and has no answers except the nurse's. The only way from
+one to the other is a pull request, and a person merges it.
+
+| | Gold set and scoreboard | Rulings |
 |---|---|---|
-| The rulings | A line in Google Cloud Logging, kept for about 30 days | 1 |
-| Their history | A BigQuery table, filled from the log by itself | 2 |
-| The weekly count, and the issue | A scheduled GitHub workflow that may read that one table | 3 |
-| The first ruling in the gold set, and the look back | By pull request | 4 |
-| Spot checks: borderline and random | The same page, the same row | 5 |
+| **Kept in** | GitHub | BigQuery |
+| **Answers the question** | May this version ship? | What do we fix next? |
+| **If the program could see it** | It could copy the answers, and the exam would be worth nothing | Nothing lost: it is its own history |
+
+## One ruling, followed all the way round
+What happened on 30 December, with the scripted nurse:
+
+1. **The log says:** "Nauseous. Hypotension managed." Fifteen minutes later the pressure is back.
+2. **The first AI:** first response `done`, it was managed. **The second:** `not_done`, managed how? A critical item, so it goes to the nurse.
+3. **She rules** `not_done`: "It says something was done, not what." The row says: sided with the reviewer.
+4. **The same week,** here the same run, three more records like it. Four rulings, all to the same side: a pattern, and [issue #106](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/106) opens itself.
+5. **The fix** is one sentence for the first AI: someone who wasn't there must be able to name the action. It doesn't quote the four records, or it would only learn those by heart.
+6. **The exam grows by two:** this record, and its opposite, a note that is just as short but says "feet up". So the AI can't pass by simply becoming strict.
+7. **Score:** the mistake is gone on the practice pile, 3 of 72 sent to the nurse before, 0 of 78 after. Missed on the locked pile: 12%, no better, as expected.
+8. **Deployed, and looked at again:** the same seven treatments on dev, 4 disputes before, 0 after. Then one more look, because no disputes can also mean that both are wrong together: all four are now
+   marked the way she ruled.
+
+To see the rows yourself, in Cloud Shell:
+
+```bash
+bq query --nouse_legacy_sql 'SELECT jsonPayload.version, jsonPayload.record, jsonPayload.result
+  FROM cdi_audit_dev.run_googleapis_com_stdout WHERE jsonPayload.event = "audited" ORDER BY 2, 1'
+```
 
 **Try it:** Actions, *Loop*, *Run workflow*. A [scripted nurse](../../scripts/scripted_nurse.py) audits eight fictional records on dev and rules on what waits for her. Then
 [code counts](../../scripts/count_rulings.py), and opens an issue if there is a pattern. Several of the records are vague on purpose ("usual measures taken"), and everything she does is

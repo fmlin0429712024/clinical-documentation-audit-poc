@@ -37,7 +37,7 @@ about.
 
 | Room | What it shows | State |
 |---|---|---|
-| **Evals that feed themselves** | An [exam](#2-two-kinds-of-evals) before release, and a [loop](#where-everything-lives-and-how-it-goes-round) after it: the expert's rulings become an issue, a fix and a new exam case | First lap done, with a scripted nurse. Next: spot checks |
+| **Evals that feed themselves** | An [exam](#2-two-kinds-of-evals) before release, and a [loop](#b-the-online-eval-loop) after it: the expert's rulings become an issue, a fix and a new exam case | First lap done, with a scripted nurse. Next: spot checks |
 | **Synthetic data** | Records and answers made on purpose: the hard ones, the rare ones, the borderline ones. Each tests one idea, and good and bad ones are in balance | Made, **not checked.** Claude wrote both the cases and the answers. The missing half is to compare them with a small set of real, de-identified records |
 | **Governance** | Which version is running, who approved it, on what score, and why each finding was made | Every mark is logged with its reason and version. Production opens only with a score under the line **and** a person's approval |
 
@@ -147,31 +147,26 @@ One situation, simplified on purpose. Claude wrote the gold set and the nurses, 
 only what the AIs could not settle. It runs on Google Cloud Run, with Gemini as the model and our own code as the harness.
 Same rules, same scoring, same gold set, so it takes the same exam. Until it passes, it is a demo on fictional records.
 
-### Where everything lives, and how it goes round
-
 ![GitHub holds the code, the gold set with its answers, the exam and the issues. Google Cloud holds the image, Cloud Run, and the log in BigQuery. A nurse rules on disputes, the owner merges and approves](docs/images/where-things-live.svg)
 
-1. **A change is a pull request.** Code, prompts and exam cases are all files in GitHub, and nothing depends on a laptop. CI tests every one of them.
-2. **The exam says how well it judges.** A person starts it, because it costs model calls. The gold set stays in GitHub: CI checks that no answer is inside the image.
-3. **A merge brings the image to dev** on Cloud Run, by itself and without a key.
-   Production gets the very same image, if two doors open: [code checks the score](scripts/may_go_live.py), then a person approves.
-4. **It audits every record.** The two AIs settle most of them. Only what they can't settle goes to the nurse.
-5. **She rules, in a word and a sentence.** The log keeps every audit and every ruling: each mark, each reason, the version. BigQuery makes a table of it, one line per event.
-6. **Once a week code looks for a pattern.** Three rulings on the same item, mostly to the same side, make one issue.
-7. **The fix and one of her cases go back in,** as a pull request. The next version has to pass a harder exam. Then we look again: did the disputes stop?
+**Two halves.** Steps 1 to 3 bring a change to production: the CI/CD pipeline. Steps 4 to 7 find out what to change next: the online eval loop. Together they go round.
 
-| | Offline: the exam | Online: daily work |
-|---|---|---|
-| **Kept in** | GitHub, next to the code | BigQuery |
-| **What it is** | 42 cases with answers, decided in advance | What happened, with no answer except where the nurse ruled |
-| **Changes when** | A pull request is merged | Somebody uses it |
+### A. From a merge to production
 
-**The first lap:** four rulings, all against the same habit of the first AI: it took "usual measures taken" as proof that something was done. They became [one issue](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/106),
-then [one sentence in its prompt and two new cases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/pull/107). On dev, the same seven treatments then went from **4 disputes to 0**. No disputes can also mean that both AIs are wrong together, so we looked: all four are now marked the way she ruled, and the other three didn't change.
+```mermaid
+flowchart LR
+  PR["Pull request"] --> CI["CI<br/>does it run?"] --> M["Merge<br/>a person"] --> D["Dev<br/>by itself"] --> S["Score<br/>code checks"] --> A["Approve<br/>a person"] --> P["Production<br/>same image"]
+```
 
-*The records were vague on purpose and the nurse is a script, so this shows that the loop turns, not how often it will be needed.*
+- **It starts on GitHub, not on a laptop.** Every step takes a fresh copy, so nothing depends on what somebody has installed.
+- **Three kinds of testing.** CI: does it run? The exam: does it judge well? A look after each deployment: is this really what we meant to ship?
+- **A person decides twice, the rest is automatic:** the merge, and the approval for production, with the score on the table.
+- **One image all the way.** CD builds it once and tags it with its commit. Production runs what dev was running, not a copy built later.
+- **No key anywhere.** GitHub shows Google a pass that lasts minutes, and only `main` gets one.
 
-### The harness, piece by piece
+[Each step, what it proves, and what isn't checked yet](docs/4-deliver/cloud.md) · [What exists in Google Cloud, in plain words](infra/README.md)
+
+#### The harness on the cloud: a list that grows
 The model only answers two questions about each treatment. Everything around it is the harness: plain Python in [`service/`](service/). One line per piece,
 each with its proof.
 
@@ -184,14 +179,41 @@ each with its proof.
 | **Retry, then stop** | A busy moment is retried, three tries in all. After that the audit stops: an outage must never look like an answer | [test](tests/test_gemini.py) with Google's own library |
 | **A log of every step** | Who said what and why, on which model and version, what the nurse ruled and whose side she took. Without it there are no online evals and no governance | [test](tests/test_web.py) |
 | **The same image everywhere** | What was tested is what runs. CI builds it, starts it, and checks that the exam answers are not inside | [CI](.github/workflows/ci.yml) |
-| **Two doors to production** | A version that has not taken the exam can't go live, however small the change. One that has still needs a person's yes | [test](tests/test_may_go_live.py), [CD](.github/workflows/cd.yml) |
+| **Two doors to production** | A version number without a score can't go live. One with a score still needs a person's yes | [test](tests/test_may_go_live.py), [CD](.github/workflows/cd.yml) |
 | **As few rights as possible** | The service may ask Gemini and nothing else. GitHub may update this one service, from `main` only, without a key | [`infra/`](infra/README.md) |
 | **One place that knows the model** | Changing it touches one file, and then the exam has to be taken again | [`gemini.py`](service/gemini.py), [scoreboard](evals/scoreboard.md) |
 
 **Next, one at a time:** what each audit costs and how long it takes, a sign-in, and a spending limit. Later the same
 audit runs on Google's own agent platform (formerly Vertex AI), and this table gets a column: what the platform does for us.
 
-[The plan, step by step](docs/part-two.md) · [After an escalation: how one ruling makes the next version better](docs/5-operate/after-escalation.md)
+### B. The online eval loop
+**Offline evals tell us whether a version may ship. This loop tells us what to fix next.** It starts where the exam ends: with cases nobody has written an answer for.
+
+1. **Every record is audited.** The two AIs settle most treatments. What they can't settle goes to the nurse.
+2. **She rules, with a mark and a sentence.** Code adds the rest: both AIs' marks and reasons, whose side she took, which version was running.
+3. **Google keeps the record.** Each audit and each ruling is a line in the log, copied by itself into BigQuery: one row per event, one column per field.
+4. **Once a week code looks for a pattern.** Three rulings on the same item, mostly to the same side, become one issue. One ruling alone never does.
+5. **Whose side she took says where to look:** the first AI's prompt, the second one's list, or the card itself.
+6. **The fix goes through A,** together with one of her cases for the gold set. The next version has a harder exam to pass.
+7. **Then we look again: did the disputes stop?** Without this it isn't a loop, only a to-do list.
+
+**The exam and daily work are kept apart on purpose.** If the program could see the answers, its score would be worth nothing.
+
+| | Offline: the exam | Online: daily work |
+|---|---|---|
+| **Kept in** | GitHub: the [gold set](evals/gold/judgment.yaml) and the [scoreboard](evals/scoreboard.md) | BigQuery: audits and rulings |
+| **Answers** | All 42, decided in advance | None, except where the nurse ruled |
+| **Way across** | | A pull request that a person merges. There is no other |
+
+**The first lap:** four rulings, all against the same habit of the first AI: it took "hypotension managed" as proof that something was done. They became [one issue](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/106),
+then [one sentence in its prompt and two new exam cases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/pull/107). The same seven treatments then went from **4 disputes to 0**, and all four are now marked the way she ruled.
+*The records were vague on purpose and the nurse is a script, so this shows that the loop turns, not how often it will be needed.*
+
+**What it can't see:** a mistake both AIs make. Nobody disputes it, so nobody is called. That is the 12% we still miss, and why a second loop comes next: the borderline cases and a random few go to the nurse as well.
+
+[One ruling, followed all the way round](docs/5-operate/after-escalation.md#one-ruling-followed-all-the-way-round) · [The whole loop, and the same recipe for another problem](docs/5-operate/after-escalation.md)
+
+[The plan and the notes, step by step](docs/part-two.md)
 
 ## Try it
 
