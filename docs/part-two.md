@@ -75,6 +75,8 @@ One step, one issue, one PR. **We run it by hand first, on purpose:** after that
 ## Notes along the way
 *One line per thing learned, newest first.*
 
+- **30 December:** the first loop was green and wrong. The nurse ruled four times, the count saw two: it started before the log had reached the table. It now waits
+  until all of them are there, and fails if they aren't. A green check only says that nothing crashed.
 - **30 December:** the first merge deployed itself. CI, a sign-in without a key, the image, Cloud Run, and four records audited there with Gemini. The image
   carries the number of the commit, so we can always tell which code is running.
 - **30 December:** dev exists in Google Cloud: 16 things created, none changed, none deleted. It still shows a placeholder until the first deploy.

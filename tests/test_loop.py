@@ -1,6 +1,6 @@
 """From rulings to one issue. Which side the nurse is on decides where to look."""
 import pytest
-from count_rulings import issue, pattern
+from count_rulings import issue, pattern, wait
 from scripted_nurse import rule
 
 
@@ -36,3 +36,10 @@ def test_the_scripted_nurse_rules_only_on_what_she_knows():
     assert rule(vague)["mark"] == "not_done"
     assert rule({**vague, "item": "cause"}) is None
     assert rule({**vague, "log": [{"minute": 90, "bp": "86/50", "note": "200 ml saline."}]}) is None
+
+
+def test_counting_waits_for_late_rulings_and_never_counts_half():
+    arriving = iter([0, 2, 4])
+    wait(lambda: next(arriving), 4, pause=lambda _: None)
+    with pytest.raises(SystemExit, match="Only 2 of 4"):
+        wait(lambda: 2, 4, pause=lambda _: None)
