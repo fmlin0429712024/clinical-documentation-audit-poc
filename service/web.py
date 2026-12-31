@@ -35,6 +35,10 @@ def ruling(case: dict, record: str, item: str, mark: str, why: str) -> dict:
             "record": record, "treatment": case["treatment"]["treatment_date"], "situation": case["card"]["name"], "item": item}
 
 
+def whys(items: dict) -> dict:
+    return {i: v.get("why") for i, v in items.items() if isinstance(v, dict)}
+
+
 def connect():
     import gemini
     return gemini.connect(), gemini.MODEL
@@ -58,7 +62,8 @@ def run():
         for j in result["judged"]:
             log("audited", record=result["record"], treatment=j["treatment"]["treatment_date"], model=model, result=j["result"],
                 agreement=j["agreement"], disputed=j["disputed"], problems=j["problems"],
-                worker_marks=audit.marks({"items": j["worker"]}), reviewer_marks=audit.marks({"items": j["reviewer"]}))
+                worker_marks=audit.marks({"items": j["worker"]}), reviewer_marks=audit.marks({"items": j["reviewer"]}),
+                worker_whys=whys(j["worker"]), reviewer_whys=whys(j["reviewer"]))
     return redirect("/", 303)
 
 

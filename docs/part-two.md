@@ -43,7 +43,8 @@ model is asked two questions per treatment and nothing else. The report is writt
 | 2 | **Offline evals.** Gemini takes the same exam, three runs | A score next to Haiku's on the [scoreboard](../evals/scoreboard.md), and a decision: go on or not | done, 30 December: go on, as a pre-release |
 | 3 | **In a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | The real image runs with Gemini and one record reaches the nurse | done, 30 December, in Google Cloud Shell |
 | 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | done, 30 December |
-| 5 | **CD.** A merge goes to dev on Cloud Run by itself. Production, later, waits for a person | The page runs on Cloud Run, and only the owner can open it | [dev](../infra/README.md) and [CD](../.github/workflows/cd.yml) work: first deploy on 30 December |
+| 5 | **CD.** A merge goes to dev on Cloud Run by itself | The page runs on Cloud Run, and only the owner can open it | [dev](../infra/README.md) and [CD](../.github/workflows/cd.yml) work: first deploy on 30 December |
+| 5c | **Production.** The same image, behind a score and an approval | A person approves, and production runs what dev tested | written, first approval to come |
 | 6 | **Online evals, first loop.** The nurse's rulings on disputes [make the next version better](5-operate/after-escalation.md) | Rulings become an issue without anyone sending them, the fix passes the exam, and the disputes stop | first lap done, 30 December, with a scripted nurse |
 | 7 | **Google's own agent platform** (until April 2026 called Vertex AI). The same audit again, run by the platform | We can say what it does for us, and what we give up | |
 
