@@ -147,9 +147,29 @@ One situation, simplified on purpose. Claude wrote the gold set and the nurses, 
 only what the AIs could not settle. It runs on Google Cloud Run, with Gemini as the model and our own code as the harness.
 Same rules, same scoring, same gold set, so it takes the same exam. Until it passes, it is a demo on fictional records.
 
+### Two flows, and where they hand over
+
+![Two flows that meet in two places. The pipeline on GitHub hands the image to the application on Google Cloud. The application hands back a record of every audit and ruling through BigQuery](docs/images/two-flows.svg)
+
+**The application does the work. The pipeline learns from it.** They run in different places, at different times, and each hands the other one thing:
+
+| | The image | BigQuery |
+|---|---|---|
+| **From, to** | GitHub to Google Cloud | Google Cloud to GitHub |
+| **What it carries** | The next version | What happened: every audit, every ruling |
+| **How often** | When a version ships | Written all day, read once a week |
+| **What it must not carry** | The exam answers | The gold set. It holds history, not the standard |
+
+**So the evals are in both.** In the application: a second AI checks the first, and the nurse rules on what they can't settle. That makes the evidence. In the pipeline: counting it, opening an issue, fixing,
+taking the exam. That is the learning. The application never changes its own exam: a new case comes in by pull request, and a person merges it.
+
+<details><summary>The same picture with every part in it</summary>
+
 ![GitHub holds the code, the gold set with its answers, the exam and the issues. Google Cloud holds the image, Cloud Run, and the log in BigQuery. A nurse rules on disputes, the owner merges and approves](docs/images/where-things-live.svg)
 
-**Two halves.** Steps 1 to 3 bring a change to production: the CI/CD pipeline. Steps 4 to 7 find out what to change next: the online eval loop. Together they go round.
+</details>
+
+**A is the way from left to right, B the way back.**
 
 ### A. From a merge to production
 
