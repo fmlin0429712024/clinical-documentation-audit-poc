@@ -143,8 +143,8 @@ def test_an_unreadable_answer_is_asked_again_but_a_judgment_never_is():
 
 def test_recorded_runs_become_rows(tmp_path, monkeypatch):
     monkeypatch.setattr(run_evals, "HISTORY", tmp_path / "board.md")
-    run_evals.add_to_history(judge_with("message-left"))
-    run_evals.add_to_history(judge_with("message-left", {"physician": "done"}))
+    run_evals.add_to_history({**judge_with("message-left"), "code": "abc"})
+    run_evals.add_to_history({**judge_with("message-left", {"physician": "done"}), "code": "abc"})
     rows = (tmp_path / "board.md").read_text().splitlines()
     assert "| 1 x 1 | 0% | - | 0% | - |" in rows[0] and "| 0% | - | 100% | - |" in rows[1]
 
