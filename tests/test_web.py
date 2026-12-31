@@ -65,3 +65,15 @@ def test_a_finding_reads_like_a_sentence(monkeypatch):
     client = web.app.test_client()
     client.post("/audit")
     assert "Low blood pressure: physician call missing" in client.get("/").text
+
+
+def test_every_audit_keeps_the_reason_for_every_mark(client, capsys):
+    """Not only the disputed ones: somebody may ask in a year why this record passed."""
+    client.post("/audit")
+    for entry in lines(capsys):
+        assert set(entry["worker_whys"]) == set(entry["worker_marks"]) == set(audit_items())
+        assert all(entry["reviewer_whys"].values())
+
+
+def audit_items():
+    return web.audit.NAMES

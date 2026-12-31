@@ -39,7 +39,7 @@ about.
 |---|---|---|
 | **Evals that feed themselves** | An [exam](#2-two-kinds-of-evals) before release, and a [loop](#where-everything-lives-and-how-it-goes-round) after it: the expert's rulings become an issue, a fix and a new exam case | First lap done, with a scripted nurse. Next: spot checks |
 | **Synthetic data** | Records and answers made on purpose: the hard ones, the rare ones, the borderline ones. Each tests one idea, and good and bad ones are in balance | Made, **not checked.** Claude wrote both the cases and the answers. The missing half is to compare them with a small set of real, de-identified records |
-| **Governance** | Which version is running, who approved it, on what score, and why each finding was made | Every step is logged with its version. Next: production behind a score and an approval |
+| **Governance** | Which version is running, who approved it, on what score, and why each finding was made | Every mark is logged with its reason and version. Production opens only with a score under the line **and** a person's approval |
 
 **The same standard in two shapes.** A copilot, for an expert who wants to work with it and teach it as she goes. An autopilot, when there is far more work than experts.
 Which one fits is a question about the client, not about the technology.
@@ -154,7 +154,8 @@ Same rules, same scoring, same gold set, so it takes the same exam. Until it pas
 1. **A change is a pull request.** Code, prompts and exam cases are all files in GitHub, and nothing depends on a laptop. CI tests every one of them.
 2. **The exam says how well it judges.** A person starts it, because it costs model calls. The gold set stays in GitHub: CI checks that no answer is inside the image.
 3. **A merge brings the image to dev** on Cloud Run, by itself and without a key.
-4. **Dev audits every record.** The two AIs settle most of them. Only what they can't settle goes to the nurse.
+   Production gets the very same image, if two doors open: [code checks the score](scripts/may_go_live.py), then a person approves.
+4. **It audits every record.** The two AIs settle most of them. Only what they can't settle goes to the nurse.
 5. **She rules, in a word and a sentence.** The log keeps every audit and every ruling: each mark, each reason, the version. BigQuery makes a table of it, one line per event.
 6. **Once a week code looks for a pattern.** Three rulings on the same item, mostly to the same side, make one issue.
 7. **The fix and one of her cases go back in,** as a pull request. The next version has to pass a harder exam. Then we look again: did the disputes stop?
@@ -183,6 +184,7 @@ each with its proof.
 | **Retry, then stop** | A busy moment is retried, three tries in all. After that the audit stops: an outage must never look like an answer | [test](tests/test_gemini.py) with Google's own library |
 | **A log of every step** | Who said what and why, on which model and version, what the nurse ruled and whose side she took. Without it there are no online evals and no governance | [test](tests/test_web.py) |
 | **The same image everywhere** | What was tested is what runs. CI builds it, starts it, and checks that the exam answers are not inside | [CI](.github/workflows/ci.yml) |
+| **Two doors to production** | A version that has not taken the exam can't go live, however small the change. One that has still needs a person's yes | [test](tests/test_may_go_live.py), [CD](.github/workflows/cd.yml) |
 | **As few rights as possible** | The service may ask Gemini and nothing else. GitHub may update this one service, from `main` only, without a key | [`infra/`](infra/README.md) |
 | **One place that knows the model** | Changing it touches one file, and then the exam has to be taken again | [`gemini.py`](service/gemini.py), [scoreboard](evals/scoreboard.md) |
 
