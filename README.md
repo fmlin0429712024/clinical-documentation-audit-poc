@@ -32,6 +32,18 @@ both halves: code for what has one right answer, and judgment for the rest.
 **The hard part isn't building this. It is knowing whether to trust it, and making it better once it is in use.** That is what the rest of this page is
 about.
 
+### What there is to see here
+**One method, for any work that AI does and an expert has to trust: agree on what is right, make the cases, check the cases.** This project is the model home. The rooms, and how far each one is:
+
+| Room | What it shows | State |
+|---|---|---|
+| **Evals that feed themselves** | An [exam](#2-two-kinds-of-evals) before release, and a [loop](#where-everything-lives-and-how-it-goes-round) after it: the expert's rulings become an issue, a fix and a new exam case | First lap done, with a scripted nurse. Next: spot checks |
+| **Synthetic data** | Records and answers made on purpose: the hard ones, the rare ones, the borderline ones. Each tests one idea, and good and bad ones are in balance | Made, **not checked.** Claude wrote both the cases and the answers. The missing half is to compare them with a small set of real, de-identified records |
+| **Governance** | Which version is running, who approved it, on what score, and why each finding was made | Every step is logged with its version. Next: production behind a score and an approval |
+
+**The same standard in two shapes.** A copilot, for an expert who wants to work with it and teach it as she goes. An autopilot, when there is far more work than experts.
+Which one fits is a question about the client, not about the technology.
+
 *Facing a problem like this in your organization? [Let's talk](mailto:fmlin429@gmail.com).*
 
 ## How we know it works, and keep it working
@@ -121,7 +133,7 @@ evaluator AI checks every result, and she reads only the doubtful ones and a ran
 | Question | Measured by | Now |
 |---|---|---|
 | Are the exact rules exact? | 13 cases, on every PR | 13 of 13 |
-| **Can we trust the judgment?** Missed: both AIs wrong together | Exam, locked pile, 1.4.0 | about 12%, line is 5%: go round again |
+| **Can we trust the judgment?** Missed: both AIs wrong together | Exam, locked pile | about 12%, with Haiku and with Gemini. The line is 5%: go round again |
 | **Is it worth having?** Escalated: sent to the nurse | Exam, locked pile, 1.4.0 | about 3%, line is 20% |
 | Does it behave well with a person? | Five scripted nurses, 1.5.2 | 5, 5 and 4 of 5 in three runs |
 
@@ -135,9 +147,28 @@ One situation, simplified on purpose. Claude wrote the gold set and the nurses, 
 only what the AIs could not settle. It runs on Google Cloud Run, with Gemini as the model and our own code as the harness.
 Same rules, same scoring, same gold set, so it takes the same exam. Until it passes, it is a demo on fictional records.
 
-![The product loop with a cloud deployment: PRD, issue, a clean workspace, PR, CI, merge, offline evals, deploy to Cloud Run, online evals](docs/images/flywheel-cloud.svg)
+### Where everything lives, and how it goes round
 
-**It starts on GitHub, not on a laptop.** Every step works from a fresh copy: the workspace where we try things, CI, and the image that is deployed.
+![GitHub holds the code, the gold set with its answers, the exam and the issues. Google Cloud holds the image, Cloud Run, and the log in BigQuery. A nurse rules on disputes, the owner merges and approves](docs/images/where-things-live.svg)
+
+1. **A change is a pull request.** Code, prompts and exam cases are all files in GitHub, and nothing depends on a laptop. CI tests every one of them.
+2. **The exam says how well it judges.** A person starts it, because it costs model calls. The gold set stays in GitHub: CI checks that no answer is inside the image.
+3. **A merge brings the image to dev** on Cloud Run, by itself and without a key.
+4. **Dev audits every record.** The two AIs settle most of them. Only what they can't settle goes to the nurse.
+5. **She rules, in a word and a sentence.** The log keeps every audit and every ruling: each mark, each reason, the version. BigQuery makes a table of it, one line per event.
+6. **Once a week code looks for a pattern.** Three rulings on the same item, mostly to the same side, make one issue.
+7. **The fix and one of her cases go back in,** as a pull request. The next version has to pass a harder exam. Then we look again: did the disputes stop?
+
+| | Offline: the exam | Online: daily work |
+|---|---|---|
+| **Kept in** | GitHub, next to the code | BigQuery |
+| **What it is** | 42 cases with answers, decided in advance | What happened, with no answer except where the nurse ruled |
+| **Changes when** | A pull request is merged | Somebody uses it |
+
+**The first lap:** four rulings, all against the same habit of the first AI: it took "usual measures taken" as proof that something was done. They became [one issue](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/106),
+then [one sentence in its prompt and two new cases](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/pull/107). On dev, the same seven treatments then went from **4 disputes to 0**. No disputes can also mean that both AIs are wrong together, so we looked: all four are now marked the way she ruled, and the other three didn't change.
+
+*The records were vague on purpose and the nurse is a script, so this shows that the loop turns, not how often it will be needed.*
 
 ### The harness, piece by piece
 The model only answers two questions about each treatment. Everything around it is the harness: plain Python in [`service/`](service/). One line per piece,
@@ -155,7 +186,7 @@ each with its proof.
 | **As few rights as possible** | The service may ask Gemini and nothing else. GitHub may update this one service, from `main` only, without a key | [`infra/`](infra/README.md) |
 | **One place that knows the model** | Changing it touches one file, and then the exam has to be taken again | [`gemini.py`](service/gemini.py), [scoreboard](evals/scoreboard.md) |
 
-**Next, one at a time:** what each audit costs and how long it takes, a sign-in, a spending limit, and the nurse's decisions flowing back into the exam. Later the same
+**Next, one at a time:** what each audit costs and how long it takes, a sign-in, and a spending limit. Later the same
 audit runs on Google's own agent platform (formerly Vertex AI), and this table gets a column: what the platform does for us.
 
 [The plan, step by step](docs/part-two.md) · [After an escalation: how one ruling makes the next version better](docs/5-operate/after-escalation.md)
@@ -180,6 +211,8 @@ claude -p "Audit data/synthetic-record.json" --plugin-dir ./plugin --model haiku
 |---|---|
 | [`plugin/`](plugin/) | The product: skills, worker and reviewer agents, rules and the use-case card as YAML |
 | [`evals/`](evals/) | Exam cases, reference answers, scoreboard, the nurses' scripts |
+| [`service/`](service/) | The same audit on the cloud: the harness, the nurse's page, the image |
+| [`infra/`](infra/) | What has to exist in Google Cloud, in Terraform |
 | [`feedback/`](feedback/) | What comes back from use: a daily table, and an issue per correction |
 | [`.github/`](.github/) | When things run: CI, exam, scripted nurses, feedback, AI review, release |
 | [`docs/`](docs/) | The product, step by step, one folder per step |
