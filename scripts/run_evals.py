@@ -20,6 +20,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "plugin/scripts"))
 import cdi_audit
+from may_go_live import fingerprint
 
 BASELINE = ROOT / "evals/baseline.json"
 HISTORY = ROOT / "evals/scoreboard.md"
@@ -217,7 +218,7 @@ def add_to_history(s: dict) -> None:
     trials = sum(p["missed"]["of"] for p in piles if p)
     with HISTORY.open("a") as f:
         f.write(f"| {datetime.datetime.now().astimezone().date()} | {version} | {s['model']} | {trials // s['runs']} x {s['runs']} "
-                f"| {' | '.join(cells)} | {s['answers_by']} |\n")
+                f"| {' | '.join(cells)} | {s['answers_by']} | {s['code']} |\n")
 
 
 def main() -> None:
@@ -235,7 +236,8 @@ def main() -> None:
         gold = yaml.safe_load((ROOT / "evals/gold/judgment.yaml").read_text())
         model = a.model or ("gemini-3.8-flash" if a.via == "gemini" else "claude-haiku-5-5")
         ask = ask_gemini() if a.via == "gemini" else {"claude": ask_claude, "api": ask_api}[a.via]
-        summary = run_judge(gold, a.runs, model, ask)
+        code = fingerprint()  # before the first question, so an edit during the run is not covered by its score
+        summary = {**run_judge(gold, a.runs, model, ask), "code": code}
         (ROOT / "evals/results/judgment-latest.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(to_markdown(summary))
         if a.record:
