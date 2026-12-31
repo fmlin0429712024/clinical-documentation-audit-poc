@@ -8,10 +8,11 @@ Written down once, in Terraform, so it can be reviewed in a PR and built the sam
 | **Artifact Registry** (`cdi-audit`) | The storeroom | Keeps every image, tagged with the commit it was built from. Going back means picking an older one |
 | **Run identity** | The shop assistant's badge | The program asks Gemini with it, so there is no API key. It opens nothing else |
 | **Deploy identity** | The delivery driver's badge | GitHub uses it to bring a new image to this one service. It can't touch anything else in the project, production included |
+| **BigQuery table**, filled by a **log sink** | The ledger | Google keeps the log for about 30 days. The sink copies every audit and ruling into a table that doesn't forget and can be counted |
+| **Loop identity** | The bookkeeper's badge | The weekly count reads this one table with it, and may open this one service. It can't change either |
 | **Workload Identity Federation** | The check at the door | GitHub shows a pass that lasts minutes, and Google accepts it only from this repo's `main`. There is no key to leak |
 
-**Not here, on purpose:** no storage bucket and no database. The log goes to Cloud Logging by itself, and the queue lives in memory. A database comes when the
-queue has to survive a restart.
+**Not here, on purpose:** no storage bucket, and no database for the page. The nurse's queue lives in memory. A database comes when it has to survive a restart.
 
 **Who can open the page?** Only the owner of the project. The service is private. A sign-in page for others comes later: the ready-made one
 (Identity-Aware Proxy) admits only people from the same Google Cloud organization, unless more is set up.
