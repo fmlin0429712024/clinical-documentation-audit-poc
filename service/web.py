@@ -58,7 +58,7 @@ def run():
         for j in result["judged"]:
             log("audited", record=result["record"], treatment=j["treatment"]["treatment_date"], model=model, result=j["result"],
                 agreement=j["agreement"], disputed=j["disputed"], problems=j["problems"],
-                worker=audit.marks({"items": j["worker"]}), reviewer=audit.marks({"items": j["reviewer"]}))
+                worker_marks=audit.marks({"items": j["worker"]}), reviewer_marks=audit.marks({"items": j["reviewer"]}))
     return redirect("/", 303)
 
 

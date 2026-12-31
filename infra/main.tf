@@ -16,7 +16,7 @@ provider "google" {
 resource "google_project_service" "apis" {
   for_each = toset([
     "run.googleapis.com", "artifactregistry.googleapis.com", "aiplatform.googleapis.com",
-    "iamcredentials.googleapis.com", "sts.googleapis.com",
+    "iamcredentials.googleapis.com", "sts.googleapis.com", "bigquery.googleapis.com", "logging.googleapis.com",
   ])
   service            = each.value
   disable_on_destroy = false # other projects in the same account may use them
