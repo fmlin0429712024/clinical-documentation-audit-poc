@@ -62,6 +62,10 @@ simply waits there in case somebody asks.
 ## How it runs on Google Cloud
 Nobody sends anything. Each step picks up what the one before left behind.
 
+![Two flows that meet in two places. The pipeline on GitHub hands the image to the application on Google Cloud. The application hands back a record of every audit and ruling through BigQuery](../images/two-flows.svg)
+
+**BigQuery is where the application hands over to the pipeline.** The application only writes to it, the weekly count only reads from it. Neither has to be there when the other one works.
+
 | Step | What does it | What it leaves behind | Where |
 |---|---|---|---|
 | Audit | The [harness](../../service/audit.py) on Cloud Run asks Gemini twice per treatment | One line `audited`: every mark and reason from both AIs, the result, the version | Cloud Logging, kept for about 30 days |
