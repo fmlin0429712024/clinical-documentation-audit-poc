@@ -1,6 +1,6 @@
 # After an escalation: how one ruling makes the next version better
 
-**Part two, the design. Being built, one step at a time.** In part one a nurse had to send us her corrections. On the cloud they are simply there, so the question
+**Part two. The first lap is done, with a scripted nurse; spot checks come next.** In part one a nurse had to send us her corrections. On the cloud they are simply there, so the question
 is no longer how to get them, but how to learn from them.
 
 ```mermaid
