@@ -69,8 +69,8 @@ One step, one issue, one PR. **We run it by hand first, on purpose:** after that
   takes the same image, if the score allows it and a person approves. What is in a set: [`infra/`](../infra/README.md).
 
 - **Two lines, not one.** With real records, a version may miss 5% at most, and none is there yet. The demo in production holds fictional records only, so its line is 15%. The
-  [gate](../scripts/may_go_live.py) reads the scoreboard: a version number without a score doesn't go live. It can't tell yet whether the code changed
-  under the same number, see [what isn't checked yet](4-deliver/cloud.md#what-isnt-checked-yet).
+  [gate](../scripts/may_go_live.py) reads the scoreboard: only code that took the exam goes live, and it knows that by
+  [a fingerprint, not by a version number](4-deliver/cloud.md#how-a-score-is-tied-to-the-code).
 
 ## Still open
 - **How many of the passes should she still read?** 5% is a first guess. Too few and we learn too late, too many and we are back to a copilot.
