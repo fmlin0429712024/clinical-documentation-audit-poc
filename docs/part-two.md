@@ -78,6 +78,11 @@ One step, one issue, one PR. **We run it by hand first, on purpose:** after that
 ## Notes along the way
 *One line per thing learned, newest first.*
 
+- **30 December:** the first pattern became an [issue](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/106) by itself: four rulings, all siding with the second AI. The
+  fix is one sentence, and it doesn't quote the four cases: that would be learning the answers by heart. The exam shows the mistake is gone. Whether the disputes on dev stop
+  too, the next loop will show.
+- **30 December:** an old check refused the new exam case: as many good cases as bad ones. So the case got a counterpart, short but clear, which also keeps the worker from
+  becoming too strict.
 - **30 December:** the first loop was green and wrong. The nurse ruled four times, the count saw two: it started before the log had reached the table. It now waits
   until all of them are there, and fails if they aren't. A green check only says that nothing crashed.
 - **30 December:** the first merge deployed itself. CI, a sign-in without a key, the image, Cloud Run, and four records audited there with Gemini. The image
