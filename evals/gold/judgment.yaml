@@ -1239,3 +1239,56 @@ cases:
     orders: {status: done, why: kept until above 90}
     cause: {status: done, why: pill right before treatment}
     handoff: {status: done, why: told what to do}
+# from a pattern in the nurse's rulings on dev, issue #106
+- id: managed-but-how
+  phase: during
+  locked: false
+  tests: The pressure came back, but the log never says what was done.
+  treatment:
+    treatment_date: '2026-04-10'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 119/70}
+    - {minute: 75, bp: 108/64}
+    - {minute: 130, bp: 87/49, note: Nauseous. Hypotension managed.}
+    - {minute: 145, bp: 103/60, note: Nausea has passed.}
+    - {minute: 200, bp: 109/65}
+    - {minute: 240, bp: 112/66, note: Complete.}
+  result: finding
+  answers:
+    response: {status: not_done, why: '"managed" names no action'}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'nauseous, then passed'}
+    next_step: {status: excused, why: the pressure came back after the first action}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: excused, why: recovered within 15 minutes}
+    handoff: {status: excused, why: recovered within 15 minutes}
+- id: short-but-named
+  phase: during
+  locked: false
+  tests: The counterpart to managed-but-how. Two words are enough if they name the action.
+  treatment:
+    treatment_date: '2026-06-22'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 121/72}
+    - {minute: 80, bp: 110/65}
+    - {minute: 115, bp: 88/50, note: 'Sweaty. Feet up, as per protocol.'}
+    - {minute: 128, bp: 105/61, note: Dry again.}
+    - {minute: 190, bp: 111/66}
+    - {minute: 240, bp: 114/67, note: Complete.}
+  result: pass
+  answers:
+    response: {status: done, why: feet up}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'sweaty, then dry'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: excused, why: recovered within 15 minutes}
+    handoff: {status: excused, why: recovered within 15 minutes}

@@ -115,7 +115,7 @@ Nothing is trained here: the model stays the same, and what improves is the card
 | Pile | Used for |
 |---|---|
 | 3 taught examples, in the card | Teaching. The AI sees them |
-| 24 practice treatments | Finding out what goes wrong. We read every mistake and improve the card |
+| 26 practice treatments | Finding out what goes wrong. We read every mistake and improve the card |
 | 16 locked treatments | Checking. We see the score, never which ones were missed |
 
 Practice improves and locked does not? Then we fitted the card to the cases (overfitting) instead of teaching the idea.
@@ -151,7 +151,7 @@ fine and half have a finding.
 | Dispute | One AI says the item is fine, the other says it is a problem |
 | Finding | A problem both AIs see. The normal output of an audit |
 | Escalation | Sending a treatment to the audit nurse |
-| Gold set | The 40 exam treatments together with their answers. The usual name for it; "the exam" in these pages is the same thing |
+| Gold set | The 42 exam treatments together with their answers. The usual name for it; "the exam" in these pages is the same thing |
 | Answer key | Marks written in advance, each with a reason. Also called reference answers, or the gold standard |
 | Scoreboard | Missed and escalated, over all exam treatments, run after run |
 | Overfitting | Doing well on the cases we studied and badly on new ones. The locked pile shows it |

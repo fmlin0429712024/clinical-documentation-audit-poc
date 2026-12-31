@@ -78,8 +78,8 @@ Before release we know the answers, because they were written in advance. In a r
    7 is not an 8.
 2. **Ask twice.** One AI fills in the scorecard. A second one, in a fresh context, tries to prove it wrong.
 3. **Let code compare.** Agreement settles it. A dispute on a critical item, or under 85% agreement, goes to a person.
-4. **Check both against a gold set.** Two AIs can agree and both be wrong. 40 treatments have answers written in advance, each with a reason.
-5. **Lock part of it.** We study the mistakes on 24, and see only the score on the other 16. That is how we know our first improvement was
+4. **Check both against a gold set.** Two AIs can agree and both be wrong. 42 treatments have answers written in advance, each with a reason.
+5. **Lock part of it.** We study the mistakes on 26, and see only the score on the other 16. That is how we know our first improvement was
    partly memorising: the studied pile went from 29% to 8% missed, the locked pile didn't move.
 
 The design lines up with the Claude Certified Architect exam guide:

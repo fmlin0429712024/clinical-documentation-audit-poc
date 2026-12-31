@@ -7,8 +7,8 @@
 
 Results over time: [`scoreboard.md`](scoreboard.md). How the scoring works, and what the words mean: [`docs/3-evaluate/scorecard.md`](../docs/3-evaluate/scorecard.md).
 
-**The exam:** forty fictional treatments with low blood pressure, before, during and after dialysis. Half are fine, half have a
-finding. Each tests one idea, named in `tests`, and every answer carries its reason. 24 are for practice; 16 are locked:
+**The exam:** forty-two fictional treatments with low blood pressure, before, during and after dialysis. Half are fine, half have a
+finding. Each tests one idea, named in `tests`, and every answer carries its reason. 26 are for practice; 16 are locked:
 the report gives their score but never names them.
 
 **Who wrote the answers.** Claude did, at the project owner's request. This repo demonstrates the method, not clinical
