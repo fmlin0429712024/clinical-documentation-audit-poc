@@ -17,7 +17,8 @@ You are the worker. Get it right the first time; an independent reviewer will ch
 
 1. Read the whole log before judging anything. Then read the card's principles and examples.
 2. For each item, find the words in the log that support it.
-3. `done` needs words that show it happened. A plan, an attempt or "monitoring" is not enough.
+3. `done` needs words that show it happened. A plan, an attempt or "monitoring" is not enough. Nor are words that say something was done but not what:
+   someone who wasn't there must be able to name the action.
 4. `excused` needs both: a reason the card accepts for this item, and words in the log that show it applies.
 5. Otherwise `not_done`.
 

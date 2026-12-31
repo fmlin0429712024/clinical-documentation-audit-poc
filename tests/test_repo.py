@@ -126,7 +126,7 @@ def test_scoreboard_on_the_whole_exam():
 def test_the_locked_pile_is_scored_but_never_named():
     out = run_evals.run_judge(GOLD, 1, "fake", ask=lambda *a: {"items": {i: {"status": "done"} for i in CARD["items"]}})
     assert out["piles"]["locked"]["missed"]["n"] > 0 and out["reasons"]
-    assert sum(out["piles"][p]["missed"]["of"] for p in ("before", "during", "after")) == 24, "moments are practice only"
+    assert sum(out["piles"][p]["missed"]["of"] for p in ("before", "during", "after")) == 25, "moments are practice only"
     shown = run_evals.to_markdown(out) + json.dumps(out)
     assert not [c["id"] for c in GOLD["cases"] if c["locked"] and c["id"] in shown]
 
