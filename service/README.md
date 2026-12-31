@@ -21,7 +21,7 @@ To give Gemini the same exam as Haiku (240 calls with three runs):
 .venv/bin/python service/web.py               # then open http://localhost:8080
 ```
 
-It audits the four records in [`data/batch/`](../data/batch/). What the two AIs could not settle waits for the nurse, the rest is listed as settled.
+It audits the eight records in [`data/batch/`](../data/batch/). What the two AIs could not settle waits for the nurse, the rest is listed as settled.
 
 The same page in a container, the way it will run on Cloud Run:
 

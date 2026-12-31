@@ -69,8 +69,9 @@ simply waits there in case somebody asks.
 | The first ruling in the gold set, and the look back | By pull request | 4 |
 | Spot checks: borderline and random | The same page, the same row | 5 |
 
-With four demo records there is no pattern to find, so step 3 needs made-up volume: a larger batch of fictional records and a scripted nurse, marked as simulated. That
-shows that the loop turns. It says nothing about how often real nurses would disagree.
+**Try it:** Actions, *Loop*, *Run workflow*. A [scripted nurse](../../scripts/scripted_nurse.py) audits eight fictional records on dev and rules on what waits for her. Then
+[code counts](../../scripts/count_rulings.py), and opens an issue if there is a pattern. Several of the records are vague on purpose ("usual measures taken"), and everything she does is
+marked as simulated. It shows that the loop turns. It says nothing about how often real nurses would disagree.
 
 ## The same recipe for another problem
 Nothing above is about dialysis. For any work that AI does and an expert checks, answer six questions, in this order:

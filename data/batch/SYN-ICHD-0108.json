@@ -1,0 +1,60 @@
+{
+  "dataset_notice": "Fully fictional mock data created solely for this public POC. Not derived from any patient, provider, or client system.",
+  "record_id": "SYN-ICHD-0108",
+  "patient": {
+    "synthetic_patient_id": "PT-SYN-3108",
+    "age_band": "60-69",
+    "care_modality": "in-center hemodialysis",
+    "nursing_notes": [
+      {
+        "note_date": "2026-04-02",
+        "note": "New glasses."
+      },
+      {
+        "note_date": "2026-04-05",
+        "note": "Fluid limit repeated."
+      },
+      {
+        "note_date": "2026-04-09",
+        "note": "No swelling."
+      }
+    ]
+  },
+  "clinical_treatments": [
+    {
+      "treatment_date": "2026-04-11",
+      "scheduled_minutes": 240,
+      "completed_minutes": 240,
+      "status": "completed",
+      "log": [
+        {
+          "minute": 0,
+          "bp": "127/74"
+        },
+        {
+          "minute": 60,
+          "bp": "112/66"
+        },
+        {
+          "minute": 100,
+          "bp": "85/49",
+          "note": "Cramp in left calf. Fluid removal stopped, 150 ml saline."
+        },
+        {
+          "minute": 115,
+          "bp": "105/61",
+          "note": "Cramp eased."
+        },
+        {
+          "minute": 180,
+          "bp": "111/66"
+        },
+        {
+          "minute": 240,
+          "bp": "115/68",
+          "note": "Complete."
+        }
+      ]
+    }
+  ]
+}

@@ -36,7 +36,7 @@ jobs:
         run: |
           docker run -d --name cdi -p 8080:8080 cdi-audit
           curl -fsS --retry 10 --retry-delay 1 --retry-all-errors localhost:8080/health
-          curl -fsS localhost:8080/ | grep -q "Audit 4 records"
+          curl -fsS localhost:8080/ | grep -q "Audit 8 records"
       - name: No exam answers inside
         run: '! docker run --rm cdi-audit find /app -path "*evals*" | grep .'
       - name: Its log, if something failed
