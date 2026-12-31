@@ -1,0 +1,58 @@
+# The loop: once a week, count the nurse's rulings on dev. A pattern becomes one issue.
+# By hand, with "nurse" ticked: a scripted nurse works through the batch first. That asks Gemini, about 14 times.
+name: Loop
+on:
+  schedule: [{cron: "0 14 * * 1"}]   # Mondays
+  workflow_dispatch:
+    inputs:
+      nurse: {description: "Let the scripted nurse audit the batch first", type: boolean, default: true}
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+concurrency: loop
+
+env:   # names, not secrets
+  PROJECT: linkhealth-care-2024
+  SERVICE_URL: https://cdi-audit-dev-xwbl4hgnja-uc.a.run.app   # private: a stranger gets a 403
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pyyaml
+      - name: Sign in to the service
+        id: door
+        if: inputs.nurse
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/51058313466/locations/global/workloadIdentityPools/cdi-audit-github/providers/github
+          service_account: cdi-audit-loop-dev@linkhealth-care-2024.iam.gserviceaccount.com
+          token_format: id_token
+          id_token_audience: ${{ env.SERVICE_URL }}
+          create_credentials_file: false
+      - name: The scripted nurse works through the batch
+        if: inputs.nurse
+        env: {ID_TOKEN: "${{ steps.door.outputs.id_token }}"}
+        run: |
+          python scripts/scripted_nurse.py | tee -a "$GITHUB_STEP_SUMMARY"
+          sleep 120   # the log needs a moment to reach the table
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/51058313466/locations/global/workloadIdentityPools/cdi-audit-github/providers/github
+          service_account: cdi-audit-loop-dev@linkhealth-care-2024.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Count, and open an issue if there is a pattern
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create pattern --description "Several rulings by the audit nurse point the same way" --color 8250df 2>/dev/null || true
+          python scripts/count_rulings.py cdi_audit_dev > counted.md || { cat counted.md; exit 1; }
+          cat counted.md >> "$GITHUB_STEP_SUMMARY"

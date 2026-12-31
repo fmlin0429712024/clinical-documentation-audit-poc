@@ -1,0 +1,60 @@
+{
+  "dataset_notice": "Fully fictional mock data created solely for this public POC. Not derived from any patient, provider, or client system.",
+  "record_id": "SYN-ICHD-0107",
+  "patient": {
+    "synthetic_patient_id": "PT-SYN-3107",
+    "age_band": "50-59",
+    "care_modality": "in-center hemodialysis",
+    "nursing_notes": [
+      {
+        "note_date": "2026-04-01",
+        "note": "Asked about home dialysis."
+      },
+      {
+        "note_date": "2026-04-04",
+        "note": "Sleeping better."
+      },
+      {
+        "note_date": "2026-04-08",
+        "note": "Ate before coming."
+      }
+    ]
+  },
+  "clinical_treatments": [
+    {
+      "treatment_date": "2026-04-10",
+      "scheduled_minutes": 240,
+      "completed_minutes": 240,
+      "status": "completed",
+      "log": [
+        {
+          "minute": 0,
+          "bp": "119/70"
+        },
+        {
+          "minute": 75,
+          "bp": "108/64"
+        },
+        {
+          "minute": 130,
+          "bp": "87/49",
+          "note": "Nauseous. Hypotension managed."
+        },
+        {
+          "minute": 145,
+          "bp": "103/60",
+          "note": "Nausea has passed."
+        },
+        {
+          "minute": 200,
+          "bp": "109/65"
+        },
+        {
+          "minute": 240,
+          "bp": "112/66",
+          "note": "Complete."
+        }
+      ]
+    }
+  ]
+}

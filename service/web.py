@@ -62,6 +62,14 @@ def run():
     return redirect("/", 303)
 
 
+@app.get("/queue")
+def queue():
+    """What still waits for a ruling, for the scripted nurse."""
+    return [{"record": r, "date": j["treatment"]["treatment_date"], "item": i, "log": j["treatment"]["log"]}
+            for r, res in results.items() for j in res["judged"] if j["result"] == "nurse"
+            for i in j["disputed"] if (r, j["treatment"]["treatment_date"], i) not in decisions]
+
+
 @app.post("/decide")
 def decide():
     f = request.form
@@ -70,7 +78,7 @@ def decide():
     if case is None or key[2] not in case["card"]["items"] or f.get("mark") not in MARKS:
         abort(400)
     decisions[key] = {"mark": f["mark"], "why": f.get("why", "")[:200]}
-    log("ruled", **ruling(case, key[0], key[2], **decisions[key]))
+    log("ruled", simulated=f.get("simulated") == "yes", **ruling(case, key[0], key[2], **decisions[key]))
     return redirect("/", 303)
 
 

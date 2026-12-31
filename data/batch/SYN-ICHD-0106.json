@@ -1,0 +1,60 @@
+{
+  "dataset_notice": "Fully fictional mock data created solely for this public POC. Not derived from any patient, provider, or client system.",
+  "record_id": "SYN-ICHD-0106",
+  "patient": {
+    "synthetic_patient_id": "PT-SYN-3106",
+    "age_band": "70-79",
+    "care_modality": "in-center hemodialysis",
+    "nursing_notes": [
+      {
+        "note_date": "2026-04-03",
+        "note": "Hearing aid repaired."
+      },
+      {
+        "note_date": "2026-04-05",
+        "note": "Weight steady."
+      },
+      {
+        "note_date": "2026-04-08",
+        "note": "No complaints."
+      }
+    ]
+  },
+  "clinical_treatments": [
+    {
+      "treatment_date": "2026-04-10",
+      "scheduled_minutes": 240,
+      "completed_minutes": 240,
+      "status": "completed",
+      "log": [
+        {
+          "minute": 0,
+          "bp": "130/76"
+        },
+        {
+          "minute": 60,
+          "bp": "118/70"
+        },
+        {
+          "minute": 90,
+          "bp": "86/50",
+          "note": "Felt faint. Treated according to unit policy."
+        },
+        {
+          "minute": 105,
+          "bp": "106/62",
+          "note": "Says he is fine again."
+        },
+        {
+          "minute": 180,
+          "bp": "112/66"
+        },
+        {
+          "minute": 240,
+          "bp": "118/70",
+          "note": "Complete."
+        }
+      ]
+    }
+  ]
+}
