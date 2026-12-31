@@ -1,5 +1,7 @@
 # How we release
 
+*Part one, the plugin. For the cloud version see [from a merge to production](cloud.md).*
+
 The product is a Claude Code plugin: a zip attached to a GitHub release. There is no server to run, and patient records stay
 where they are.
 

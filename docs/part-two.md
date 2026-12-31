@@ -44,7 +44,7 @@ model is asked two questions per treatment and nothing else. The report is writt
 | 3 | **In a container.** Drop in a batch of records. A small web page shows the nurse her queue, and she can correct it | The real image runs with Gemini and one record reaches the nurse | done, 30 December, in Google Cloud Shell |
 | 4 | **CI.** Tests, and the image is built on every PR | Green, without touching the cloud | done, 30 December |
 | 5 | **CD.** A merge goes to dev on Cloud Run by itself | The page runs on Cloud Run, and only the owner can open it | [dev](../infra/README.md) and [CD](../.github/workflows/cd.yml) work: first deploy on 30 December |
-| 5c | **Production.** The same image, behind a score and an approval | A person approves, and production runs what dev tested | written, first approval to come |
+| 5c | **Production.** The same image, behind a score and an approval | A person approves, and production runs what dev tested | works: first approval on 30 December |
 | 6 | **Online evals, first loop.** The nurse's rulings on disputes [make the next version better](5-operate/after-escalation.md) | Rulings become an issue without anyone sending them, the fix passes the exam, and the disputes stop | first lap done, 30 December, with a scripted nurse |
 | 7 | **Google's own agent platform** (until April 2026 called Vertex AI). The same audit again, run by the platform | We can say what it does for us, and what we give up | |
 
@@ -69,7 +69,8 @@ One step, one issue, one PR. **We run it by hand first, on purpose:** after that
   takes the same image, if the score allows it and a person approves. What is in a set: [`infra/`](../infra/README.md).
 
 - **Two lines, not one.** With real records, a version may miss 5% at most, and none is there yet. The demo in production holds fictional records only, so its line is 15%. The
-  [gate](../scripts/may_go_live.py) reads the scoreboard: a version without a score of its own doesn't go live, however small the change.
+  [gate](../scripts/may_go_live.py) reads the scoreboard: a version number without a score doesn't go live. It can't tell yet whether the code changed
+  under the same number, see [what isn't checked yet](4-deliver/cloud.md#what-isnt-checked-yet).
 
 ## Still open
 - **How many of the passes should she still read?** 5% is a first guess. Too few and we learn too late, too many and we are back to a copilot.
@@ -79,6 +80,9 @@ One step, one issue, one PR. **We run it by hand first, on purpose:** after that
 ## Notes along the way
 *One line per thing learned, newest first.*
 
+- **30 December:** production is live, for the demo. The pipeline stopped at the door, a person read the score and approved, and a minute later production ran the image dev
+  was running, down to the same commit number. The score it was let in with, 12% missed, is good enough for fictional records and not for real ones, and the run says both.
+- **30 December:** the approval has to be switched on in GitHub's settings **before** the first merge. A job that names an environment without a reviewer doesn't wait for anybody.
 - **30 December:** the loop closed. The same seven treatments on dev: 4 disputes before the fix, 0 after. All four are now marked the way the nurse ruled, the other three
   are unchanged. An easy test, with the same records again. New ones would be the harder one.
 - **30 December:** the first pattern became an [issue](https://github.com/fmlin0429712024/clinical-documentation-audit-poc/issues/106) by itself: four rulings, all siding with the second AI. The

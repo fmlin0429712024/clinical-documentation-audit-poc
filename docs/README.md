@@ -1,6 +1,6 @@
 # The product, step by step
 
-This is part one, the plugin. [Part two](part-two.md) takes it to the cloud and is in progress.
+This is part one, the plugin. [Part two](part-two.md) takes it to the cloud: [from a merge to production](4-deliver/cloud.md), and [the online eval loop](5-operate/after-escalation.md).
 
 **Hypothesis, build, learn.** That is the product development life cycle (PDLC) in three beats.
 
