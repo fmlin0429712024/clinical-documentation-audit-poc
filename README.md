@@ -158,7 +158,7 @@ each with its proof.
 **Next, one at a time:** what each audit costs and how long it takes, a sign-in, a spending limit, and the nurse's decisions flowing back into the exam. Later the same
 audit runs on Google's own agent platform (formerly Vertex AI), and this table gets a column: what the platform does for us.
 
-[The plan, step by step](docs/part-two.md)
+[The plan, step by step](docs/part-two.md) · [After an escalation: how one ruling makes the next version better](docs/5-operate/after-escalation.md)
 
 ## Try it
 

@@ -1,5 +1,7 @@
 # Online evals: feedback after release
 
+*Part one, the plugin. For the cloud version see [after an escalation](after-escalation.md).*
+
 **Working,** by hand and with five scripted nurses. What it found the first day: [the first turn](first-turn.md).
 
 Our [online evals](../3-evaluate/two-evals.md), with the human in the loop. Before release we wrote the cases, so we know the answers. After release nobody does, until the expert rules. This page is how
