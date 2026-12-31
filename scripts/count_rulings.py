@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Once a week: do the nurse's rulings show a pattern? If so, open one issue per item. Code counts, a person decides.
 
-  python scripts/count_rulings.py cdi_audit_dev      reads the table with bq, opens issues with gh
+  python scripts/count_rulings.py cdi_audit_dev                 reads the table with bq, opens issues with gh
+  python scripts/count_rulings.py cdi_audit_dev --wait 4 TIME   first waits until 4 rulings made since TIME are in the table
 """
 import json
 import os
 import subprocess
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -55,8 +57,21 @@ def query(dataset: str, sql: str) -> list[dict]:
     return json.loads(run("bq", "query", "--quiet", "--nouse_legacy_sql", "--format=json", "--max_rows=5000", sql.replace("TABLE", table)) or "[]")
 
 
+def wait(arrived, expected: int, minutes: int = 10, pause=time.sleep) -> None:
+    """The log takes seconds or minutes to reach the table. Counting too early would miss some, so wait, or fail loudly."""
+    for _ in range(minutes * 3):
+        if arrived() >= expected:
+            return
+        pause(20)
+    sys.exit(f"Only {arrived()} of {expected} rulings reached the table within {minutes} minutes. Nothing was counted.")
+
+
 def main() -> None:
     dataset = sys.argv[1]
+    if sys.argv[2:3] == ["--wait"]:
+        expected, since = int(sys.argv[3]), sys.argv[4]
+        sql = f"SELECT COUNT(*) AS n FROM TABLE WHERE jsonPayload.event = 'ruled' AND timestamp >= TIMESTAMP('{since}')"
+        wait(lambda: int(query(dataset, sql)[0]["n"]), expected)
     fields = ["at", "record", "treatment", "item", "nurse", "nurse_why", "sided_with", "worker", "reviewer", "version", "simulated"]
     rulings = query(dataset, f"SELECT {', '.join('jsonPayload.' + f for f in fields)} FROM TABLE WHERE jsonPayload.event = 'ruled'")
     versions = query(dataset, "SELECT jsonPayload.version, MIN(timestamp) AS since, COUNT(*) AS audited, COUNTIF(jsonPayload.result = 'nurse') AS to_nurse "

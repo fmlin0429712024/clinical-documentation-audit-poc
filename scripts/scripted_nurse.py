@@ -6,6 +6,7 @@
 She knows one thing: words like "managed per protocol" say that something was done, but not what. So that doesn't count as a documented
 first response. Any other dispute she leaves waiting. A script, not an AI, so she rules the same way every time.
 """
+import datetime
 import json
 import os
 import re
@@ -28,6 +29,7 @@ def call(path: str, form: dict | None = None) -> bytes:
 
 
 def main() -> None:
+    start = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     call("/audit", {})
     waiting = json.loads(call("/queue"))
     ruled = 0
@@ -36,6 +38,9 @@ def main() -> None:
             call("/decide", {"record": case["record"], "date": case["date"], "item": case["item"], "simulated": "yes", **verdict})
             ruled += 1
     print(f"{len(waiting)} disputes waited for the nurse. She ruled on {ruled}.")
+    if "GITHUB_OUTPUT" in os.environ:
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            out.write(f"wait=--wait {ruled} {start}\n")
 
 
 if __name__ == "__main__":
