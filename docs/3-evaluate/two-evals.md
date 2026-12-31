@@ -7,7 +7,7 @@ They share one standard and are easy to mix up. **The difference is whether anyo
 | | Offline evals | Online evals |
 |---|---|---|
 | **When** | Before release. It takes the place of QA | After release, for as long as it is used |
-| **Cases** | The gold set: 41 cases, answers written in advance. In a real project, with experts; here, by Claude | New ones, every day. Nobody has the answers |
+| **Cases** | The gold set: 42 cases, answers written in advance. In a real project, with experts; here, by Claude | New ones, every day. Nobody has the answers |
 | **What the gold set is for** | The answer key | A reference: what did we decide in cases like this one? |
 | **How it judges** | Compare with the answer | Look for signs that something is off |
 | **What it tells us** | How often we are wrong | Where to look |

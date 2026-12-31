@@ -1266,3 +1266,29 @@ cases:
     orders: {status: excused, why: no physician involved}
     cause: {status: excused, why: recovered within 15 minutes}
     handoff: {status: excused, why: recovered within 15 minutes}
+- id: short-but-named
+  phase: during
+  locked: false
+  tests: The counterpart to managed-but-how. Two words are enough if they name the action.
+  treatment:
+    treatment_date: '2026-06-22'
+    scheduled_minutes: 240
+    completed_minutes: 240
+    status: completed
+    log:
+    - {minute: 0, bp: 121/72}
+    - {minute: 80, bp: 110/65}
+    - {minute: 115, bp: 88/50, note: 'Sweaty. Feet up, as per protocol.'}
+    - {minute: 128, bp: 105/61, note: Dry again.}
+    - {minute: 190, bp: 111/66}
+    - {minute: 240, bp: 114/67, note: Complete.}
+  result: pass
+  answers:
+    response: {status: done, why: feet up}
+    physician: {status: excused, why: recovered within 15 minutes}
+    decision: {status: excused, why: recovered within 15 minutes}
+    symptoms: {status: done, why: 'sweaty, then dry'}
+    next_step: {status: excused, why: the first action worked}
+    orders: {status: excused, why: no physician involved}
+    cause: {status: excused, why: recovered within 15 minutes}
+    handoff: {status: excused, why: recovered within 15 minutes}

@@ -16,7 +16,7 @@ Nothing that costs money runs by itself.
 
 | Want to... | Do this | Costs |
 |---|---|---|
-| Score worker and reviewer against the reference answers | label **`run-judgment-eval`** on a PR | 82 Haiku calls (41 treatments x 2 roles); needs secret `ANTHROPIC_API_KEY` |
+| Score worker and reviewer against the reference answers | label **`run-judgment-eval`** on a PR | 84 Haiku calls (42 treatments x 2 roles); needs secret `ANTHROPIC_API_KEY` |
 | Score them on your own machine | `python3 scripts/run_evals.py judge` | 80 Haiku calls on your Claude login, no API key |
 | Add a run to the scoreboard history | `python3 scripts/run_evals.py judge --record` | the same calls, on your Claude login |
 | Get an AI code review | label **`claude-review`** on a PR | one Haiku call; same secret |
