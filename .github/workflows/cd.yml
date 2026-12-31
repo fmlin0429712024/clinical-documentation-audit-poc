@@ -1,5 +1,5 @@
 # CD: when CI is green on main, build the image and bring it to dev. No key: GitHub shows Google a pass that lasts minutes.
-# Production, later: the same image, after a person approves.
+# Then production: the very same image, if the score allows it and a person approves.
 name: CD
 on:
   workflow_run:
@@ -15,7 +15,6 @@ permissions:
 env:   # names, not secrets
   REGION: us-central1
   PROJECT: linkhealth-care-2024
-  SERVICE: cdi-audit-dev
   IMAGE: us-central1-docker.pkg.dev/linkhealth-care-2024/cdi-audit/web
 
 jobs:
@@ -24,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev
+    outputs: {tag: "${{ steps.ship.outputs.tag }}"}
     concurrency: {group: deploy-dev, cancel-in-progress: false}
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +42,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v3
         if: steps.changed.outputs.yes
       - name: Build, push, deploy
+        id: ship
         if: steps.changed.outputs.yes
         run: |
           TAG=$(git rev-parse --short=12 HEAD)
@@ -49,5 +50,39 @@ jobs:
           docker build -q -f service/Dockerfile --build-arg VERSION="$TAG" -t "$IMAGE:$TAG" .
           docker push -q "$IMAGE:$TAG"
           # Waits until the new version answers. If it doesn't, this fails and the old version keeps running.
-          gcloud run services update "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE:$TAG" --quiet
+          gcloud run services update cdi-audit-dev --project "$PROJECT" --region "$REGION" --image "$IMAGE:$TAG" --quiet
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "Dev runs \`$TAG\`. It is private: see infra/README.md for how to open it." >> "$GITHUB_STEP_SUMMARY"
+
+  score:
+    needs: dev
+    if: needs.dev.outputs.tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: {ok: "${{ steps.gate.outputs.ok }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.event.workflow_run.head_sha || github.sha }}"}
+      - name: Does the score allow production?
+        id: gate
+        run: if python3 scripts/may_go_live.py gemini-3.8-flash | tee -a "$GITHUB_STEP_SUMMARY"; then echo "ok=yes" >> "$GITHUB_OUTPUT"; fi
+        shell: bash   # so that the script's "no" is not lost in the pipe
+
+  prod:
+    needs: [dev, score]
+    if: needs.score.outputs.ok
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: prod   # waits here until a person presses Approve (Settings > Environments > prod)
+    concurrency: {group: deploy-prod, cancel-in-progress: false}
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/51058313466/locations/global/workloadIdentityPools/cdi-audit-github/providers/github
+          service_account: cdi-audit-deploy-prod@linkhealth-care-2024.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: The image dev has tested, unchanged
+        env: {TAG: "${{ needs.dev.outputs.tag }}"}
+        run: |
+          gcloud run services update cdi-audit-prod --project "$PROJECT" --region "$REGION" --image "$IMAGE:$TAG" --quiet
+          echo "Production runs \`$TAG\`." >> "$GITHUB_STEP_SUMMARY"
