@@ -39,14 +39,17 @@ def test_only_the_dispute_reaches_the_nurse(client, capsys):
     assert [e["result"] for e in lines(capsys)] == ["pass", "nurse", "pass"]
 
 
-def test_her_decision_is_logged_next_to_what_the_ais_said(client, capsys):
+@pytest.mark.parametrize(("mark", "side"), [("done", "worker"), ("not_done", "reviewer"), ("excused", "neither")])
+def test_one_ruling_leaves_three_marks_and_whose_side_she_took(client, capsys, mark, side):
     client.post("/audit")
     lines(capsys)
-    form = {"record": "SYN-ICHD-0102", "date": "2026-04-07", "item": "physician", "mark": "not_done", "why": "A message is not a call."}
+    form = {"record": "SYN-ICHD-0102", "date": "2026-04-07", "item": "physician", "mark": mark, "why": "A message is not a call."}
     client.post("/decide", data=form)
     (entry,) = lines(capsys)
-    assert (entry["worker"], entry["reviewer"], entry["nurse"]) == ("done", "not_done", "not_done")
-    assert "You: not done." in client.get("/").text
+    assert (entry["event"], entry["worker"], entry["reviewer"], entry["nurse"]) == ("ruled", "done", "not_done", mark)
+    assert entry["sided_with"] == side
+    assert entry["nurse_why"] and entry["worker_why"] and entry["reviewer_why"] and entry["version"]
+    assert f"You: {web.MARKS[mark]}." in client.get("/").text
 
 
 def test_a_made_up_decision_is_refused(client):
