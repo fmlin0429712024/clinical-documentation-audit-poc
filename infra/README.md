@@ -17,7 +17,7 @@ Written down once, in Terraform, so it can be reviewed in a PR and built the sam
 **Who can open the page?** Only the owner of the project. The service is private. A sign-in page for others comes later: the ready-made one
 (Identity-Aware Proxy) admits only people from the same Google Cloud organization, unless more is set up.
 
-**Dev and production** are the same set twice in one project, each with its own identities. A company would use two projects. Today `envs` is `["dev"]`.
+**Dev and production** are the same set twice in one project, each with its own identities. A company would use two projects.
 
 ## Use it
 In [Cloud Shell](https://shell.cloud.google.com), signed in as the owner. CD never runs this: it only ships images.

@@ -64,8 +64,11 @@ One step, one issue, one PR. **We run it by hand first, on purpose:** after that
 - **No keys.** GitHub and Cloud Run sign in to Google with short-lived identities, as in the scorecard project.
 - **Never open to everyone.** Each audit costs model calls, so the page needs a sign-in, a limit on instances and a budget alert.
 
-- **Dev and production, in one project.** The same set twice, each with its own identities. We go round and round in dev. Production waits until a version is under
-  the pass line. What is in a set: [`infra/`](../infra/README.md).
+- **Dev and production, in one project.** The same set twice, each with its own identities. We go round and round in dev. Production
+  takes the same image, if the score allows it and a person approves. What is in a set: [`infra/`](../infra/README.md).
+
+- **Two lines, not one.** With real records, a version may miss 5% at most, and none is there yet. The demo in production holds fictional records only, so its line is 15%. The
+  [gate](../scripts/may_go_live.py) reads the scoreboard: a version without a score of its own doesn't go live, however small the change.
 
 ## Still open
 - **How many of the passes should she still read?** 5% is a first guess. Too few and we learn too late, too many and we are back to a copilot.
